@@ -145,6 +145,18 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border: 1px solid rgba(129, 140, 248, 0.35);
   color: #c7d2fe;
 }
+.brand-div {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0 2px;
+}
+.brand-tag {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
 
 .site-nav { display: flex; align-items: center; gap: 4px; }
 .nav-link {
@@ -909,7 +921,7 @@ dialog.modal::backdrop {
 @media (max-width: 640px) {
   .nav-shell { padding: 0 12px; top: 10px; }
   .site-header { padding: 0 12px; gap: 8px; }
-  .brand-chip, .cmd-btn { display: none; }
+  .brand-chip, .brand-div, .brand-tag, .cmd-btn { display: none; }
   .btn-sm { padding: 0 11px; font-size: 12.5px; }
   .hero { padding: 40px 0 36px; }
   .hero-h1 { font-size: clamp(27px, 7.4vw, 36px); line-height: 1.18; }
