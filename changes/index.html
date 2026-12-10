@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude 风控变化与更新日志（2026 持续追踪）| ClaudeSOS</title>
+  <meta name="description" content="持续记录 Anthropic Claude 封号策略、Persona KYC、Claude Code 报错与美区支付/礼品卡渠道的最新实战变化。" />
+  <link rel="canonical" href="https://claudesos.com/changes/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="Claude 风控变化与更新日志 | ClaudeSOS" />
+  <meta property="og:url" content="https://claudesos.com/changes/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.2" />
+  <style>
+    .chg-list { display: flex; flex-direction: column; gap: 14px; }
+    .chg-row { padding: 18px 20px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); }
+    .chg-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chg-dt { font-family: var(--mono); font-size: 12px; color: var(--cyan); font-weight: 700; }
+    .chg-row h3 { margin: 0 0 6px; font-size: 16px; color: #ffffff; }
+    .chg-row p { margin: 0; font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS <span class="brand-chip">2.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/#knowledge">知识库</a>
+        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="/changes/">更新日志</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">稳定成品</a>
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>风控变化与更新日志</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>CHANGELOG · 每周持续追踪</span>
+      <span>·</span>
+      <span>最新更新：2026-12-11</span>
+    </div>
+
+    <h1 class="art-h1">Claude 风控变化与更新日志</h1>
+    <p class="art-lead">
+      持续追踪 X、Reddit（r/ClaudeAI）、GitHub（claude-code）与一线实测环境中的风控收紧、报错变动和渠道状态。
+    </p>
+
+    <article class="art-body">
+      <div class="chg-list">
+        <div class="chg-row">
+          <div class="chg-top"><span class="chg-dt">2026-12-11</span><span class="st-pill st-ok">新排查</span></div>
+          <h3>Claude Code 403 / 无限 /login 多数并非真封号</h3>
+          <p>社区高频踩坑定位为 3 类原因：① 环境变量残留旧 <code>ANTHROPIC_API_KEY</code> 覆盖订阅登录（用 <code>/status</code> 可查）；② <code>--resume</code> 恢复旧会话加载了过期 OAuth 令牌；③ Cloudflare 平台级波动（先看 <code>status.claude.com</code>）。详见 <a href="/claude-code-errors/">报错速查手册</a>。</p>
+        </div>
+        <div class="chg-row">
+          <div class="chg-top"><span class="chg-dt">2026-12-11</span><span class="st-pill st-bad">风控提醒</span></div>
+          <h3>Persona KYC 认证后“秒封”反馈增加，受限号可先导出数据</h3>
+          <p>Reddit 与 X 大量反馈提交非支持地区证件过 Persona 后数分钟内停号。账号受限后通常仍可访问 <code>claude.ai/restricted</code> 导出历史对话记录，再使用 <a href="/appeal/">定制申诉生成器</a> 提交复核。</p>
+        </div>
+        <div class="chg-row">
+          <div class="chg-top"><span class="chg-dt">2026-12-10</span><span class="st-pill st-ok">实测有效</span></div>
+          <h3>纯家宽 + 老号两步法开出初始免 K 号，无需养号直订 Max / Ultra</h3>
+          <p>使用 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a> 配合长期正常使用的老 Google 号，注册不弹手机与 Persona 即可直接走 iPhone 内购升级。详见 <a href="/beginner/">小白照抄版</a>。</p>
+        </div>
+        <div class="chg-row">
+          <div class="chg-top"><span class="chg-dt">2026-12-10</span><span class="st-pill st-bad">误区辟谣</span></div>
+          <h3>指纹浏览器注册 Claude 反而更容易触发风控</h3>
+          <p>实测表明指纹浏览器的伪造特征在现代风控引擎下比真实电脑更明显，建议直接使用干净原生浏览器 Profile + 住宅家宽。详见 <a href="/kyc/">KYC 与风控对策</a>。</p>
+        </div>
+        <div class="chg-row">
+          <div class="chg-top"><span class="chg-dt">2026-12-08</span><span class="st-pill st-ok">渠道可用</span></div>
+          <h3>Apple Store App + Apple Pay 买美区礼品卡成功率最高</h3>
+          <p>在第三方礼品卡集中断货期间，官方 Apple Store App 小额购买仍是备选方案；有条件仍优先美区 PayPal 绑内购。详见 <a href="/gift-card/">美区礼品卡指南</a>。</p>
+        </div>
+        <div class="chg-row">
+          <div class="chg-top"><span class="chg-dt">2026-12-04</span><span class="st-pill st-bad">断货预警</span></div>
+          <h3>Pockyt Shop、SEAGM、币安等第三方美区礼品卡集中断货</h3>
+          <p>切勿转向闲鱼/淘宝低于汇率的低价黑卡，极易连带封停整个美区 Apple ID。</p>
+        </div>
+      </div>
+    </article>
+
+    <section class="rel-links">
+      <a class="rel-link" href="/mcp/">免登录 MCP 知识库接入（实时同步最新动态）→</a>
+      <a class="rel-link" href="/beginner/">小白 7 步交互自检清单 →</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/"><img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" /><span class="brand-name">ClaudeSOS</span></a>
+        <div class="footer-links">
+          <a href="/">返回首页</a><a href="/beginner/">小白照抄版</a><a href="/start/">套餐选型</a><a href="/appeal/">申诉生成器</a><a href="/mcp/">MCP 知识库</a>
+        </div>
+      </div>
+      <div class="footer-note">ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。 © 2026 ClaudeSOS (claudesos.com)</div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js?v=2.0"></script>
+</body>
+</html>

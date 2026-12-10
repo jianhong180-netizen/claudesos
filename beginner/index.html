@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude 小白照抄版与 7 步防封交互自检清单（2026）| ClaudeSOS</title>
+  <meta name="description" content="0 基础照抄即可稳定用上 Claude Pro/Max/Ultra：从环境清理、DMIT/搬瓦工中转 + NodeMach 家宽、开 Tun 关 IPv6 到 iPhone 内购，附可保存进度的 7 步交互自检清单。" />
+  <link rel="canonical" href="https://claudesos.com/beginner/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="Claude 小白照抄版与 7 步防封交互自检清单 | ClaudeSOS" />
+  <meta property="og:description" content="不讲废话，按顺序打勾完成 7 步环境自检，把 Claude 封号率降到 1% 以下。" />
+  <meta property="og:url" content="https://claudesos.com/beginner/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.2" />
+  <style>
+    .chk-panel { margin: 22px 0; padding: 22px; border-radius: 16px; background: rgba(5, 7, 15, 0.72); border: 1px solid rgba(129, 140, 248, 0.3); }
+    .chk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .chk-stat { font-family: var(--mono); font-size: 13px; color: var(--cyan); font-weight: 700; }
+    .chk-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .chk-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 11px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); cursor: pointer; transition: border-color 0.16s, background-color 0.16s; }
+    .chk-item:hover { border-color: rgba(129, 140, 248, 0.42); }
+    .chk-item.is-done { background: rgba(52, 211, 153, 0.08); border-color: rgba(52, 211, 153, 0.35); }
+    .chk-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: #34d399; flex-shrink: 0; cursor: pointer; }
+    .chk-item strong { display: block; font-size: 14.5px; color: #ffffff; margin-bottom: 2px; }
+    .chk-item.is-done strong { text-decoration: line-through; color: #6ee7b7; }
+    .chk-item span { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS <span class="brand-chip">2.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/#knowledge">知识库</a>
+        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="/changes/">更新日志</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">稳定成品</a>
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>小白照抄版与 7 步自检清单</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>BEGINNER PLAYBOOK · 交互式自检</span>
+      <span>·</span>
+      <span>最后核对：2026-12-11</span>
+    </div>
+
+    <h1 class="art-h1">Claude 小白一步步照抄版</h1>
+    <p class="art-lead">
+      不想研究复杂的风控原理？直接按下面 7 步逐项打勾（进度会自动保存在你本机浏览器里）。全部打满再注册和付款，实测封号率不到 1%。
+    </p>
+
+    <article class="art-body">
+      <h2>7 步登录前交互式环境自检清单</h2>
+      <div class="chk-panel">
+        <div class="chk-head">
+          <span class="chk-stat" id="chk-stat">已完成 0 / 7 项</span>
+          <button class="code-copy-btn" type="button" id="chk-reset">重置勾选</button>
+        </div>
+        <div class="diag-bar-track" style="margin-bottom:0;">
+          <div class="diag-bar-fill" id="chk-bar" style="width:0%; background: var(--ok);"></div>
+        </div>
+        <div class="chk-list" id="chk-list">
+          <label class="chk-item"><input type="checkbox" data-chk="1" /><div><strong>01. 曾被封号的设备先彻底清场</strong><span>清理浏览器 Cookie/存储、Claude 桌面端缓存与 <code>~/.claude</code>，见 <a href="/cleanup/">一键清理命令与 AI 提示词</a>。</span></div></label>
+          <label class="chk-item"><input type="checkbox" data-chk="2" /><div><strong>02. 准备好「中转 + 固定住宅家宽」双层出口</strong><span>首选 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> 或 <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 做中转，后面套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a>（预算紧可选 <a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy ↗</a>）。</span></div></label>
+          <label class="chk-item"><input type="checkbox" data-chk="3" /><div><strong>03. 代理软件开启全局 Tun 模式</strong><span>确保浏览器、桌面端、Claude Code 终端 100% 走同一条家宽出口，不走直连。</span></div></label>
+          <label class="chk-item"><input type="checkbox" data-chk="4" /><div><strong>04. 系统与代理内核均已关闭 IPv6</strong><span>防止国内宽带公网 IPv6 绕过代理直连出海触发异地风控，详见 <a href="/tun-ipv6/">Tun 与 IPv6 指南</a>。</span></div></label>
+          <label class="chk-item"><input type="checkbox" data-chk="5" /><div><strong>05. 准备长期正常使用的老 Google 账号</strong><span>避免使用刚注册的空白号或临时接码邮箱，老号配合纯家宽极易开出初始免 K 号。</span></div></label>
+          <label class="chk-item"><input type="checkbox" data-chk="6" /><div><strong>06. 注册过程无手机号验证与 KYC 弹窗</strong><span>若注册时就弹手机号验证，说明环境不干净——直接放弃该号换环境重来，不要强行接码。</span></div></label>
+          <label class="chk-item"><input type="checkbox" data-chk="7" /><div><strong>07. 使用 iPhone 美区 Apple ID 内购订阅</strong><span>首选绑美区 PayPal（被封可找 <a href="/apple-refund/">Apple 退款</a>原路退回），其次用 <a href="/gift-card/">Apple Store App + Apple Pay</a> 买正规礼品卡。</span></div></label>
+        </div>
+      </div>
+
+      <h2>一句话总结核心原则</h2>
+      <p><strong>单机单号 + 固定纯净家宽 + 开 Tun 关 IPv6 + iPhone 内购保底</strong>。做到这四条，无论是日常对话还是重度跑 Claude Code 都能长期稳用。</p>
+    </article>
+
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>不确定选 Pro 还是 Max？</h3>
+        <p>先看套餐额度与中转站优缺点对比，再决定买哪一档最划算。</p>
+        <a class="btn btn-glass btn-sm" href="/start/">看套餐与中转选型 →</a>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>不想自己配家宽和美区支付？</h3>
+        <p>直接去合作商店 <strong>86ai.net</strong> 选现成稳定方案，或联系 Telegram <strong>@duoduo1684</strong> 咨询。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">查看稳定成品 ↗</a>
+          <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 @duoduo1684</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rel-links">
+      <a class="rel-link" href="/ip/">住宅家宽 IP 评测与中转配置 →</a>
+      <a class="rel-link" href="/cleanup/">换号前清场命令与 AI 自动清理提示词 →</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/"><img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" /><span class="brand-name">ClaudeSOS</span></a>
+        <div class="footer-links">
+          <a href="/">返回首页</a><a href="/start/">套餐选型</a><a href="/appeal/">申诉生成器</a><a href="/changes/">更新日志</a><a href="/mcp/">MCP 知识库</a>
+        </div>
+      </div>
+      <div class="footer-note">ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。 © 2026 ClaudeSOS (claudesos.com)</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js?v=2.0"></script>
+  <script>
+    (function () {
+      var KEY = 'claudesos-7step-v1';
+      var list = document.getElementById('chk-list');
+      var stat = document.getElementById('chk-stat');
+      var bar = document.getElementById('chk-bar');
+      var resetBtn = document.getElementById('chk-reset');
+      var boxes = list.querySelectorAll('input[type="checkbox"]');
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+
+      function sync() {
+        var done = 0;
+        var next = {};
+        boxes.forEach(function (cb) {
+          var id = cb.getAttribute('data-chk');
+          var row = cb.closest('.chk-item');
+          row.classList.toggle('is-done', cb.checked);
+          if (cb.checked) { done++; next[id] = true; }
+        });
+        stat.textContent = '已完成 ' + done + ' / ' + boxes.length + ' 项' + (done === boxes.length ? ' · 已达安全起跑线' : '');
+        bar.style.width = Math.round((done / boxes.length) * 100) + '%';
+        try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) {}
+      }
+
+      boxes.forEach(function (cb) {
+        if (saved[cb.getAttribute('data-chk')]) cb.checked = true;
+        cb.addEventListener('change', sync);
+      });
+      resetBtn.addEventListener('click', function () {
+        boxes.forEach(function (cb) { cb.checked = false; });
+        sync();
+      });
+      sync();
+    })();
+  </script>
+</body>
+</html>

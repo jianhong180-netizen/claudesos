@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Pro / Max / Ultra 套餐与中转站避坑选型指南 | ClaudeSOS</title>
+  <meta name="description" content="对比 Claude Free、Pro、Max、Ultra 官方套餐额度与适用人群，深度解析国内中转站 API 的降智、掺假与隐私隐患，帮你选出性价比最高的方案。" />
+  <link rel="canonical" href="https://claudesos.com/start/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="Claude Pro / Max / Ultra 套餐与中转站避坑选型指南 | ClaudeSOS" />
+  <meta property="og:url" content="https://claudesos.com/start/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.2" />
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS <span class="brand-chip">2.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/#knowledge">知识库</a>
+        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="/changes/">更新日志</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">稳定成品</a>
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>套餐与中转站选型</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>PLAN &amp; RELAY GUIDE · 选型参考</span>
+      <span>·</span>
+      <span>最后核对：2026-12-11</span>
+    </div>
+
+    <h1 class="art-h1">Claude 套餐与中转站避坑选型</h1>
+    <p class="art-lead">
+      到底该买官方 Pro、Max 还是直接用中转 API？这篇文章帮你把真实成本、限额体验和隐性风险一次算清楚。
+    </p>
+
+    <article class="art-body">
+      <h2>一、官方套餐怎么选（Pro vs Max vs Ultra）</h2>
+      <ul>
+        <li><strong>Pro（$20/月）：</strong>适合日常问答、翻译写作与轻度写代码。如果重度跑 Claude Code 很容易 1–2 小时撞上 5 小时窗口限额。</li>
+        <li><strong>Max（$100 / $200/月）：</strong>重度 Claude Code 开发者主力档位，额度分别是 Pro 的 5 倍与 20 倍，长上下文与连续 Agent 编程体验断层领先。</li>
+        <li><strong>多个 Pro 组号池轮换可行吗？</strong>可行但只是分摊风险；同一设备切换多个账号一旦有一个出事，必须立刻停掉其他号并 <a href="/cleanup/">清场</a>，长期维护心智成本不如直接用一个稳环境的高阶号。</li>
+      </ul>
+
+      <h2>二、为什么不建议把「中转 API」当长期主力？</h2>
+      <ul>
+        <li><strong>并不便宜：</strong>重度写代码按 Token 计费，一个月烧掉的费用往往远超官方包月订阅。</li>
+        <li><strong>掺假与暗中降智风险：</strong>部分低价中转站会在高峰期把 Opus / Sonnet 悄悄替换成低配模型或截断上下文，肉眼很难第一时间察觉。</li>
+        <li><strong>隐私与代码安全：</strong>所有提示词与仓库代码都会明文经过中转服务器，不适合公司核心业务代码。</li>
+      </ul>
+
+      <h2>三、实操推荐路径</h2>
+      <ol>
+        <li><strong>长期自用首选：</strong>按 <a href="/beginner/">小白照抄版 7 步清单</a> 配好 <a href="/ip/">中转 + NodeMach 家宽</a>，自己用 iPhone 美区 Apple ID 内购订阅（被封还能找 <a href="/apple-refund/">Apple 退款</a>）。</li>
+        <li><strong>怕折腾外区支付：</strong>可直接查看合作商店 <a href="https://86ai.net" target="_blank" rel="noreferrer">86ai.net ↗</a> 的现成稳定方案，省去美区 PayPal 与礼品卡环节。</li>
+      </ol>
+    </article>
+
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>决定自己开号？先照抄 7 步清单</h3>
+        <p>逐项打勾核对家宽、Tun、IPv6 与老号权重，直接跳过常见封号坑。</p>
+        <a class="btn btn-glass btn-sm" href="/beginner/">打开 7 步交互清单 →</a>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>懒得折腾直接用现成方案</h3>
+        <p>前往 <strong>86ai.net</strong> 查看成品方案，或加 Telegram <strong>@duoduo1684</strong> 咨询适合你的档位。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">查看稳定成品 ↗</a>
+          <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 @duoduo1684</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rel-links">
+      <a class="rel-link" href="/beginner/">小白一步步照抄版（含交互清单）→</a>
+      <a class="rel-link" href="/ip/">住宅家宽与中转实测评测 →</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/"><img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" /><span class="brand-name">ClaudeSOS</span></a>
+        <div class="footer-links">
+          <a href="/">返回首页</a><a href="/beginner/">小白照抄版</a><a href="/appeal/">申诉生成器</a><a href="/changes/">更新日志</a><a href="/mcp/">MCP 知识库</a>
+        </div>
+      </div>
+      <div class="footer-note">ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。 © 2026 ClaudeSOS (claudesos.com)</div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js?v=2.0"></script>
+</body>
+</html>

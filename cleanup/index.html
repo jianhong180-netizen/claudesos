@@ -53,7 +53,20 @@
     <p class="art-lead">旧号被封后如果不清场直接在同一台电脑登新号，本地缓存的会话凭据与设备标识极易把新号连带标记。换号前请按下面 3 步彻底清场。</p>
 
     <article class="art-body">
-      <h2>一、macOS / Linux 一键清理命令</h2>
+      <h2>零、最省事：发给 AI 助手自动帮你清环境（推荐小白）</h2>
+<p>不想自己敲终端命令？把下面这段提示词直接发给 Codex / Cursor / 任意本地 AI 助手，它会先列出待清理路径并征得你确认后自动清场：</p>
+
+<div class="code-box">
+  <div class="code-box-head"><span>AI Auto-Cleanup Prompt</span><button class="code-copy-btn" type="button" data-copy-code>一键复制提示词</button></div>
+  <pre>请帮我彻底清理本机上旧 Claude 账号的本地登录残留，防止我切换新账号时触发关联风控。
+请按当前操作系统（macOS / Windows / Linux）执行以下步骤：
+1. 检查并提醒我先完全退出 Claude 桌面端与所有正在运行的 Claude Code 终端进程；
+2. 定位并清理 Claude Code 配置与授权文件（如 ~/.claude、~/.claude.json）以及 Claude 桌面端缓存目录（执行删除前先列出目录大小并让我确认）；
+3. 检查环境变量中是否残留 ANTHROPIC_API_KEY 或代理冲突配置，如有请提示我清理；
+4. 最后给我一份浏览器 Cookie / 系统钥匙串（凭据管理器）手动核对清单。</pre>
+</div>
+
+<h2>一、macOS / Linux 一键清理命令</h2>
 <p>先完全退出 Claude 桌面端与正在运行的 Claude Code 终端，再执行以下命令：</p>
 
 <div class="code-box">

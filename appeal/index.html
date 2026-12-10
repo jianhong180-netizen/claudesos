@@ -53,27 +53,83 @@
     <p class="art-lead">遇到账号被停用（Account Disabled）时，先别急着连续发十封工单。判断环境是否干净，提交一次简洁礼貌的英文复核申诉，同时保留 Apple 退款退路。</p>
 
     <article class="art-body">
-      <h2>一、什么情况值得申诉？</h2>
+      <h2>一、被封后先做这 2 件事</h2>
 <ul>
-  <li><strong>值得申诉：</strong>一直使用固定住宅家宽、无多号轮换、仅用于正常开发/写作，突然被风控误杀的账号，通常有概率在 3–7 个工作日内解封。</li>
-  <li><strong>建议直接止损：</strong>使用公共机场共享节点、低价黑卡礼品卡或同一设备批量切换多个号导致的封禁，申诉通过率极低。建议直接走 <a href="/apple-refund/">Apple 内购退款</a> 并 <a href="/cleanup/">彻底清场重开</a>。</li>
+  <li><strong>优先导出聊天记录：</strong>账号被禁用后，通常仍可登录 <code>https://claude.ai/restricted</code> 导出历史对话数据，再点击该页面自带的申诉入口提交复核。</li>
+  <li><strong>判断是否值得申诉：</strong>一直使用固定住宅家宽、单机单号正常使用被误杀的账号值得申诉（约 3–7 个工作日）；公共机场共享节点或低价黑卡代充导致的封禁通过率极低，建议直接走 <a href="/apple-refund/">Apple 内购退款</a> 并 <a href="/cleanup/">彻底清场重开</a>。</li>
 </ul>
 
-<h2>二、可直接改用的英文申诉模板</h2>
-<p>把下方方括号里的邮箱替换成你被封的账号邮箱即可。切忌编造复杂的出差/旅游借口，保持简短、诚恳、事实清晰即可：</p>
+<h2>二、个性化英文申诉信生成器（免撞模板）</h2>
+<p>填上你的账号邮箱并选择套餐与场景，实时生成地道、简明、不啰嗦的定制英文申诉信：</p>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin:16px 0; padding:18px; border-radius:14px; background:rgba(5,7,15,0.72); border:1px solid rgba(129,140,248,0.28);">
+  <div>
+    <label style="display:block; font-size:12px; color:var(--cyan); margin-bottom:6px; font-family:var(--mono);">账号邮箱</label>
+    <input id="ap-email" type="email" placeholder="your-email@gmail.com" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--glass-border-strong); background:rgba(255,255,255,0.04); color:#fff; font-size:13.5px; outline:none;" />
+  </div>
+  <div>
+    <label style="display:block; font-size:12px; color:var(--cyan); margin-bottom:6px; font-family:var(--mono);">订阅套餐</label>
+    <select id="ap-plan" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--glass-border-strong); background:#0d1020; color:#fff; font-size:13.5px; outline:none;">
+      <option value="Claude Pro">Claude Pro ($20)</option>
+      <option value="Claude Max" selected>Claude Max ($100 / $200)</option>
+      <option value="Claude Ultra">Claude Ultra</option>
+      <option value="Claude Free">Claude Free</option>
+    </select>
+  </div>
+  <div>
+    <label style="display:block; font-size:12px; color:var(--cyan); margin-bottom:6px; font-family:var(--mono);">封禁场景</label>
+    <select id="ap-scene" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--glass-border-strong); background:#0d1020; color:#fff; font-size:13.5px; outline:none;">
+      <option value="dev">正常写代码 / 个人学习突然被封</option>
+      <option value="sub">刚完成付费订阅即触发禁用</option>
+      <option value="kyc">提交 Persona 身份核验后被禁用</option>
+      <option value="cc">使用 Claude Code 终端时触发风控</option>
+    </select>
+  </div>
+</div>
 
 <div class="code-box">
-  <div class="code-box-head"><span>Appeal Email / Form Template (EN)</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
-  <pre>Subject: Appeal for Disabled Claude Account
+  <div class="code-box-head"><span>Generated Appeal Letter (EN)</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+  <pre id="ap-out">Subject: Appeal for Disabled Claude Max Account — [your-email@example.com]
 
 Hi Anthropic Trust &amp; Safety Team,
 
-My Claude account ([your-email@example.com]) was recently disabled. I use Claude strictly for legitimate software development, learning, and personal productivity, and I believe this flag may have been triggered in error.
+My Claude Max account ([your-email@example.com]) was recently disabled. I use Claude strictly for legitimate software development, learning, and personal productivity, and I believe this flag may have been triggered in error.
 
 Could you please review my account status? I am happy to verify my identity or provide any additional information if needed.
 
 Thank you for your time and assistance.</pre>
 </div>
+
+<script>
+(function () {
+  var emailEl = document.getElementById('ap-email');
+  var planEl = document.getElementById('ap-plan');
+  var sceneEl = document.getElementById('ap-scene');
+  var outEl = document.getElementById('ap-out');
+  if (!outEl) return;
+  var scenes = {
+    dev: 'I use Claude strictly for legitimate software development, technical research, and personal productivity, and I have always followed Anthropic\'s Usage Policy.',
+    sub: 'My account was disabled shortly after completing my subscription payment. I am a genuine individual user subscribing for daily software engineering and research work.',
+    kyc: 'My account was disabled right after completing the identity verification step. I believe this may be an automated false positive and would appreciate a manual review.',
+    cc: 'My account was flagged while using Claude Code in my local terminal for standard coding tasks. I believe this restriction was triggered in error.'
+  };
+  function gen() {
+    var em = (emailEl.value || '').trim() || '[your-email@example.com]';
+    var pl = planEl.value;
+    var sc = scenes[sceneEl.value] || scenes.dev;
+    outEl.textContent =
+      'Subject: Appeal for Disabled ' + pl + ' Account — ' + em + '\n\n' +
+      'Hi Anthropic Trust & Safety Team,\n\n' +
+      'My ' + pl + ' account (' + em + ') was recently disabled. ' + sc + '\n\n' +
+      'Could you please conduct a manual review of my account? I am happy to provide any additional verification if required.\n\n' +
+      'Thank you for your time and help.';
+  }
+  emailEl.addEventListener('input', gen);
+  planEl.addEventListener('change', gen);
+  sceneEl.addEventListener('change', gen);
+  gen();
+})();
+</script>
 
 <h2>三、提交申诉时的 3 个避坑提醒</h2>
 <ol>

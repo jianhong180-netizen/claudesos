@@ -53,11 +53,13 @@
     <p class="art-lead">很多程序员浏览器里开着家宽代理，但终端里的 Claude Code 却走的是系统直连或另一个机场节点——同一账号同时从两个国家 IP 请求，是开发者封号的头号诱因。</p>
 
     <article class="art-body">
-      <h2>一、高频报错原因与对策</h2>
+      <h2>一、高频报错原因与对策（2026-12-11 更新）</h2>
 <ul>
+  <li><strong>403 Attention Required / 平台级故障（假封号）：</strong>遇到突然全员 403 或登录失败先别慌，第一时间访问 <code>status.claude.com</code> 确认是否为 Anthropic / Cloudflare 临时故障。</li>
+  <li><strong>403 Request Not Allowed / 环境变量覆盖：</strong>如果以前配置过 <code>ANTHROPIC_API_KEY</code>，Claude Code 会优先用它覆盖你的 Pro/Max 订阅登录导致报错。在终端输入 <code>/status</code> 检查，确认后执行 <code>unset ANTHROPIC_API_KEY</code>（Windows PowerShell 用 <code>Remove-Item Env:ANTHROPIC_API_KEY</code>）再 <code>/logout</code> 重登。</li>
+  <li><strong><code>--resume</code> 恢复旧会话直接 403 / 无限 <code>/login</code>：</strong>恢复历史会话可能加载已过期的 OAuth 令牌，直接新开一个干净会话测试认证是否恢复正常。</li>
   <li><strong>403 Forbidden / Region Not Supported：</strong>终端流量未走代理，或本地公网 IPv6 绕过代理直连了 Anthropic。解决：立即 <a href="/tun-ipv6/">开启 Tun 模式并关闭系统 IPv6</a>。</li>
   <li><strong>429 Too Many Requests / 额度异常：</strong>除套餐窗口期用尽外，共享机场 IP 被大量他人并发请求也会连带触发 429。建议切换到独享/纯净 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 家宽 ↗</a>。</li>
-  <li><strong>登录认证循环失败：</strong>清理旧授权文件（见 <a href="/cleanup/">清理残留命令</a>），确认终端与默认浏览器处于完全相同的出口 IP 后重新执行登录。</li>
 </ul>
 
 <h2>二、一行命令核对终端真实出口 IP</h2>
