@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude 历次封号潮复盘与常见诱因档案（2024–2026）| ClaudeSOS</title>
+  <meta name="description" content="复盘 2024–2026 年 Claude 历次大规模封号潮的核心诱因：共享机场 IP 段清洗、高拒付虚拟卡、领免费额度后连坐与 Persona KYC 误杀，总结防封铁律。" />
+  <link rel="canonical" href="https://claudesos.com/ban-waves/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="Claude 历次封号潮复盘与常见诱因档案（2024–2026）| ClaudeSOS" />
+  <meta property="og:url" content="https://claudesos.com/ban-waves/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.4" />
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 防封急救手册</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/#knowledge">知识库</a>
+        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="/changes/">更新日志</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>历次封号潮复盘</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>BAN WAVES ARCHIVE · 2024–2026</span>
+      <span>·</span>
+      <span>最后核对：2026-12-11</span>
+    </div>
+
+    <h1 class="art-h1">Claude 历次封号潮复盘与常见诱因</h1>
+    <p class="art-lead">
+      封号从来不是随机玄学。复盘 2024 到 2026 年历次大规模封号潮，你会发现 90% 的中招账号都踩中了同一批底层风控红线。
+    </p>
+
+    <article class="art-body">
+      <h2>一、历次封号潮的 4 大高频共性诱因</h2>
+      <ol>
+        <li><strong>共享机场与机房 IP 段集中清洗（最常见）：</strong>热门机场节点与廉价 IDC 机房段被大量脚本注册滥用后，Anthropic 会按 ASN / IP 段批量拉黑，连带同出口的正常付费号一起封禁。</li>
+        <li><strong>高拒付率虚拟卡 / 低价黑卡礼品卡连坐：</strong>批量开卡的虚拟卡 BIN 段和来路不明的低价礼品卡一旦出现拒付争议，整批关联账号会被直接停用且无法申诉。</li>
+        <li><strong>WebRTC / IPv6 泄漏与终端/浏览器出口不一致：</strong>浏览器挂了美国代理，但 Claude Code 终端或本地 IPv6 直连了非支持地区，触发瞬间跨区风控。</li>
+        <li><strong>Persona KYC 强校验升级（2026 高发）：</strong>2026 年以来，订阅高阶套餐或领取官方免费额度活动后，触发 Persona 身份核验的频率明显上升；提交非支持地区证件或在高危 IP 下重试认证，极易在数分钟内触发停号。</li>
+      </ol>
+
+      <h2>二、穿越封号潮的 4 条核心铁律</h2>
+      <ul>
+        <li><strong>出口分层：</strong>用 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 只做中转，后面套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a> 当固定出口，并用 <a href="/ip-check/">IPQS + Scamalytics + IPPure</a> 交叉验收。</li>
+        <li><strong>彻底防泄漏：</strong>整机必须 <a href="/tun-ipv6/">开启 Tun 模式并关闭 IPv6</a>，确保浏览器、桌面端、终端出口绝对一致。</li>
+        <li><strong>付款留退路：</strong>优先走 <a href="/ios-subscribe/">iPhone 美区 Apple ID 内购</a>（绑美区 PayPal），万一被误杀还能找 <a href="/apple-refund/">Apple 退款</a> 止损。</li>
+        <li><strong>出事不裸切：</strong>一旦有号被封，先去 <code>claude.ai/restricted</code> 导出聊天记录，换新号前务必先执行 <a href="/cleanup/">本地清场命令</a>。</li>
+      </ul>
+    </article>
+
+    <section class="rel-links">
+      <a class="rel-link" href="/changes/">查看最新风控变化与更新日志 →</a>
+      <a class="rel-link" href="/beginner/">打开 7 步防封交互自检清单 →</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/"><img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" /><span class="brand-name">ClaudeSOS</span></a>
+        <div class="footer-links">
+          <a href="/">返回首页</a><a href="/changes/">更新日志</a><a href="/appeal/">申诉生成器</a><a href="/ip-check/">IP 检测榜</a><a href="/mcp/">MCP 知识库</a>
+        </div>
+      </div>
+      <div class="footer-note">ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。 © 2026 ClaudeSOS (claudesos.com)</div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js?v=2.0"></script>
+</body>
+</html>

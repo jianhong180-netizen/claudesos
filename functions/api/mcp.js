@@ -139,6 +139,105 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
 - **关闭 IPv6**：国内宽带默认分配公网 IPv6，若代理只接管 IPv4，访问 claude.ai 时会走本地 IPv6 裸奔出海，瞬间触发跨区风控。
 
 来源：https://claudesos.com/tun-ipv6/`
+  },
+  {
+    slug: "beginner",
+    title: "Claude 小白一步步照抄版与 7 步防封自检清单",
+    category: "入门",
+    updated: "2026-12-11",
+    url: "https://claudesos.com/beginner/",
+    keywords: ["小白", "入门", "照抄", "自检", "清单", "checklist", "7步"],
+    summary: "单机单号 + 固定纯净家宽 + 开 Tun 关 IPv6 + 老 Google 号 + iPhone 内购保底，附可打勾保存进度的 7 步清单。",
+    content: `## Claude 7 步防封照抄清单
+1. 曾被封号的设备先彻底清场（~/.claude、桌面端缓存、浏览器 Cookie、钥匙串）。
+2. 配好「中转（DMIT/搬瓦工）+ 固定住宅家宽（NodeMach/CliProxy）」双层出口。
+3. 代理软件开启全局 Tun 模式。
+4. 系统与代理内核均关闭 IPv6。
+5. 使用长期正常使用的老 Google 账号注册。
+6. 注册全程不弹手机验证与 KYC（弹手机验证直接弃号换环境）。
+7. 使用 iPhone 美区 Apple ID 内购订阅（首选美区 PayPal）。
+
+来源：https://claudesos.com/beginner/`
+  },
+  {
+    slug: "start",
+    title: "Claude Pro / Max / Ultra 套餐与中转站避坑选型",
+    category: "入门",
+    updated: "2026-12-11",
+    url: "https://claudesos.com/start/",
+    keywords: ["套餐", "pro", "max", "ultra", "中转", "api", "选型", "降智"],
+    summary: "对比 Pro ($20) 与 Max ($100/$200) 额度，解析中转站降智/隐私隐患与多 Pro 号池风险。",
+    content: `## Claude 套餐与中转站选型
+- **Pro ($20/月)**：日常问答与轻度编码，重度跑 Claude Code 易撞 5 小时窗口限额。
+- **Max ($100/$200/月)**：重度 Claude Code 主力档位（5x / 20x 额度）。
+- **中转 API 坑点**：按 Token 计费重度使用并不便宜，存在模型掺假/降智风险且代码明文经过第三方服务器。
+- **现成省心方案**：懒得折腾外区支付可看合作商店 https://86ai.net 。
+
+来源：https://claudesos.com/start/`
+  },
+  {
+    slug: "ip-check",
+    title: "家宽 IP 怎么验真假？9 大美国 IP 检测工具天梯榜",
+    category: "环境与防封",
+    updated: "2026-12-11",
+    url: "https://claudesos.com/ip-check/",
+    keywords: ["验ip", "ip检测", "ipqs", "scamalytics", "ippure", "trustip", "browserleaks", "ping0", "whoer", "ipinfo", "天梯"],
+    summary: "不要只信 Ping0 全绿！推荐 3 步黄金交叉验 IP：IPPure + TrustIP 初筛 → Scamalytics + IPQS 核查欺诈分 → BrowserLeaks 查底层泄漏。",
+    content: `## 9 大美国 IP 纯净度检测工具天梯榜
+- **T0 权威必测（夯）**：IPQS (ipqualityscore.com)、Scamalytics (scamalytics.com) — 精准识别套壳机房、真实光纤住宅与历史滥用。
+- **T1 免费强推 & 底层侦查**：IPPure (ippure.com)、TrustIP (trustip.org)、BrowserLeaks (browserleaks.com 查 WebRTC/DNS/IPv6 泄漏)。
+- **T2 辅助参考**：Net.Coffee (ip.net.coffee)、WHOER (whoer.com)。
+- **T3 慎作唯一标准**：IPinfo (ipinfo.io)、Ping0 (ping0.cc) — 商业化重，部分套壳机房也能刷出全绿，切忌单凭 Ping0 放号。
+
+来源：https://claudesos.com/ip-check/`
+  },
+  {
+    slug: "ios-subscribe",
+    title: "iPhone 美区 Apple ID 内购订阅 Claude 保姆级步骤",
+    category: "开号与订阅",
+    updated: "2026-12-11",
+    url: "https://claudesos.com/ios-subscribe/",
+    keywords: ["ios", "iphone", "apple id", "内购", "美区", "免税州", "72小时", "paypal"],
+    summary: "免税州美区 Apple ID + 美区 PayPal（或正规礼品卡）在 iPhone 内购订阅，保留 Apple 退款退路；遇 72 小时风控切勿反复重试。",
+    content: `## iPhone 美区 Apple ID 内购订阅步骤
+1. 准备免税州（Oregon / Delaware / Montana）美区 Apple ID，仅在 App Store 切换登录，无需退出 iCloud。
+2. 付款首选美区 PayPal（退款原路退回），其次官方 Apple Store App + Apple Pay 买小额礼品卡。
+3. 开启固定美国住宅家宽，打开 Claude iOS App 完成 Upgrade 内购，网页端与 Claude Code 自动同步额度。
+4. 若提示「无法完成购买 / 等 72 小时」，不要连续重试，静等 24-72 小时或联系美区 Apple 客服解除。
+
+来源：https://claudesos.com/ios-subscribe/`
+  },
+  {
+    slug: "ban-waves",
+    title: "Claude 历次封号潮复盘与常见诱因档案（2024–2026）",
+    category: "数据与案例",
+    updated: "2026-12-11",
+    url: "https://claudesos.com/ban-waves/",
+    keywords: ["封号潮", "ban wave", "大规模封号", "诱因", "历史", "复盘"],
+    summary: "复盘 4 大共性诱因：机场/机房 IP 段清洗、高拒付虚拟卡与黑卡连坐、WebRTC/IPv6 泄漏、2026 Persona KYC 强校验升级。",
+    content: `## Claude 历次封号潮 4 大共性诱因
+1. 共享机场与廉价 IDC 机房 IP 段集中清洗。
+2. 高拒付率虚拟卡 BIN 段与低价黑卡礼品卡连坐停用。
+3. 未开 Tun / 未关 IPv6 导致终端与浏览器跨区 IP 泄漏。
+4. 2026 年 Persona KYC 强校验升级，提交非支持地区证件或高危 IP 重试极易秒封。
+
+来源：https://claudesos.com/ban-waves/`
+  },
+  {
+    slug: "changes",
+    title: "Claude 风控变化与更新日志（2026 持续追踪）",
+    category: "数据与案例",
+    updated: "2026-12-11",
+    url: "https://claudesos.com/changes/",
+    keywords: ["更新", "变化", "最新", "日志", "changelog", "动态"],
+    summary: "持续追踪 2026-12 最新动态：Claude Code 假封号 403 排查、Persona 认证秒封与 claude.ai/restricted 数据导出、免 K 两步法与礼品卡断货预警。",
+    content: `## ClaudeSOS 最新风控更新日志
+- 2026-12-11：Claude Code 403 / 无限 /login 排查（status.claude.com、ANTHROPIC_API_KEY 覆盖、--resume 过期令牌）。
+- 2026-12-11：Persona KYC 后秒封反馈增加，受限号可先登录 claude.ai/restricted 导出对话数据。
+- 2026-12-10：纯家宽 + 老号开出初始免 K 号无需养号直订 Max/Ultra；指纹浏览器注册更易触发风控。
+- 2026-12-08：Apple Store App + Apple Pay 买美区礼品卡成功率最高；12-04 起第三方平台集中断货。
+
+来源：https://claudesos.com/changes/`
   }
 ];
 

@@ -11,6 +11,8 @@
 - [Claude 小白照抄版与 7 步防封自检清单](https://claudesos.com/beginner/): 0 基础一步步配置与可保存进度的交互自检清单
 - [Claude Pro / Max / Ultra 套餐与中转站选型](https://claudesos.com/start/): 官方档位对比与中转 API 降智/隐私避坑
 - [Claude 风控变化与更新日志](https://claudesos.com/changes/): 持续追踪最新风控策略、Claude Code 报错与支付渠道变动
+- [Claude 历次封号潮复盘与诱因档案](https://claudesos.com/ban-waves/): 2024–2026 封号潮共性诱因与 4 条防封铁律
+- [iPhone 美区 Apple ID 内购订阅步骤](https://claudesos.com/ios-subscribe/): 免税州地址、美区 PayPal vs 礼品卡与 72 小时风控处理
 - [Claude 账号被封英文申诉模板](https://claudesos.com/appeal/): 误封判断、claude.ai/restricted 数据导出与交互式定制英文申诉信生成器
 - [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 操作步骤与 PayPal/礼品卡到账区别
 - [Claude 弹手机号验证与 Persona KYC 对策](https://claudesos.com/kyc/): 4 大高危风控节点、弃号标准与 24 小时静置处理
