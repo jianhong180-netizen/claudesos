@@ -3,17 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Claude 封号急救与防封指南：开号、订阅、KYC、申诉退款 | ClaudeSOS</title>
-  <meta name="description" content="ClaudeSOS（claudesos.com）提供实战验证的 Claude 防封与封号自救指南：涵盖纯净家宽配置、开号订阅、KYC 排查、英文申诉模板与 Apple 内购退款。" />
+  <title>ClaudeSOS — Claude 防封号与封号急救控制台 | 开号、家宽、KYC、申诉退款</title>
+  <meta name="description" content="ClaudeSOS（claudesos.com）提供实战验证的 Claude 防封号与封号急救方案：30 秒风控自测、纯净家宽选型、KYC 排查、英文申诉模板与 Apple 内购退款。" />
   <link rel="canonical" href="https://claudesos.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ClaudeSOS" />
-  <meta property="og:title" content="Claude 封号急救与防封指南：开号、订阅、KYC、申诉退款 | ClaudeSOS" />
-  <meta property="og:description" content="从开号、环境到家宽 IP 与封号自救，一站式解决 Claude 防封与稳定使用问题。" />
+  <meta property="og:title" content="ClaudeSOS — Claude 防封与封号急救控制台" />
+  <meta property="og:description" content="30 秒环境风控自测、4 步封号急救、实测家宽线路与稳定订阅方案。" />
   <meta property="og:url" content="https://claudesos.com/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Claude 封号急救与防封指南 | ClaudeSOS" />
-  <meta name="twitter:description" content="实战验证的 Claude 防封、开号订阅、KYC 应对、申诉模板与 Apple 退款指南。" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,7 +27,7 @@
         "name": "注册 Claude 时弹出手机号验证，这个号还能用吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "注册时要求验证手机号通常说明当前网络或设备环境不干净，建议直接放弃该账号并更换整套干净家宽环境重开。"
+          "text": "注册时要求验证手机号说明当前网络或设备环境不干净，建议直接放弃该账号并更换整套干净家宽环境重开。"
         }
       },
       {
@@ -37,7 +35,7 @@
         "name": "Claude 被封之后，Apple 订阅费怎么退？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "通过 iPhone App Store 内购订阅的用户，可登录 reportaproblem.apple.com 申请退款。美区 PayPal 付款可退回 PayPal，礼品卡付款会退回 Apple ID 余额。"
+          "text": "通过 iPhone App Store 内购订阅的用户，可登录 reportaproblem.apple.com 申请退款。美区 PayPal 付款可原路退回，礼品卡付款退回 Apple ID 余额。"
         }
       },
       {
@@ -45,725 +43,482 @@
         "name": "为什么使用 Claude 必须开启 Tun 模式并关闭 IPv6？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "开启 Tun 模式可确保 Claude Code 终端与桌面端流量与浏览器走同一出口；关闭 IPv6 可防止本地公网 IPv6 绕过代理直连导致风控。"
+          "text": "开启 Tun 模式可确保 Claude Code 终端与桌面端流量与浏览器走同一出口；关闭 IPv6 可防止本地公网 IPv6 绕过代理直连触发风控。"
         }
       }
     ]
   }
   </script>
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('claudeasy-theme');
-        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-        if (sessionStorage.getItem('claudeasy-banner') === 'off') {
-          document.documentElement.setAttribute('data-banner', 'off');
-        }
-      } catch (e) {}
-    })();
-  </script>
 </head>
 <body>
-  <!-- 1. Announcement Bar -->
-  <div class="site-banner" role="region" aria-label="站点公告">
-    <div class="banner-inner">
-      <span class="banner-pill">
-        <span class="banner-dot" aria-hidden="true"></span>
-        LIVE
-      </span>
-      <a class="banner-link" href="https://86ai.net" target="_blank" rel="noreferrer">
-        <span class="banner-strong">ClaudeSOS 官方发卡站 86ai.net 已上线</span>
-        <span class="banner-sep"> / </span>
-        成品号与稳定订阅方案，问题咨询请联系 TG @duoduo1684 →
-      </a>
-    </div>
-    <button class="banner-close" type="button" aria-label="关闭公告" data-banner-close>×</button>
-  </div>
-
-  <!-- 2. Sticky Header -->
-  <header class="site-header">
-    <div class="header-inner">
+  <!-- Floating Pill Navigation -->
+  <div class="nav-shell">
+    <header class="site-header">
       <a class="brand" href="#">
-        <img class="brand-icon" src="assets/favicon.svg" alt="ClaudeSOS" width="30" height="30" />
-        <span class="brand-name">Claude<span class="brand-sos-chip">SOS</span></span>
+        <img class="brand-icon" src="assets/favicon.svg" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS <span class="brand-chip">2.0</span></span>
       </a>
 
       <nav class="site-nav" aria-label="主导航">
-        <div class="nav-item">
-          <button class="nav-trigger" type="button">
-            入门
-            <svg class="nav-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
-          </button>
-          <div class="nav-drop">
-            <a href="#guide" data-qa="beginner">小白照抄版（推荐先看）</a>
-            <a href="#guide" data-qa="start">套餐与中转站选型</a>
-            <a href="#guide" data-qa="claude-code">Claude Code 开发者手册</a>
-          </div>
-        </div>
-
-        <div class="nav-item">
-          <button class="nav-trigger" type="button">
-            开号与订阅
-            <svg class="nav-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
-          </button>
-          <div class="nav-drop">
-            <a href="#guide" data-qa="open-account">开号与订阅总览</a>
-            <a href="#guide" data-qa="signup-risk">注册要过的 5 道风控</a>
-            <a href="#guide" data-qa="ios-subscribe">iPhone 内购订阅步骤</a>
-            <a href="#guide" data-qa="gift-card">美区礼品卡怎么买</a>
-          </div>
-        </div>
-
-        <div class="nav-item">
-          <button class="nav-trigger" type="button">
-            环境与防封
-            <svg class="nav-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
-          </button>
-          <div class="nav-drop">
-            <a href="#guide" data-qa="ip">家宽 IP 评测与配置</a>
-            <a href="#guide" data-qa="tun-ipv6">Tun 必开、IPv6 必关</a>
-            <a href="#guide" data-qa="risk-control">风控原理与 7 步自检</a>
-            <a href="#guide" data-qa="providers">环境服务商名录</a>
-          </div>
-        </div>
-
-        <div class="nav-item">
-          <button class="nav-trigger" type="button">
-            封号自救
-            <svg class="nav-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
-          </button>
-          <div class="nav-drop">
-            <a href="#guide" data-qa="ban-recovery">封号自救总览</a>
-            <a href="#guide" data-qa="appeal">官方申诉与英文模板</a>
-            <a href="#guide" data-qa="apple-refund">Apple 订阅退款</a>
-            <a href="#guide" data-qa="cleanup">换号前清理本地残留</a>
-          </div>
-        </div>
-
-        <div class="nav-item">
-          <button class="nav-trigger" type="button">
-            数据与案例
-            <svg class="nav-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
-          </button>
-          <div class="nav-drop">
-            <a href="#guide" data-qa="research">数据与案例总览</a>
-            <a href="#guide" data-qa="ban-waves">封号潮记录（2024–2026）</a>
-            <a href="#guide" data-qa="appeal-cases">18 条真实申诉案例</a>
-            <a href="#guide" data-qa="cases">4 组自有账号实测案例</a>
-            <a href="#changes">最近变化与更新记录</a>
-            <a href="#guide" data-qa="sources">结论来源与合作伙伴</a>
-          </div>
-        </div>
-
-        <a class="nav-link" href="#hot">工具箱</a>
+        <a class="nav-link" href="#console">控制台</a>
+        <a class="nav-link" href="#bento">防封架构</a>
+        <a class="nav-link" href="#knowledge">知识库</a>
+        <a class="nav-link" href="#status">实测状态</a>
+        <a class="nav-link" href="#contact">发卡与联系</a>
       </nav>
 
       <div class="nav-actions">
-        <button class="search-btn" type="button" data-search-open aria-label="搜索全站">
+        <button class="cmd-btn" type="button" data-search-open aria-label="搜索全站">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>搜索</span>
+          <span>快速检索</span>
+          <kbd class="kbd">/</kbd>
         </button>
-
-        <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅色模式">
-          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        </button>
-
-        <a class="btn btn-outline btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">86ai.net</a>
-        <a class="btn btn-primary btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG</a>
-
-        <button class="icon-btn mobile-menu-btn" type="button" data-mobile-toggle aria-label="展开导航">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
-        </button>
+        <a class="btn btn-glass btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">86ai.net</a>
+        <a class="btn btn-aurora btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG</a>
       </div>
-    </div>
-  </header>
-
-  <div class="mobile-drawer" data-mobile-drawer>
-    <a href="#ways">国内用上 Claude 的几条路</a>
-    <a href="#guide">全站目录</a>
-    <a href="#hot">热门问题与工具箱</a>
-    <a href="#paths">我们一直在跑的配置</a>
-    <a href="#diagnostic">30 秒封号风险自测</a>
-    <a href="#status">最近实测状态表</a>
-    <a href="#changes">最近变化</a>
-    <a href="https://86ai.net" target="_blank" rel="noreferrer">发卡站 86ai.net ↗</a>
-    <a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG @duoduo1684 ↗</a>
+    </header>
   </div>
 
   <main>
-    <!-- 3. Asymmetric Split Hero + Live Risk Radar -->
-    <section class="hero-split">
+    <!-- 1. Aurora Beam Hero + Floating Interactive Command Console -->
+    <section class="hero" id="console">
       <div class="wrap">
-        <div class="hero-grid">
-          <div>
-            <a class="hero-tick" href="#guide" data-qa="open-account">
-              <span class="tick-badge">实测</span>
-              <span class="tick-date">12月10日</span>
-              <span class="tick-text">纯家宽 + 老号开出初始免 K 号，无需养号可直接订 Max / Ultra</span>
-              <span class="tick-arrow">→</span>
-            </a>
+        <a class="hero-badge" href="#knowledge" data-qa="open-account">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>2026-12-10 实测更新 · 纯家宽 + 老号开出免 K 号，无需养号直订 Max / Ultra →</span>
+        </a>
 
-            <h1 class="hero-h1">
-              Claude 封号急救与<br />防封实战手册。
-            </h1>
+        <h1 class="hero-h1">
+          Claude 防封与封号急救，<br />
+          一套控制台就够了。
+        </h1>
 
-            <p class="hero-sub">
-              从纯净家宽、开号订阅到 KYC 排查、英文申诉与 Apple 退款，把风控规则拆成可直接照做的检查清单。
-            </p>
-
-            <button class="hero-search" type="button" data-search-open>
-              <span class="hero-search-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                搜索：手机号验证、KYC、礼品卡、怎么申诉…
-              </span>
-              <kbd class="kbd">/</kbd>
-            </button>
-
-            <div class="hero-hot">
-              <span>常用检索：</span>
-              <button class="hot-pill" type="button" data-search-query="KYC">KYC</button>
-              <button class="hot-pill" type="button" data-search-query="退款">封号退款</button>
-              <button class="hot-pill" type="button" data-search-query="家宽">家宽 IP</button>
-              <button class="hot-pill" type="button" data-search-query="礼品卡">礼品卡</button>
-              <button class="hot-pill" type="button" data-search-query="申诉">申诉模板</button>
-              <button class="hot-pill" type="button" data-search-query="Tun">Tun / IPv6</button>
-            </div>
-
-            <div class="hero-ctas">
-              <a class="btn btn-primary" href="#diagnostic">30 秒测封号风险</a>
-              <a class="btn btn-outline" href="#guide" data-qa="open-account">从零开号订阅指南</a>
-            </div>
-
-            <p class="hero-mcp">
-              不想自己折腾环境与付款？
-              <a href="https://86ai.net" target="_blank" rel="noreferrer">直接前往 86ai.net 发卡站 →</a>
-              <span style="margin: 0 8px; opacity: 0.4;">|</span>
-              咨询：<a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">@duoduo1684</a>
-            </p>
-          </div>
-
-          <aside class="radar-card" aria-label="实时渠道风控雷达">
-            <div class="radar-head">
-              <span class="radar-title"><span class="pulse-dot"></span>实时风控与渠道雷达</span>
-              <span class="radar-date">2026-12-10 核对</span>
-            </div>
-
-            <div class="radar-list">
-              <div class="radar-row">
-                <div>
-                  <a class="radar-row-name" href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">NodeMach 住宅家宽 + 中转 ↗</a>
-                  <span class="radar-row-sub">极少弹 KYC · 开号与长期主力首选</span>
-                </div>
-                <span class="radar-tag rt-ok">稳定可用</span>
-              </div>
-              <div class="radar-row">
-                <div>
-                  <span class="radar-row-name">美区 PayPal + iPhone 内购</span>
-                  <span class="radar-row-sub">封号可找 Apple 退款原路退回</span>
-                </div>
-                <span class="radar-tag rt-ok">推荐付款</span>
-              </div>
-              <div class="radar-row">
-                <div>
-                  <span class="radar-row-name">第三方平台美区礼品卡</span>
-                  <span class="radar-row-sub">12 月 4 日起多渠道集中断货</span>
-                </div>
-                <span class="radar-tag rt-warn">断货预警</span>
-              </div>
-              <div class="radar-row">
-                <div>
-                  <span class="radar-row-name">机房 VPS / 机场节点直出</span>
-                  <span class="radar-row-sub">高概率触发手机号验证或停号</span>
-                </div>
-                <span class="radar-tag rt-bad">高危慎用</span>
-              </div>
-            </div>
-
-            <div class="radar-sos-box">
-              <div class="radar-sos-head">号刚被封或弹 KYC？急救直达：</div>
-              <div class="radar-sos-links">
-                <button type="button" data-qa="faq-02">1. 判别状态</button>
-                <button type="button" data-qa="appeal">2. 英文申诉</button>
-                <button type="button" data-qa="apple-refund">3. 苹果退款</button>
-                <button type="button" data-qa="cleanup">4. 清场重开</button>
-              </div>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Section #ways -->
-    <section class="section" id="ways">
-      <div class="wrap">
-        <h2 class="sec-h2">国内用上 Claude，有这几条路。</h2>
-        <p class="sec-lead">
-          想长期稳定用，主推自己配好环境开号订阅：用的是原版网页、桌面端和 Claude Code，功能和额度完整。其他几条路也走得通，代价各不一样。
+        <p class="hero-sub">
+          把复杂的家宽出口、KYC 触发机制、英文申诉与 Apple 退款浓缩成可执行工具。<br />
+          不绕弯子，30 秒定位你的封号短板，或直接用现成稳定方案。
         </p>
 
-        <div class="ways-grid">
-          <article class="way-main">
-            <div>
-              <span class="way-tag">主推</span>
-              <h3>自己开号订阅</h3>
-              <ul class="way-checks">
-                <li>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>原版网页、桌面端、Claude Code、手机 App，功能和额度都是完整的</span>
-                </li>
-                <li>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>本地把环境做对就能防封：固定家宽出口，Tun 必开，IPv6 必关</span>
-                </li>
-                <li>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>用 iPhone 内购付款，号被封了还能找苹果退款</span>
-                </li>
-              </ul>
+        <div class="hero-ctas">
+          <button class="btn btn-aurora" type="button" data-jump-tab="diag">开始 30 秒风控诊断</button>
+          <a class="btn btn-glass" href="https://86ai.net" target="_blank" rel="noreferrer">前往 86ai.net 发卡站 ↗</a>
+          <button class="btn btn-glass" type="button" data-jump-tab="sos">刚被封？立即急救</button>
+        </div>
+
+        <!-- Floating Glass Command Console -->
+        <div class="console-frame">
+          <div class="console-bar">
+            <div class="console-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+
+            <div class="console-tabs" role="tablist">
+              <button class="ctab is-active" type="button" role="tab" data-ctab="diag">30 秒风控诊断</button>
+              <button class="ctab" type="button" role="tab" data-ctab="sos">封号 4 步急救</button>
+              <button class="ctab" type="button" role="tab" data-ctab="radar">实时渠道雷达</button>
             </div>
 
-            <div>
-              <div class="way-todo">
-                <div class="way-todo-label">要自己做的</div>
-                <p>家宽出口、美区 Apple ID 和付款方式（美区 PayPal 或礼品卡）都得自己准备；被封过的要先清场再重开。</p>
-              </div>
-              <div class="way-actions" style="margin-top: 20px;">
-                <a class="btn btn-on-dark" href="#guide" data-qa="open-account">从零开号到订阅成功</a>
-                <a class="way-sublink" href="#guide" data-qa="beginner">纯小白？先看照抄版 →</a>
+            <div class="console-meta">claudesos.com · v2.6</div>
+          </div>
+
+          <div class="console-body">
+            <!-- Tab 1: 30s Risk Diagnostic -->
+            <div class="cpanel is-active" id="panel-diag">
+              <div class="diag-layout">
+                <div class="diag-form" id="diag-form">
+                  <div class="diag-q" data-q="ip">
+                    <div class="diag-q-title"><span class="diag-q-num">01</span>网络出口类型</div>
+                    <div class="diag-opts">
+                      <button class="diag-opt is-selected" type="button" data-val="airport" data-score="34">公共机场 / 多人共享</button>
+                      <button class="diag-opt" type="button" data-val="vps" data-score="20">自建机房 VPS（IDC IP）</button>
+                      <button class="diag-opt" type="button" data-val="res" data-score="2">纯净住宅家宽固定出口</button>
+                    </div>
+                  </div>
+
+                  <div class="diag-q" data-q="leak">
+                    <div class="diag-q-title"><span class="diag-q-num">02</span>防泄漏与 Tun / IPv6 配置</div>
+                    <div class="diag-opts">
+                      <button class="diag-opt is-selected" type="button" data-val="none" data-score="18">没查过 / 未关 IPv6</button>
+                      <button class="diag-opt" type="button" data-val="partial" data-score="9">查过泄漏，未开 Tun</button>
+                      <button class="diag-opt" type="button" data-val="safe" data-score="2">无泄漏 + 开 Tun + 关 IPv6</button>
+                    </div>
+                  </div>
+
+                  <div class="diag-q" data-q="pay">
+                    <div class="diag-q-title"><span class="diag-q-num">03</span>订阅付款方式</div>
+                    <div class="diag-opts">
+                      <button class="diag-opt" type="button" data-val="vcc" data-score="24">虚拟卡 / 低价黑卡代充</button>
+                      <button class="diag-opt is-selected" type="button" data-val="card" data-score="15">国内/外币卡网页直付</button>
+                      <button class="diag-opt" type="button" data-val="ios" data-score="2">iPhone 美区 Apple ID 内购</button>
+                    </div>
+                  </div>
+
+                  <div class="diag-q" data-q="multi">
+                    <div class="diag-q-title"><span class="diag-q-num">04</span>同机多账号切换</div>
+                    <div class="diag-opts">
+                      <button class="diag-opt is-selected" type="button" data-val="single" data-score="0">单机单号</button>
+                      <button class="diag-opt" type="button" data-val="pool" data-score="14">轮换 2 个及以上账号</button>
+                    </div>
+                  </div>
+
+                  <div class="diag-q" data-q="email">
+                    <div class="diag-q-title"><span class="diag-q-num">05</span>登录邮箱权重</div>
+                    <div class="diag-opts">
+                      <button class="diag-opt is-selected" type="button" data-val="fresh" data-score="11">新注册空白号 / 接码邮箱</button>
+                      <button class="diag-opt" type="button" data-val="aged" data-score="1">长期正常使用的老 Google 号</button>
+                    </div>
+                  </div>
+
+                  <div class="diag-q" data-q="client">
+                    <div class="diag-q-title"><span class="diag-q-num">06</span>使用终端一致性</div>
+                    <div class="diag-opts">
+                      <button class="diag-opt is-selected" type="button" data-val="mixed" data-score="7">网页 + Claude Code 混用</button>
+                      <button class="diag-opt" type="button" data-val="unified" data-score="1">全流量确认走同一出口</button>
+                    </div>
+                  </div>
+                </div>
+
+                <aside class="diag-result" aria-live="polite">
+                  <div class="diag-score-head">
+                    <div>
+                      <div class="diag-score-label">参考风控指数（越低越稳）</div>
+                      <div class="diag-score-num" id="diag-score">85</div>
+                    </div>
+                    <span class="diag-level level-high" id="diag-level">高危封号区</span>
+                  </div>
+
+                  <div class="diag-bar-track">
+                    <div class="diag-bar-fill" id="diag-bar" style="width: 85%; background: var(--sos);"></div>
+                  </div>
+
+                  <p class="diag-summary" id="diag-summary"></p>
+                  <div class="diag-issues" id="diag-issues"></div>
+
+                  <button class="btn btn-glass btn-sm" style="width:100%;" type="button" id="diag-copy">复制诊断结果发给朋友</button>
+                </aside>
               </div>
             </div>
-          </article>
 
-          <article class="way-card">
-            <h3>云电脑、海外主机、Mac mini</h3>
-            <div class="way-cost-label">代价</div>
-            <p>不在本地用，远程操作不方便；按月租，长期算下来更贵。</p>
-          </article>
+            <!-- Tab 2: 4-Step SOS Triage -->
+            <div class="cpanel" id="panel-sos">
+              <div class="sos-grid">
+                <button class="sos-step" type="button" data-qa="faq-02">
+                  <div class="sos-step-n">STEP 01</div>
+                  <h4>先判别封禁类型</h4>
+                  <p>分清是临时限流、Persona 身份核验（KYC）还是永久停用，避免盲目操作触发二次关联。</p>
+                  <span>查看判别要点 →</span>
+                </button>
+                <button class="sos-step" type="button" data-qa="appeal">
+                  <div class="sos-step-n">STEP 02</div>
+                  <h4>提交英文申诉信</h4>
+                  <p>干净环境误封可礼貌提交一次简明申诉，内置可直接改邮箱发送的英文申诉模板。</p>
+                  <span>获取英文模板 →</span>
+                </button>
+                <button class="sos-step" type="button" data-qa="apple-refund">
+                  <div class="sos-step-n">STEP 03</div>
+                  <h4>申请 Apple 退款</h4>
+                  <p>通过 iPhone 内购订阅的用户，被封后及时走 reportaproblem.apple.com 止损退款。</p>
+                  <span>查看退款流程 →</span>
+                </button>
+                <button class="sos-step" type="button" data-qa="cleanup">
+                  <div class="sos-step-n">STEP 04</div>
+                  <h4>彻底清场再重开</h4>
+                  <p>一键清理 Claude Code、桌面端缓存、浏览器存储与系统凭据，防止新号被旧指纹连坐。</p>
+                  <span>复制清理命令 →</span>
+                </button>
+              </div>
+            </div>
 
-          <article class="way-card">
-            <h3>中转 API</h3>
-            <div class="way-cost-label">代价</div>
-            <p>并不便宜；模型可能被掺假、降智；请求内容要经过对方的服务器。</p>
-          </article>
-
-          <article class="way-card way-card-wide">
-            <h3>三方产品里的 Claude</h3>
-            <div class="way-cost-label">代价</div>
-            <p>Factory、Devin 这类产品里能用到 Claude 模型，但额度、能用哪个版本、有哪些功能，都由对方定。</p>
-          </article>
+            <!-- Tab 3: Live Channel Radar -->
+            <div class="cpanel" id="panel-radar">
+              <div class="radar-grid">
+                <div class="radar-item">
+                  <div>
+                    <strong><a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a></strong>
+                    <small>极少弹 KYC · 开号与长期主力固定出口</small>
+                  </div>
+                  <span class="st-pill st-ok">稳定可用</span>
+                </div>
+                <div class="radar-item">
+                  <div>
+                    <strong><a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 中转</strong>
+                    <small>优质中转线路，套在家宽前加速（不当出口）</small>
+                  </div>
+                  <span class="st-pill st-ok">稳定可用</span>
+                </div>
+                <div class="radar-item">
+                  <div>
+                    <strong><a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy 家宽 ↗</a></strong>
+                    <small>性价比高，预算紧且只用 Pro 可备选</small>
+                  </div>
+                  <span class="st-pill st-cond">有条件</span>
+                </div>
+                <div class="radar-item">
+                  <div>
+                    <strong>美区 PayPal + iPhone 内购</strong>
+                    <small>封号后申请退款可原路退回 PayPal</small>
+                  </div>
+                  <span class="st-pill st-ok">最佳实践</span>
+                </div>
+                <div class="radar-item">
+                  <div>
+                    <strong>第三方美区礼品卡渠道</strong>
+                    <small>12 月 4 日起多平台集中断货，建议走 Apple Store</small>
+                  </div>
+                  <span class="st-pill st-bad">断货预警</span>
+                </div>
+                <div class="radar-item">
+                  <div>
+                    <strong><a href="https://86ai.net" target="_blank" rel="noreferrer">86ai.net 成品/现成方案 ↗</a></strong>
+                    <small>不想自己配家宽与外区支付？直接看现成方案</small>
+                  </div>
+                  <span class="st-pill st-ok">官方直达</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Section #guide -->
-    <section class="section section-tinted" id="guide">
+    <!-- 2. Bento Grid: Production Blueprint + Risk Signals + Ways Comparison -->
+    <section class="section" id="bento">
       <div class="wrap">
         <div class="sec-head">
-          <h2 class="sec-h2-sm wash-text">全站目录</h2>
-          <button class="sec-action" type="button" data-search-open>搜索全站 →</button>
-        </div>
-        <p class="sec-head-sub">点一下先弹出要点，想看全文再跳过去。</p>
-
-        <div class="dir-grid">
-          <article class="dir-card">
-            <div class="dir-head"><h3>入门</h3><span class="dir-count">3 篇</span></div>
-            <p class="dir-desc">先弄清有哪几条路、选哪个档位，再照着清单做</p>
-            <ul class="dir-list">
-              <li><button class="dir-item" type="button" data-qa="beginner">小白照抄版</button></li>
-              <li><button class="dir-item" type="button" data-qa="start">套餐与中转站选型</button></li>
-              <li><button class="dir-item" type="button" data-qa="claude-code">Claude Code 开发者手册</button></li>
-            </ul>
-          </article>
-
-          <article class="dir-card">
-            <div class="dir-head"><h3>开号与订阅</h3><span class="dir-count">4 篇</span></div>
-            <p class="dir-desc">注册、付款、礼品卡，自己把号开出来</p>
-            <ul class="dir-list">
-              <li><button class="dir-item" type="button" data-qa="open-account">开号与订阅总览</button></li>
-              <li><button class="dir-item" type="button" data-qa="signup-risk">注册要过的 5 道风控</button></li>
-              <li><button class="dir-item" type="button" data-qa="ios-subscribe">iPhone 内购订阅步骤</button></li>
-              <li><button class="dir-item" type="button" data-qa="gift-card">美区礼品卡怎么买</button></li>
-            </ul>
-          </article>
-
-          <article class="dir-card">
-            <div class="dir-head"><h3>环境与防封</h3><span class="dir-count">4 篇</span></div>
-            <p class="dir-desc">出口、必做设置和风控原理，把使用环境配对</p>
-            <ul class="dir-list">
-              <li><button class="dir-item" type="button" data-qa="ip">家宽 IP 评测与配置</button></li>
-              <li><button class="dir-item" type="button" data-qa="tun-ipv6">Tun 必开、IPv6 必关</button></li>
-              <li><button class="dir-item" type="button" data-qa="risk-control">风控原理与 7 步自检</button></li>
-              <li><button class="dir-item" type="button" data-qa="providers">环境服务商名录</button></li>
-            </ul>
-          </article>
-
-          <article class="dir-card">
-            <div class="dir-head"><h3>封号自救</h3><span class="dir-count">4 篇</span></div>
-            <p class="dir-desc">被封之后：先判别，再申诉、退款、清场、重开</p>
-            <ul class="dir-list">
-              <li><button class="dir-item" type="button" data-qa="ban-recovery">封号自救总览</button></li>
-              <li><button class="dir-item" type="button" data-qa="appeal">官方申诉与英文模板</button></li>
-              <li><button class="dir-item" type="button" data-qa="apple-refund">Apple 订阅退款</button></li>
-              <li><button class="dir-item" type="button" data-qa="cleanup">换号前清理本地残留</button></li>
-            </ul>
-          </article>
-
-          <article class="dir-card">
-            <div class="dir-head"><h3>数据与案例</h3><span class="dir-count">6 篇</span></div>
-            <p class="dir-desc">封号潮、存活数据、真实案例和每一次变化</p>
-            <ul class="dir-list">
-              <li><button class="dir-item" type="button" data-qa="research">数据与案例总览</button></li>
-              <li><button class="dir-item" type="button" data-qa="ban-waves">封号潮记录（2024–2026）</button></li>
-              <li><button class="dir-item" type="button" data-qa="appeal-cases">18 条真实申诉案例</button></li>
-              <li><button class="dir-item" type="button" data-qa="cases">4 组自有账号实测案例</button></li>
-              <li><a class="dir-item" href="#changes">最近变化与更新记录</a></li>
-              <li><button class="dir-item" type="button" data-qa="sources">结论来源与合作伙伴</button></li>
-            </ul>
-          </article>
-
-          <article class="dir-card">
-            <div class="dir-head"><h3>工具箱</h3><span class="dir-count">10 个</span></div>
-            <p class="dir-desc">能直接拿来用的自测、模板、命令和清单</p>
-            <ul class="dir-list">
-              <li><a class="dir-item" href="#diagnostic">30 秒封号风险自测</a></li>
-              <li><button class="dir-item" type="button" data-qa="appeal">英文申诉模板</button></li>
-              <li><button class="dir-item" type="button" data-qa="cleanup">换号清理命令</button></li>
-              <li><a class="dir-item" href="#hot">全部工具 →</a></li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Section #hot -->
-    <section class="section" id="hot">
-      <div class="wrap">
-        <div class="hot-grid">
           <div>
-            <div class="sec-head">
-              <h2 class="sec-h2-sm wash-text">热门问题</h2>
-            </div>
-            <p class="sec-head-sub">点开先看要点</p>
-
-            <div class="faq-box" id="faq-list">
-              <button class="faq-row" type="button" data-qa="faq-01"><span class="faq-num">01</span>注册时弹出手机号验证，这个号还能用吗</button>
-              <button class="faq-row" type="button" data-qa="faq-02"><span class="faq-num">02</span>弹了身份验证（KYC）或被限制，先分清是哪种状态</button>
-              <button class="faq-row" type="button" data-qa="appeal"><span class="faq-num">03</span>号被封了，要不要申诉、怎么写</button>
-              <button class="faq-row" type="button" data-qa="apple-refund"><span class="faq-num">04</span>被封之后，Apple 订阅费怎么退</button>
-              <button class="faq-row" type="button" data-qa="cleanup"><span class="faq-num">05</span>换新号之前，怎么清掉电脑上的旧痕迹</button>
-              <button class="faq-row" type="button" data-qa="gift-card"><span class="faq-num">06</span>美区礼品卡现在去哪买</button>
-              <button class="faq-row" type="button" data-qa="faq-07"><span class="faq-num">07</span>苹果提示无法完成购买、要等 72 小时怎么办</button>
-              <button class="faq-row" type="button" data-qa="ip"><span class="faq-num">08</span>家宽 IP 怎么选，买来怎么验</button>
-              <button class="faq-row" type="button" data-qa="tun-ipv6"><span class="faq-num">09</span>Tun 为什么必开，IPv6 为什么必关</button>
-              <button class="faq-row" type="button" data-qa="start"><span class="faq-num">10</span>中转站的坑点</button>
-              <button class="faq-row" type="button" data-qa="faq-11"><span class="faq-num">11</span>用美国流量卡注册，开出来的号怎么样</button>
-              <button class="faq-row" type="button" data-qa="faq-12"><span class="faq-num">12</span>多个 Pro 组号池轮换着用，可行吗</button>
-              <button class="faq-row" type="button" data-qa="faq-13"><span class="faq-num">13</span>用指纹浏览器注册 Claude，行不行</button>
-            </div>
+            <h2 class="sec-h2">实战验证的防封架构</h2>
+            <p class="sec-sub">拒绝玄学，用清晰的网络拓扑与可复现的环境标准，把封号概率压到最低。</p>
           </div>
+          <button class="btn btn-glass btn-sm" type="button" data-qa="beginner">小白一步步照抄版 →</button>
+        </div>
 
+        <div class="bento-grid">
+          <!-- Full-width Blueprint Bento -->
+          <article class="bento-card span-12">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0 0 8px; font-size:22px; font-weight:800;">生产级 6 步稳定配置（可直接照抄）</h3>
+                <p style="margin:0; font-size:14px; color:var(--muted); max-width:560px;">合作伙伴与社区实测 1000+ Ultra 账号连续运行一个月，封号率控制在 1% 以下，KYC 触发率低于 5%。</p>
+              </div>
+              <div class="kpi-row">
+                <div><div class="kpi-val">1000+</div><div class="kpi-lbl">实测 Ultra 号</div></div>
+                <div><div class="kpi-val">&lt;1%</div><div class="kpi-lbl">月封号率</div></div>
+                <div><div class="kpi-val">&lt;5%</div><div class="kpi-lbl">KYC 触发率</div></div>
+              </div>
+            </div>
+
+            <div class="bp-steps">
+              <div class="bp-step">
+                <div class="bp-step-head"><span class="bp-num">1</span>清理旧环境</div>
+                <p>曾登过被封号的设备先清本地残留与凭据，<a href="#knowledge" data-qa="cleanup">复制清理命令</a></p>
+              </div>
+              <div class="bp-step">
+                <div class="bp-step-head"><span class="bp-num">2</span>老号 + 纯家宽开号</div>
+                <p>不弹手机号与 KYC 即为高权重免 K 号，<a href="#knowledge" data-qa="open-account">看两步法详解</a></p>
+              </div>
+              <div class="bp-step">
+                <div class="bp-step-head"><span class="bp-num">3</span>优质中转线路</div>
+                <p>只做中转不当出口：首选 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a>，备选 <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a></p>
+              </div>
+              <div class="bp-step">
+                <div class="bp-step-head"><span class="bp-num">4</span>固定住宅家宽出口</div>
+                <p>主力推荐 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach ↗</a>，预算敏感可选 <a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy ↗</a></p>
+              </div>
+              <div class="bp-step">
+                <div class="bp-step-head"><span class="bp-num">5</span>强制关闭 IPv6</div>
+                <p>系统与代理内核均关闭 IPv6，杜绝直连裸奔，<a href="#knowledge" data-qa="tun-ipv6">查看原理</a></p>
+              </div>
+              <div class="bp-step">
+                <div class="bp-step-head"><span class="bp-num">6</span>开启全局 Tun 模式</div>
+                <p>接管 Claude Code 终端与桌面端全流量，确保出口绝对一致</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Left Bento: Ways Comparison -->
+          <article class="bento-card span-7">
+            <h3 style="margin:0 0 6px; font-size:19px; font-weight:800;">国内用上 Claude 的 4 条路径对比</h3>
+            <p style="margin:0; font-size:13.5px; color:var(--muted);">长期主力推荐自己配环境内购订阅；想省事可直接看现成方案。</p>
+            <div class="way-list">
+              <div class="way-row" style="border-color: rgba(129,140,248,0.4); background: rgba(99,102,241,0.08);">
+                <div class="way-row-top">
+                  <strong>① 自己开号 + iPhone 内购（最稳主推）</strong>
+                  <span class="st-pill st-ok">功能完整 · 可退款</span>
+                </div>
+                <p>原版网页、桌面端、Claude Code 全满血；固定家宽 + Tun + 关 IPv6 即可长期稳用。</p>
+              </div>
+              <div class="way-row">
+                <div class="way-row-top">
+                  <strong>② 现成成品 / 代订方案（<a href="https://86ai.net" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">86ai.net ↗</a>）</strong>
+                  <span class="st-pill st-ok">免折腾外区支付</span>
+                </div>
+                <p>没有美区 PayPal / 礼品卡或懒得自己折腾开号流程，可直接到官方发卡站选现成方案。</p>
+              </div>
+              <div class="way-row">
+                <div class="way-row-top">
+                  <strong>③ 中转 API / 三方客户端（Factory、Devin 等）</strong>
+                  <span class="st-pill st-cond">有隐性代价</span>
+                </div>
+                <p>中转站可能存在降智或请求经第三方服务器；三方产品额度与版本受对方限制。</p>
+              </div>
+              <div class="way-row">
+                <div class="way-row-top">
+                  <strong>④ 云电脑 / 海外 Mac mini</strong>
+                  <span class="st-pill st-cond">长期成本偏高</span>
+                </div>
+                <p>远程操作不如本地丝滑，按月租赁累计成本高于本地家宽方案。</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right Bento: 4 Red-Flag Signals -->
+          <article class="bento-card span-5">
+            <h3 style="margin:0 0 6px; font-size:19px; font-weight:800;">4 大高危风控信号</h3>
+            <p style="margin:0; font-size:13.5px; color:var(--muted);">从注册到付款，走到下面任意一步弹窗，都说明环境已被风控标记。</p>
+            <div class="sig-list">
+              <div class="sig-row"><span>01 · 注册阶段</span><strong>要求验证手机号（直接弃号）</strong></div>
+              <div class="sig-row"><span>02 · 注册完未订阅</span><strong>弹出身份核验（KYC）</strong></div>
+              <div class="sig-row"><span>03 · 订阅付款前</span><strong>要求 Persona 身份核验</strong></div>
+              <div class="sig-row"><span>04 · 订阅付款后</span><strong>二次弹出 KYC 或限流</strong></div>
+            </div>
+            <div style="margin-top:18px;">
+              <button class="btn btn-glass btn-sm" style="width:100%;" type="button" data-qa="signup-risk">出现这些信号怎么处理？查看对策 →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Filterable Knowledge Base -->
+    <section class="section" id="knowledge" style="padding-top: 24px;">
+      <div class="wrap">
+        <div class="sec-head">
           <div>
-            <div class="sec-head">
-              <h2 class="sec-h2-sm wash-text">常用工具</h2>
-              <button class="sec-action" type="button" data-search-open>全部工具 →</button>
-            </div>
-            <p class="sec-head-sub">直接拿去用</p>
-
-            <div class="tools-stack">
-              <a class="tool-card" href="#diagnostic">
-                <h4>30 秒封号风险自测</h4>
-                <p>勾选当前环境，看哪一项最容易出事</p>
-              </a>
-              <button class="tool-card" type="button" data-qa="appeal">
-                <h4>英文申诉模板</h4>
-                <p>可以直接改的一封申诉信</p>
-              </button>
-              <button class="tool-card" type="button" data-qa="cleanup">
-                <h4>换号清理命令</h4>
-                <p>清掉 Claude Code、桌面端和系统凭据</p>
-              </button>
-              <button class="tool-card" type="button" data-qa="risk-control">
-                <h4>7 步环境自检清单</h4>
-                <p>登录付费账号之前逐项核对</p>
-              </button>
-              <button class="tool-card" type="button" data-qa="claude-code">
-                <h4>Claude Code 报错速查表</h4>
-                <p>按报错信息查原因和处理办法</p>
-              </button>
-            </div>
+            <h2 class="sec-h2">防封与急救知识库</h2>
+            <p class="sec-sub">按场景筛选，点击卡片即刻弹出实战要点、申诉模板与清理命令。</p>
           </div>
+          <button class="btn btn-glass btn-sm" type="button" data-search-open>按 / 搜索全部内容</button>
+        </div>
+
+        <div class="kb-filters" id="kb-filters">
+          <button class="kb-pill is-active" type="button" data-cat="all">全部精选</button>
+          <button class="kb-pill" type="button" data-cat="open">开号与订阅</button>
+          <button class="kb-pill" type="button" data-cat="env">环境与防封</button>
+          <button class="kb-pill" type="button" data-cat="sos">封号自救</button>
+          <button class="kb-pill" type="button" data-cat="faq">高频避坑</button>
+        </div>
+
+        <div class="kb-grid" id="kb-grid">
+          <button class="kb-item" type="button" data-cat="open" data-qa="open-account">
+            <div><span class="kb-cat">OPEN ACCOUNT</span><h4>开号与订阅两步法（免 K 实测）</h4><p>纯家宽 + 老 Google 号开出初始免 K 号，无需养号直订 Max / Ultra。</p></div>
+            <span class="kb-go">查看要点 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="open" data-qa="ios-subscribe">
+            <div><span class="kb-cat">IOS BILLING</span><h4>iPhone 美区 Apple ID 内购步骤</h4><p>为什么首选美区 PayPal 绑内购？封号可退回原账户，风险最低。</p></div>
+            <span class="kb-go">查看要点 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="open" data-qa="gift-card">
+            <div><span class="kb-cat">GIFT CARD</span><h4>美区礼品卡哪里买不踩黑卡</h4><p>第三方断货后的替代方案：Apple Store App + Apple Pay 小额实测。</p></div>
+            <span class="kb-go">查看要点 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="env" data-qa="ip">
+            <div><span class="kb-cat">RESIDENTIAL IP</span><h4>家宽 IP 选型与中转配置</h4><p>NodeMach vs CliProxy 实测对比，以及 DMIT / 搬瓦工中转搭配方式。</p></div>
+            <span class="kb-go">查看要点 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="env" data-qa="tun-ipv6">
+            <div><span class="kb-cat">TUN &amp; IPV6</span><h4>为什么 Tun 必开、IPv6 必关</h4><p>堵死 Claude Code 终端直连与本地 IPv6 裸奔两大头号泄漏源。</p></div>
+            <span class="kb-go">查看要点 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="env" data-qa="risk-control">
+            <div><span class="kb-cat">CHECKLIST</span><h4>登录前 7 步环境自检清单</h4><p>WebRTC、DNS、时区、出口一致性逐项核对，登录付费号前必看。</p></div>
+            <span class="kb-go">查看要点 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="sos" data-qa="appeal">
+            <div><span class="kb-cat">APPEAL TEMPLATE</span><h4>官方英文申诉模板（直接改用）</h4><p>内置简洁礼貌的英文申诉信，附 18 条社区真实申诉耗时与通过率参考。</p></div>
+            <span class="kb-go">复制模板 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="sos" data-qa="apple-refund">
+            <div><span class="kb-cat">APPLE REFUND</span><h4>账号被封后 Apple 订阅费退款</h4><p>reportaproblem.apple.com 退款原因选择与 PayPal / 礼品卡到账区别。</p></div>
+            <span class="kb-go">查看步骤 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="sos" data-qa="cleanup">
+            <div><span class="kb-cat">CLEANUP CLI</span><h4>换号前彻底清理本地残留命令</h4><p>清理 Claude Code、桌面端缓存与系统凭据的终端命令，防止新号连坐。</p></div>
+            <span class="kb-go">复制命令 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="faq" data-qa="faq-01">
+            <div><span class="kb-cat">FAQ 01</span><h4>注册弹手机号验证，还能用吗？</h4><p>能弹这一步说明环境已被记了一笔，不要强行接码，直接弃号换环境。</p></div>
+            <span class="kb-go">查看结论 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="faq" data-qa="faq-13">
+            <div><span class="kb-cat">FAQ 02</span><h4>用指纹浏览器注册 Claude 行不行？</h4><p>误区揭秘：指纹浏览器的底层伪造特征比真实电脑更明显，更容易触发风控。</p></div>
+            <span class="kb-go">查看结论 →</span>
+          </button>
+          <button class="kb-item" type="button" data-cat="faq" data-qa="claude-code">
+            <div><span class="kb-cat">DEV GUIDE</span><h4>Claude Code 终端代理与报错速查</h4><p>解决终端与浏览器出口不一致导致的 403 / 429 与异常封禁问题。</p></div>
+            <span class="kb-go">查看手册 →</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- 7. Section #paths -->
-    <section class="section section-tinted" id="paths">
-      <div class="wrap">
-        <div class="path-panel">
-          <div class="path-top">
-            <div class="path-intro">
-              <span class="pill-subtle">可以直接照抄</span>
-              <h3>我们自己一直在跑的这一套</h3>
-              <p>合作伙伴和客户的 1000+ 个 Ultra 号，在这套配置下已经稳定用了一个月，封号率不到 1%，弹身份验证（KYC）的不到 5%。</p>
-            </div>
-
-            <div class="path-kpis">
-              <div>
-                <div class="kpi-num">1000+</div>
-                <div class="kpi-label">Ultra 号</div>
-              </div>
-              <div>
-                <div class="kpi-num">&lt;1%</div>
-                <div class="kpi-label">封号率</div>
-              </div>
-              <div>
-                <div class="kpi-num">&lt;5%</div>
-                <div class="kpi-label">KYC</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="step-grid">
-            <div class="step-card">
-              <div class="step-title"><span class="step-badge">1</span>清理环境</div>
-              <p>设备上的旧痕迹先清干净，<a href="#guide" data-qa="cleanup">有现成的提示词</a></p>
-            </div>
-            <div class="step-card">
-              <div class="step-title"><span class="step-badge">2</span>自己开号</div>
-              <p>注册、订阅和付款，照<a href="#guide" data-qa="open-account">开号全指南</a>做</p>
-            </div>
-            <div class="step-card">
-              <div class="step-title"><span class="step-badge">3</span>DMIT 或搬瓦工</div>
-              <p>只做中转，不当出口。先看 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> 有没有货，没有再买 <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a>；建议两家备一条</p>
-            </div>
-            <div class="step-card">
-              <div class="step-title"><span class="step-badge">4</span>家宽 IP</div>
-              <p>主力推荐 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach ↗</a>，套在后面当固定出口</p>
-            </div>
-            <div class="step-card">
-              <div class="step-title"><span class="step-badge">5</span>关闭 IPv6</div>
-              <p>必做</p>
-            </div>
-            <div class="step-card">
-              <div class="step-title"><span class="step-badge">6</span>打开 Tun 模式</div>
-              <p>必做</p>
-            </div>
-          </div>
-
-          <div class="path-links">
-            <a href="#guide" data-qa="beginner">纯小白？看一步步的照抄版 →</a>
-            <a href="#guide" data-qa="ip">家宽 IP 怎么分档挑 →</a>
-            <a href="#guide" data-qa="cases">看完整说明和用量截图 →</a>
-            <a href="#guide" data-qa="tun-ipv6">Tun 为什么必开，IPv6 为什么必关 →</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. Section #signals -->
-    <section class="section" id="signals">
+    <!-- 4. Verified Channel & Practice Status Table -->
+    <section class="section" id="status" style="padding-top: 24px;">
       <div class="wrap">
         <div class="sec-head">
-          <h2 class="sec-h2-sm wash-text">出现这些，说明号已经有风险</h2>
-          <button class="sec-action" type="button" data-qa="signup-risk">出现了怎么办 →</button>
-        </div>
-        <p class="sec-head-sub">从注册到付完款，走到下面任何一步、出现了对应的情况，都代表 Anthropic 已经检测出了风险行为。</p>
-
-        <div class="signals-grid">
-          <div class="signal-card">
-            <div class="signal-num">01</div>
-            <div class="signal-when">注册的时候</div>
-            <div class="signal-what">要求验证手机号</div>
-          </div>
-          <div class="signal-card">
-            <div class="signal-num">02</div>
-            <div class="signal-when">注册完了，还没订阅</div>
-            <div class="signal-what">弹出身份核验（KYC）</div>
-          </div>
-          <div class="signal-card">
-            <div class="signal-num">03</div>
-            <div class="signal-when">订阅付款之前</div>
-            <div class="signal-what">要求身份核验（KYC）</div>
-          </div>
-          <div class="signal-card">
-            <div class="signal-num">04</div>
-            <div class="signal-when">订阅付款之后</div>
-            <div class="signal-what">要求身份核验（KYC）</div>
+          <div>
+            <h2 class="sec-h2">最近实测状态表</h2>
+            <p class="sec-sub">渠道、家宽线路与操作做法的最新核对结论，持续随风控变化更新。</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 9. Section #diagnostic -->
-    <section class="section section-tinted" id="diagnostic">
-      <div class="wrap">
-        <div class="eyebrow">工具 · 30 秒自测</div>
-        <h2 class="sec-h2 wash-text">测一测：你现在的<br />环境有多容易被封？</h2>
-        <p class="sec-lead" style="max-width: 680px;">
-          勾选你现在的真实配置，即时计算参考风险分，并直接定位到最危险的短板与对应的免费修复指南。（评分基于我们的长期交付与排查经验，仅供自检参考）
-        </p>
-
-        <div class="diag-layout">
-          <div class="diag-form" id="diag-form">
-            <div class="diag-q" data-q="ip">
-              <div class="diag-q-title"><span class="diag-q-num">01</span>你的网络出口是什么类型？</div>
-              <div class="diag-opts">
-                <button class="diag-opt is-selected" type="button" data-val="airport" data-score="34">公共机场 / 多人共享节点</button>
-                <button class="diag-opt" type="button" data-val="vps" data-score="20">自建机房 VPS（独享 IDC IP）</button>
-                <button class="diag-opt" type="button" data-val="res" data-score="2">纯净家宽 / 极少人共享的线路</button>
-              </div>
-            </div>
-
-            <div class="diag-q" data-q="leak">
-              <div class="diag-q-title"><span class="diag-q-num">02</span>是否做过 WebRTC / DNS 防泄漏与断网保护？</div>
-              <div class="diag-opts">
-                <button class="diag-opt is-selected" type="button" data-val="none" data-score="18">没查过 / 不确定</button>
-                <button class="diag-opt" type="button" data-val="partial" data-score="9">查过泄漏，但没有断网保护</button>
-                <button class="diag-opt" type="button" data-val="safe" data-score="2">三项检测无泄漏 + 开启 Kill Switch</button>
-              </div>
-            </div>
-
-            <div class="diag-q" data-q="pay">
-              <div class="diag-q-title"><span class="diag-q-num">03</span>你的 Claude 订阅是怎么付款的？</div>
-              <div class="diag-opts">
-                <button class="diag-opt" type="button" data-val="vcc" data-score="24">虚拟信用卡 / 第三方代充</button>
-                <button class="diag-opt is-selected" type="button" data-val="card" data-score="15">国内/外币信用卡网页直付</button>
-                <button class="diag-opt" type="button" data-val="ios" data-score="2">自己 iPhone + 美区 Apple ID 内购</button>
-              </div>
-            </div>
-
-            <div class="diag-q" data-q="multi">
-              <div class="diag-q-title"><span class="diag-q-num">04</span>同一台电脑是否会切换多个 Claude 账号？</div>
-              <div class="diag-opts">
-                <button class="diag-opt is-selected" type="button" data-val="single" data-score="0">只用一个账号</button>
-                <button class="diag-opt" type="button" data-val="pool" data-score="14">会轮换 2 个及以上账号</button>
-              </div>
-            </div>
-
-            <div class="diag-q" data-q="email">
-              <div class="diag-q-title"><span class="diag-q-num">05</span>登录用的 Google / 邮箱账号状态？</div>
-              <div class="diag-opts">
-                <button class="diag-opt is-selected" type="button" data-val="fresh" data-score="11">新注册空白号 / 临时接码邮箱</button>
-                <button class="diag-opt" type="button" data-val="aged" data-score="1">长期正常使用的老 Google 账号</button>
-              </div>
-            </div>
-
-            <div class="diag-q" data-q="client">
-              <div class="diag-q-title"><span class="diag-q-num">06</span>平时主要在哪些端使用？</div>
-              <div class="diag-opts">
-                <button class="diag-opt is-selected" type="button" data-val="mixed" data-score="7">网页版 + Claude Code 终端混用</button>
-                <button class="diag-opt" type="button" data-val="unified" data-score="1">单端且已确认全流量走同一个出口</button>
-              </div>
-            </div>
-          </div>
-
-          <aside class="diag-result" aria-live="polite">
-            <div class="diag-score-head">
-              <div>
-                <div class="diag-score-label">参考风控指数（越低越稳）</div>
-                <div class="diag-score-num" id="diag-score">85</div>
-              </div>
-              <span class="diag-level level-high" id="diag-level">高危封号区</span>
-            </div>
-
-            <div class="diag-bar-track">
-              <div class="diag-bar-fill" id="diag-bar" style="width: 85%; background: var(--crimson);"></div>
-            </div>
-
-            <p class="diag-summary" id="diag-summary"></p>
-            <div class="diag-issues" id="diag-issues"></div>
-
-            <button class="btn btn-outline diag-copy-btn" type="button" id="diag-copy">复制结果，发给朋友测测</button>
-            <p class="diag-foot-note">上面每一项都可以照着攻略自己排查。</p>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10. Section #status -->
-    <section class="section" id="status">
-      <div class="wrap">
-        <div class="sec-head">
-          <h2 class="sec-h2-sm wash-text">最近实测</h2>
-          <span class="sec-head-sub" style="margin: 0; font-size: 13px;">渠道、线路和做法，各自最近一次核对时能不能用</span>
-        </div>
-
-        <div class="st-table-wrap" style="margin-top: 24px;">
+        <div class="st-table-wrap">
           <table class="st-table">
             <thead>
               <tr>
                 <th style="width: 112px;">状态</th>
-                <th style="width: 270px;">名称</th>
-                <th>说明</th>
+                <th style="width: 280px;">渠道 / 做法</th>
+                <th>实测说明</th>
                 <th style="width: 120px;">最近核对</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><span class="st-pill st-ok">能用</span></td>
-                <td><span class="st-name">美国流量卡的移动网络注册</span><span class="st-sub">注册要过的 5 道风控</span></td>
-                <td class="st-desc">开出来的号等同于家宽，初始权重高</td>
-                <td class="st-date">2026-12-09</td>
+                <td><span class="st-name"><a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a></span></td>
+                <td>基本很少弹 KYC；预算够直接用它，开号和主力长期使用都稳</td>
+                <td class="st-date">2026-12-10</td>
               </tr>
               <tr>
                 <td><span class="st-pill st-ok">能用</span></td>
-                <td><a class="st-name" href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">NodeMach 家宽 ↗</a><span class="st-sub">家宽 IP 评测与配置</span></td>
-                <td class="st-desc">基本很少弹 KYC；预算够直接用它，开号也用它</td>
+                <td><span class="st-name"><a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> · <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 做中转</span></td>
+                <td>只做加速中转，不当落地出口；先看 DMIT 是否有货，没有再选搬瓦工</td>
                 <td class="st-date">2026-12-10</td>
               </tr>
               <tr>
                 <td><span class="st-pill st-cond">有条件</span></td>
-                <td><a class="st-name" href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">Cliproxy 家宽 ↗</a><span class="st-sub">家宽 IP 评测与配置</span></td>
-                <td class="st-desc">便宜，但仍有弹 KYC 的概率；预算紧、只用 Pro 可以试试</td>
+                <td><span class="st-name"><a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy 家宽 ↗</a></span></td>
+                <td>价格便宜，但仍有一定弹 KYC 概率；预算紧、只用 Pro 可尝试</td>
                 <td class="st-date">2026-12-10</td>
               </tr>
               <tr>
                 <td><span class="st-pill st-ok">能用</span></td>
-                <td><span class="st-name"><a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">DMIT ↗</a>、<a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer" style="text-decoration:underline; text-underline-offset:3px;">搬瓦工 ↗</a>做中转</span><span class="st-sub">家宽 IP 评测与配置</span></td>
-                <td class="st-desc">只做中转，不当出口；先看 DMIT 有没有货，没有再买搬瓦工</td>
-                <td class="st-date">2026-12-09</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-ok">能用</span></td>
-                <td><span class="st-name">美区 PayPal 绑美区 Apple ID 内购</span><span class="st-sub">iPhone 内购订阅步骤</span></td>
-                <td class="st-desc">付款的最佳实践；号被封后向苹果申请退款，钱能直接退回 PayPal</td>
+                <td><span class="st-name">美区 PayPal 绑美区 Apple ID 内购</span></td>
+                <td>付款最佳实践；账号被封后向 Apple 申请退款，钱可直接退回 PayPal</td>
                 <td class="st-date">2026-12-10</td>
               </tr>
               <tr>
                 <td><span class="st-pill st-ok">能用</span></td>
-                <td><span class="st-name">Apple Store App + Apple Pay 买美区礼品卡</span><span class="st-sub">美区礼品卡怎么买</span></td>
-                <td class="st-desc">近期社区里反馈成功的最多，先用小额试</td>
+                <td><span class="st-name">Apple Store App + Apple Pay 买礼品卡</span></td>
+                <td>近期社区反馈成功率最高，首次充值建议先小额试水</td>
                 <td class="st-date">2026-12-08</td>
               </tr>
               <tr>
                 <td><span class="st-pill st-bad">断货</span></td>
-                <td><span class="st-name">支付宝 Pockyt Shop、SEAGM、币安礼品卡</span><span class="st-sub">美区礼品卡怎么买</span></td>
-                <td class="st-desc">12 月 4 日起第三方渠道集中断货</td>
+                <td><span class="st-name">Pockyt Shop、SEAGM、币安礼品卡</span></td>
+                <td>12 月 4 日起第三方礼品卡渠道集中断货</td>
                 <td class="st-date">2026-12-04</td>
               </tr>
               <tr>
-                <td><span class="st-pill st-bad">不行</span></td>
-                <td><span class="st-name">闲鱼、淘宝、代充和低于汇率的礼品卡</span><span class="st-sub">美区礼品卡怎么买</span></td>
-                <td class="st-desc">混进黑卡，轻则订阅失败，重则整个美区 Apple ID 被停用</td>
-                <td class="st-date">2026-12-08</td>
-              </tr>
-              <tr>
                 <td><span class="st-pill st-bad">高危</span></td>
-                <td><span class="st-name">注册时弹了手机号验证还接着用</span><span class="st-sub">注册要过的 5 道风控</span></td>
-                <td class="st-desc">说明环境不干净；号直接扔，环境整套换新再来</td>
-                <td class="st-date">2026-12-09</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-cond">有风险</span></td>
-                <td><span class="st-name">多个 Pro 组号池轮换</span><span class="st-sub">风控原理与 7 步自检</span></td>
-                <td class="st-desc">可行，但只是分摊风险；一个号出事要马上停掉其他号</td>
-                <td class="st-date">2026-12-09</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-bad">不行</span></td>
-                <td><span class="st-name">机房 IP 直接当出口</span><span class="st-sub">家宽 IP 评测与配置</span></td>
-                <td class="st-desc">机房 IP 和家宽 IP 的风险不在一个量级</td>
+                <td><span class="st-name">机房 IP 直出 / 闲鱼低价礼品卡 / 弹手机还强用</span></td>
+                <td>触发风控与黑卡连坐概率极高，切勿拿主力号与美区 Apple ID 冒险</td>
                 <td class="st-date">2026-12-09</td>
               </tr>
             </tbody>
@@ -772,96 +527,26 @@
       </div>
     </section>
 
-    <!-- 11. Section #changes -->
-    <section class="section" id="changes" style="padding-top: 24px;">
+    <!-- 5. Aurora Contact & 86ai.net Store Hub -->
+    <section class="section" id="contact" style="padding-top: 20px;">
       <div class="wrap">
-        <div class="sec-head" style="margin-bottom: 24px;">
-          <h2 class="sec-h2-sm wash-text">最近变化</h2>
-          <button class="sec-action" type="button" data-qa="research">全部更新记录 →</button>
-        </div>
-
-        <div class="chg-grid">
-          <button class="chg-card" type="button" data-qa="open-account">
-            <span class="chg-date">12月10日</span>
-            <div>
-              <p class="chg-title">开号与订阅两步法：纯家宽 + 老号开出初始免 K 号（不弹手机与 Persona），无需养号可直接订 Max / Ultra</p>
-              <div class="chg-meta">
-                <span class="chg-tested">实测</span>
-                <span>开号与订阅总览</span>
-              </div>
-            </div>
-          </button>
-
-          <button class="chg-card" type="button" data-qa="faq-13">
-            <span class="chg-date">12月10日</span>
-            <div>
-              <p class="chg-title">误区：用指纹浏览器注册 Claude 走不通，指纹浏览器的特征比真实电脑还明显（附出处）</p>
-              <div class="chg-meta"><span>注册要过的 5 道风控</span></div>
-            </div>
-          </button>
-
-          <button class="chg-card" type="button" data-qa="faq-02">
-            <span class="chg-date">12月10日</span>
-            <div>
-              <p class="chg-title">KYC 状态自查：只能看这个号现在的状态，看不出以后会不会弹</p>
-              <div class="chg-meta"><span>注册要过的 5 道风控</span></div>
-            </div>
-          </button>
-
-          <button class="chg-card" type="button" data-qa="ios-subscribe">
-            <span class="chg-date">12月10日</span>
-            <div>
-              <p class="chg-title">付款方式：最佳实践是美区 PayPal，没有或者注册不了就用礼品卡；礼品卡退款只回 Apple ID 余额</p>
-              <div class="chg-meta"><span>iPhone 内购订阅步骤</span></div>
-            </div>
-          </button>
-
-          <button class="chg-card" type="button" data-qa="signup-risk">
-            <span class="chg-date">12月10日</span>
-            <div>
-              <p class="chg-title">弹了 KYC：最建议直接换号、换环境；不想换的先换家宽 IP，等 24 小时再认证</p>
-              <div class="chg-meta"><span>注册要过的 5 道风控</span></div>
-            </div>
-          </button>
-
-          <button class="chg-card" type="button" data-qa="ip">
-            <span class="chg-date">12月10日</span>
-            <div>
-              <p class="chg-title">两家家宽怎么选：NodeMach 基本很少弹 KYC，Cliproxy 仍有概率；预算够直接用 NodeMach</p>
-              <div class="chg-meta"><span>家宽 IP 评测与配置</span></div>
-            </div>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 12. Share Band -->
-    <div class="share-band">
-      <p>觉得有用，发给正在用 Claude 的朋友。</p>
-      <button class="btn btn-outline btn-sm" type="button" id="copy-site-btn">复制本站链接</button>
-    </div>
-
-    <!-- 13. Contact Rescue Hub -->
-    <section class="contact" id="contact">
-      <div class="wrap">
-        <div class="contact-grid">
+        <div class="hub-card">
           <div>
-            <h2 class="contact-h2">有问题，直接找我聊。</h2>
-            <p class="contact-sub">Telegram 扫码或搜 <strong>@duoduo1684</strong>，订阅配置、防封排查、封号急救与 <strong>86ai.net</strong> 售后都可以直接沟通。</p>
-            <div class="contact-actions">
-              <a class="btn btn-primary" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG @duoduo1684 →</a>
-              <a class="btn btn-outline" href="https://86ai.net" target="_blank" rel="noreferrer">前往发卡站 86ai.net →</a>
+            <h2 class="hub-h2">需要成品方案，或遇到风控难题？</h2>
+            <p class="hub-sub">
+              直接访问官方发卡站 <strong>86ai.net</strong> 获取现成稳定方案，或通过 Telegram <strong>@duoduo1684</strong> 直接沟通订阅配置、封号急救与售后支持。
+            </p>
+            <div class="hub-actions">
+              <a class="btn btn-aurora" href="https://86ai.net" target="_blank" rel="noreferrer">前往发卡站 86ai.net ↗</a>
+              <a class="btn btn-glass" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG @duoduo1684 →</a>
+              <button class="btn btn-glass" type="button" id="copy-site-btn">复制本站链接</button>
             </div>
           </div>
 
-          <div class="contact-visual">
-            <div class="beacon-wrap" title="点击切换脉冲节奏">
-              <canvas id="beacon-canvas" width="480" height="480" aria-label="ClaudeSOS 3D 安全信标"></canvas>
-            </div>
-
-            <div class="qr-card">
+          <div class="hub-right">
+            <div class="qr-glass">
               <img src="assets/tg-qr.svg" alt="Telegram @duoduo1684 二维码" />
-              <div class="qr-caption">Telegram 扫码联系 @duoduo1684</div>
+              <div class="qr-cap">Telegram 扫码联系 @duoduo1684</div>
             </div>
           </div>
         </div>
@@ -869,69 +554,25 @@
     </section>
   </main>
 
-  <!-- 14. Footer -->
+  <!-- Minimalist Dark Footer -->
   <footer class="site-footer">
     <div class="wrap">
-      <div class="footer-grid">
-        <div>
-          <a class="brand" href="#">
-            <img class="brand-icon" src="assets/favicon.svg" alt="ClaudeSOS" width="26" height="26" />
-            <span class="brand-name">ClaudeSOS</span>
-          </a>
-          <p class="footer-brand-desc">Claude 防封与封号自救指南站。免费公开全套防封攻略、风险自测与实证数据。</p>
-        </div>
-
-        <div class="footer-col">
-          <h4>入门、开号与订阅</h4>
-          <ul>
-            <li><button type="button" data-qa="beginner">小白照抄版</button></li>
-            <li><button type="button" data-qa="start">套餐与中转站选型</button></li>
-            <li><button type="button" data-qa="claude-code">Claude Code 开发者手册</button></li>
-            <li><button type="button" data-qa="open-account">开号与订阅总览</button></li>
-            <li><button type="button" data-qa="signup-risk">注册要过的 5 道风控</button></li>
-            <li><button type="button" data-qa="ios-subscribe">iPhone 内购订阅步骤</button></li>
-            <li><button type="button" data-qa="gift-card">美区礼品卡怎么买</button></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>环境、防封与封号自救</h4>
-          <ul>
-            <li><button type="button" data-qa="ip">家宽 IP 评测与配置</button></li>
-            <li><button type="button" data-qa="tun-ipv6">Tun 必开、IPv6 必关</button></li>
-            <li><button type="button" data-qa="risk-control">风控原理与 7 步自检</button></li>
-            <li><button type="button" data-qa="providers">环境服务商名录</button></li>
-            <li><button type="button" data-qa="ban-recovery">封号自救总览</button></li>
-            <li><button type="button" data-qa="appeal">官方申诉与英文模板</button></li>
-            <li><button type="button" data-qa="apple-refund">Apple 订阅退款</button></li>
-            <li><button type="button" data-qa="cleanup">换号前清理本地残留</button></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>数据、案例与其他</h4>
-          <ul>
-            <li><button type="button" data-qa="research">数据与案例总览</button></li>
-            <li><button type="button" data-qa="ban-waves">封号潮记录</button></li>
-            <li><button type="button" data-qa="appeal-cases">申诉案例 · 实测案例</button></li>
-            <li><a href="#changes">最近变化与更新记录</a></li>
-            <li><a href="#diagnostic">工具箱 · 30 秒封号风险自测</a></li>
-            <li><button type="button" data-qa="sources">结论来源 · 隐私与政策</button></li>
-            <li>
-              <a href="https://86ai.net" target="_blank" rel="noreferrer">86ai.net 发卡站</a> ·
-              <a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
-            </li>
-          </ul>
+      <div class="footer-row">
+        <a class="brand" href="#">
+          <img class="brand-icon" src="assets/favicon.svg" alt="ClaudeSOS" width="24" height="24" />
+          <span class="brand-name">ClaudeSOS</span>
+        </a>
+        <div class="footer-links">
+          <a href="#console">风控诊断</a>
+          <a href="#bento">防封架构</a>
+          <a href="#knowledge">知识库</a>
+          <a href="#status">实测状态</a>
+          <a href="https://86ai.net" target="_blank" rel="noreferrer">86ai.net 发卡站</a>
+          <a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
         </div>
       </div>
-
-      <div class="footer-bottom">
-        <p>
-          ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。Claude 是 Anthropic 的商标。站内方案具有时效性，实际可行性视 Anthropic 实时风控程度而定，不构成永不封号承诺；如风控收紧未及时更新，欢迎联系我们核实。
-          <button type="button" data-qa="sources" style="color: inherit; text-decoration: underline;">信息来源</button> ·
-          <button type="button" data-wx-open style="color: inherit; text-decoration: underline;">联系站长</button>
-        </p>
-        <p>© 2026 ClaudeSOS (claudesos.com)</p>
+      <div class="footer-note">
+        ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。Claude 是 Anthropic 的商标。站内方案具有时效性，实际可行性视 Anthropic 实时风控策略而定，不构成永不封号承诺。 © 2026 ClaudeSOS (claudesos.com)
       </div>
     </div>
   </footer>
@@ -941,60 +582,30 @@
     <div class="modal-center" data-backdrop-close>
       <div class="qa-card">
         <div class="qa-head">
-          <span class="qa-cat" id="qa-cat">热门问题</span>
+          <span class="qa-cat" id="qa-cat">GUIDE</span>
           <button class="qa-close" type="button" data-dialog-close aria-label="关闭">×</button>
         </div>
         <div class="qa-body" id="qa-body"></div>
         <div class="qa-foot">
-          <button class="qa-dismiss" type="button" data-dialog-close>先不看了</button>
-          <a class="btn btn-primary btn-sm" id="qa-read-full" href="#diagnostic" data-dialog-close>去测测风险 →</a>
+          <button class="qa-dismiss" type="button" data-dialog-close>关闭</button>
+          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">前往 86ai.net →</a>
         </div>
       </div>
     </div>
   </dialog>
 
-  <!-- Search Modal -->
+  <!-- Global Search Modal -->
   <dialog class="modal" id="search-dialog" aria-label="站内搜索">
     <div class="search-shell" data-backdrop-close>
       <div class="search-card">
         <div class="search-bar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input class="search-input" id="search-input" type="search" placeholder="搜索：手机号验证、KYC、礼品卡、家宽、申诉…" autocomplete="off" />
+          <input class="search-input" id="search-input" type="search" placeholder="输入关键词：KYC、家宽、礼品卡、申诉模板、清理命令…" autocomplete="off" />
           <kbd class="kbd">ESC</kbd>
         </div>
         <div class="search-body">
-          <div class="search-hot-label" id="search-label">大家常搜的：</div>
-          <div class="hero-hot" id="search-tags" style="justify-content: flex-start; margin-bottom: 14px;">
-            <button class="hot-pill" type="button" data-fill-search="KYC">KYC</button>
-            <button class="hot-pill" type="button" data-fill-search="退款">封号退款</button>
-            <button class="hot-pill" type="button" data-fill-search="家宽">家宽</button>
-            <button class="hot-pill" type="button" data-fill-search="礼品卡">礼品卡</button>
-            <button class="hot-pill" type="button" data-fill-search="申诉">申诉</button>
-            <button class="hot-pill" type="button" data-fill-search="Tun">Tun</button>
-            <button class="hot-pill" type="button" data-fill-search="Claude Code">Claude Code</button>
-          </div>
+          <div class="search-hot-label" id="search-label">快速检索推荐：</div>
           <div class="search-results" id="search-results"></div>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- WeChat Placeholder Modal -->
-  <dialog class="modal" id="wx-dialog" aria-label="微信咨询">
-    <div class="modal-center" data-backdrop-close>
-      <div class="qa-card" style="width: min(420px, 100%);">
-        <div class="qa-head">
-          <span class="qa-cat">联系站长</span>
-          <button class="qa-close" type="button" data-dialog-close aria-label="关闭">×</button>
-        </div>
-        <div class="qa-body">
-          <h3>联系站长</h3>
-          <p><strong>Telegram：</strong><code>@duoduo1684</code>（<a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer" style="text-decoration:underline;">点此直接打开对话</a>）</p>
-          <p><strong>官方发卡站：</strong><a href="https://86ai.net" target="_blank" rel="noreferrer" style="text-decoration:underline;">86ai.net</a>（成品号与稳定订阅方案）</p>
-        </div>
-        <div class="qa-foot">
-          <button class="qa-dismiss" type="button" data-dialog-close>关闭</button>
-          <a class="btn btn-primary btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">打开 TG 联系 →</a>
         </div>
       </div>
     </div>
