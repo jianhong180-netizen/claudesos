@@ -96,4 +96,10 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url><loc>https://claudesos.com/faq-fingerprint/</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://claudesos.com/faq-phone-verify/</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://claudesos.com/faq-kyc-triage/</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://claudesos.com/faq-apple-72h/</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://claudesos.com/faq-us-sim/</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://claudesos.com/faq-pro-pool/</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

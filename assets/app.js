@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var DATA = window.CLAUDEASY_DATA || { articles: {}, diagIssues: {} };
+  var DATA = window.CLAUDESOS_DATA || { articles: {}, diagIssues: {} };
 
   /* --------------------------------------------------------------------------
      Toast & Clipboard
@@ -123,6 +123,7 @@
   var qaDialog = document.getElementById('qa-dialog');
   var qaCat = document.getElementById('qa-cat');
   var qaBody = document.getElementById('qa-body');
+  var qaCta = document.getElementById('qa-cta');
 
   function openQA(key) {
     var item = DATA.articles[key];
@@ -136,6 +137,14 @@
         html += '<p>' + escapeHtml(p) + '</p>';
       });
     }
+    if (item.sections && item.sections.length) {
+      item.sections.forEach(function (sec) {
+        html += '<h4 style="margin:18px 0 8px;font-size:15px;font-weight:700;color:var(--ink);">' + escapeHtml(sec.h) + '</h4>';
+        (sec.body || []).forEach(function (p) {
+          html += '<p style="margin:0 0 10px;">' + escapeHtml(p) + '</p>';
+        });
+      });
+    }
     if (item.points && item.points.length) {
       html += '<ul class="qa-points">' + item.points.map(function (pt) {
         return '<li>' + escapeHtml(pt) + '</li>';
@@ -145,6 +154,18 @@
       html += '<pre class="qa-code">' + escapeHtml(item.code) + '</pre>';
     }
     qaBody.innerHTML = html;
+    qaBody.scrollTop = 0;
+    if (qaCta) {
+      if (item.url && item.url !== '#console') {
+        qaCta.setAttribute('href', item.url);
+        qaCta.removeAttribute('data-dialog-close');
+        qaCta.textContent = item.ctaText || '阅读全文 →';
+      } else {
+        qaCta.setAttribute('href', '#console');
+        qaCta.setAttribute('data-dialog-close', '');
+        qaCta.textContent = '去测封号风险 →';
+      }
+    }
     if (!qaDialog.open) qaDialog.showModal();
   }
 

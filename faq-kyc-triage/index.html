@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude 弹身份验证 KYC 或被限制，先分清这 3 种状态 | ClaudeSOS</title>
+  <meta name="description" content="遇到 Claude 报错、403、Persona 身份核验或账号停用别慌，30 秒分清临时假封号、KYC 核验与永久停用的区别及对应止损动作。" />
+  <link rel="canonical" href="https://claudesos.com/faq-kyc-triage/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="Claude 弹身份验证 KYC 或被限制，先分清这 3 种状态 | ClaudeSOS" />
+  <meta property="og:description" content="遇到 Claude 报错、403、Persona 身份核验或账号停用别慌，30 秒分清临时假封号、KYC 核验与永久停用的区别及对应止损动作。" />
+  <meta property="og:url" content="https://claudesos.com/faq-kyc-triage/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.4" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "弹了身份验证（KYC）或被限制，先分清是哪种状态", "description": "遇到 Claude 报错、403、Persona 身份核验或账号停用别慌，30 秒分清临时假封号、KYC 核验与永久停用的区别及对应止损动作。", "dateModified": "2026-12-11", "author": {"@type": "Organization", "name": "ClaudeSOS"}, "mainEntityOfPage": "https://claudesos.com/faq-kyc-triage/"}</script>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 防封急救手册</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/#knowledge">知识库</a>
+        <a class="nav-link" href="/#status">实测状态</a>
+        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <a href="/#knowledge">热门问题深挖</a> <span>/</span> <span>弹了身份验证（KYC）或被限制，先分清是哪种状态</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>FAQ · 封号与 KYC 分诊</span>
+      <span>·</span>
+      <span>最后核对：2026-12-11</span>
+    </div>
+
+    <h1 class="art-h1">弹了身份验证（KYC）或被限制，先分清是哪种状态</h1>
+    <p class="art-lead">很多人把终端 403 假封号当成真封号直接弃号，也有人把已停用账号拿去反复折腾。动手前先用 30 秒分清你属于下面哪一类。</p>
+
+    <article class="art-body">
+      <h2>一、三种受限状态的快速对照表</h2>
+      <ol>
+        <li><strong>假封号 / 终端 403 / 429 限流</strong>：网页版 <code>claude.ai</code> 还能正常聊天，只有终端 Claude Code 报 403、429 或无限 <code>/login</code>。九成不是封号，先查 <a href="/claude-code-errors/">Claude Code 报错排查指南</a>（优先排查 <code>status.claude.com</code>、<code>ANTHROPIC_API_KEY</code> 环境变量覆盖与 Tun 代理）。</li>
+        <li><strong>Persona 身份核验（KYC）</strong>：页面明确弹出 Persona 验证界面要求上传证件与自拍。多由公共机场节点、机房 IP 直连、或短时间跨国家跳变触发。</li>
+        <li><strong>账号已停用（Account Disabled）</strong>：登录后直接跳转 <code>claude.ai/restricted</code> 或收到官方停用邮件，说明已被封禁。</li>
+      </ol>
+
+      <h2>二、已经弹了 Persona KYC 怎么处理最稳？</h2>
+      <ul>
+        <li><strong>如果是新号、还没充大额会员</strong>：最推荐直接放弃换干净环境重开，不要在脏节点下反复提交身份验证。</li>
+        <li><strong>如果已经充了 Max/Ultra 想保号</strong>：先切到固定纯净美国住宅家宽、确保开 Tun 关 IPv6，静置 24 小时后再尝试；若验证不通过或随后停号，第一时间走 <a href="/apple-refund/">Apple 内购退款</a> 止损。</li>
+      </ul>
+
+      <h2>三、如果确认已停用，立刻按 4 步止损</h2>
+      <ol>
+        <li>第一时间登录 <code>https://claude.ai/restricted</code> 导出所有历史对话与项目资料；</li>
+        <li>前往 <a href="/appeal/">英文申诉信生成器</a> 定制一封不撞模板的英文申诉邮件；</li>
+        <li>如果是 iPhone 美区 Apple ID 内购，立刻去 <code>reportaproblem.apple.com</code> 申请 <a href="/apple-refund/">Apple 官方退款</a>；</li>
+        <li>准备换新号前，务必先按 <a href="/cleanup/">换号清场指南</a> 删干净旧缓存，避免新号连坐。</li>
+      </ol>
+    </article>
+
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>自己动手配稳定环境</h3>
+        <p>推荐 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">DMIT</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">搬瓦工</a> 做中转，套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">NodeMach</a> 住宅家宽当固定出口。</p>
+        <a class="btn btn-glass btn-sm" href="/#console">去首页做 30 秒风控自测 →</a>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>懒得折腾外区支付与开号？</h3>
+        <p>直接前往官方发卡站 <strong>86ai.net</strong> 看现成方案，或联系 Telegram <strong>@duoduo1684</strong> 获取一对一协助。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">前往 86ai.net ↗</a>
+          <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 @duoduo1684</a>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="延伸阅读">
+      <div class="rel-links">
+        <a class="rel-link" href="/appeal/">定制英文申诉信生成器 →</a>
+        <a class="rel-link" href="/apple-refund/">Apple 内购退款保底流程 →</a>
+        <a class="rel-link" href="/claude-code-errors/">先排假封号：Claude Code 403/429 排障 →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/">
+          <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" />
+          <span class="brand-name">ClaudeSOS</span>
+        </a>
+        <p>Claude 防封急救手册 · 独立第三方实战知识站，与 Anthropic 无隶属关系。</p>
+      </div>
+      <div class="footer-links">
+        <a href="/beginner/">小白照抄版</a>
+        <a href="/ip-check/">IP 检测天梯榜</a>
+        <a href="/appeal/">英文申诉生成</a>
+        <a href="/mcp/">免费 MCP</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

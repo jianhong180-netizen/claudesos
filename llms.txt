@@ -22,3 +22,11 @@
 - [美区 Apple 礼品卡安全购买渠道](https://claudesos.com/gift-card/): Apple Store App + Apple Pay 实测与黑卡/断货预警
 - [Claude Code 常见报错 403 / 429 速查手册](https://claudesos.com/claude-code-errors/): ANTHROPIC_API_KEY 覆盖、--resume 过期令牌与出口核对
 - [为什么使用 Claude 必须开 Tun 并关闭 IPv6](https://claudesos.com/tun-ipv6/): 堵死终端直连与本地公网 IPv6 裸奔两大头号泄漏源
+
+## 热门问题深度拆解
+- [用指纹浏览器注册 Claude 行不行？](https://claudesos.com/faq-fingerprint/): 结合 UC Davis、Stony Brook、Castle、Fingerprint 研究拆解为何指纹浏览器更容易触发风控。
+- [注册时弹出手机号验证还能用吗？](https://claudesos.com/faq-phone-verify/): 为什么注册步弹 SMS 验证的号建议直接扔，不要接码硬过。
+- [弹 KYC 或被限制先分清 3 种状态](https://claudesos.com/faq-kyc-triage/): 区分终端假 403、Persona 身份核验与永久停用及对应止损路线。
+- [苹果提示无法完成购买要等 72 小时怎么办？](https://claudesos.com/faq-apple-72h/): 新美区 Apple ID 充礼品卡触发拦截的 3 步稳妥解除方案与客服话术。
+- [用美国流量卡注册开出来的号怎么样？](https://claudesos.com/faq-us-sim/): 原生移动蜂窝 CGNAT 权重优势及开号后衔接固定住宅家宽要点。
+- [多个 Pro 组号池轮换可行吗？](https://claudesos.com/faq-pro-pool/): 同机多号连坐风险、熔断清场机制与直接升级 Max 的对比。

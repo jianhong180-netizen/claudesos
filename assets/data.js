@@ -1,4 +1,4 @@
-window.CLAUDEASY_DATA = {
+window.CLAUDESOS_DATA = {
   articles: {
     'beginner': {
       cat: '入门',
@@ -14,7 +14,7 @@ window.CLAUDEASY_DATA = {
         '第三步：纯净家宽下注册，弹手机验证直接放弃该号换环境',
         '第四步：iPhone 美区 Apple ID 内购订阅，保留退款退路'
       ],
-      url: 'https://claudeasy.com/beginner'
+      url: '/beginner/'
     },
     'start': {
       cat: '入门',
@@ -28,7 +28,7 @@ window.CLAUDEASY_DATA = {
         '自己开号订阅：原版功能完整，隐私直连 Anthropic',
         '中转 API：适合临时应急，不建议作为主力代码环境'
       ],
-      url: 'https://claudeasy.com/start'
+      url: '/start/'
     },
     'claude-code': {
       cat: '入门',
@@ -42,7 +42,7 @@ window.CLAUDEASY_DATA = {
         '避免在多台不同地区 IP 的设备上同时跑 Claude Code',
         '遇到 403 / 429 报错先查出口 IP 是否发生漂移或泄露'
       ],
-      url: 'https://claudeasy.com/claude-code'
+      url: '/claude-code-errors/'
     },
     'open-account': {
       cat: '开号与订阅',
@@ -57,7 +57,7 @@ window.CLAUDEASY_DATA = {
         '付款首选美区 PayPal 绑美区 Apple ID，其次为正规渠道美区礼品卡',
         '若注册中弹出手机验证，说明当前环境已被标记，直接弃号重来'
       ],
-      url: 'https://claudeasy.com/open-account'
+      url: '/beginner/'
     },
     'signup-risk': {
       cat: '开号与订阅',
@@ -72,7 +72,7 @@ window.CLAUDEASY_DATA = {
         'KYC 状态自查只能看当前状态，不能预测后续是否会弹',
         '指纹浏览器特征比真实电脑更明显，不建议用来注册 Claude'
       ],
-      url: 'https://claudeasy.com/signup-risk'
+      url: '/kyc/'
     },
     'ios-subscribe': {
       cat: '开号与订阅',
@@ -87,7 +87,7 @@ window.CLAUDEASY_DATA = {
         '优先绑定美区 PayPal，退款可原路退回',
         '下载官方 Claude iOS App 登录后发起内购'
       ],
-      url: 'https://claudeasy.com/ios-subscribe'
+      url: '/ios-subscribe/'
     },
     'gift-card': {
       cat: '开号与订阅',
@@ -97,7 +97,7 @@ window.CLAUDEASY_DATA = {
         '12 月 4 日起支付宝 Pockyt Shop、SEAGM、币安等第三方渠道集中断货。目前最稳妥的做法是在 Apple Store 官方 App 中通过 Apple Pay 购买，建议先小额试水。',
         '严禁在闲鱼、淘宝或低价代充处购买低于汇率的礼品卡，极易混入黑卡，轻则订阅失败，重则整个美区 Apple ID 被永久停用。'
       ],
-      url: 'https://claudeasy.com/gift-card'
+      url: '/gift-card/'
     },
     'ip': {
       cat: '环境与防封',
@@ -111,7 +111,7 @@ window.CLAUDEASY_DATA = {
         '落地出口：固定住宅家宽 IP，不要频繁更换地区',
         '验 IP：核查 ASN 类型、欺诈分与黑名单记录'
       ],
-      url: 'https://claudeasy.com/ip'
+      url: '/ip/'
     },
     'tun-ipv6': {
       cat: '环境与防封',
@@ -121,7 +121,7 @@ window.CLAUDEASY_DATA = {
         '普通系统代理只接管浏览器流量，Claude Code 终端、桌面端 Electron 子进程和部分后台心跳包会绕过代理直接暴露真实 IP。开启 Tun 模式可以接管整机三层流量。',
         '许多家宽代理或中转线路未完整接管 IPv6，若本地宽带分配了公网 IPv6 地址，请求会直接走本地 IPv6 出海，瞬间触发异地风控。因此系统与代理内核必须关闭 IPv6。'
       ],
-      url: 'https://claudeasy.com/tun-ipv6'
+      url: '/tun-ipv6/'
     },
     'risk-control': {
       cat: '环境与防封',
@@ -136,7 +136,7 @@ window.CLAUDEASY_DATA = {
         '6. 若此前封过号，已完成本地缓存与凭据彻底清理',
         '7. 单机单号使用，不混登高危关联号'
       ],
-      url: 'https://claudeasy.com/risk-control'
+      url: '/tun-ipv6/'
     },
     'providers': {
       cat: '环境与防封',
@@ -146,7 +146,7 @@ window.CLAUDEASY_DATA = {
         '中转线路：DMIT（首选）、搬瓦工 BandwagonHost（备用）。',
         '住宅家宽出口：NodeMach（低 KYC 率主力推荐）、Cliproxy（预算敏感备选）。'
       ],
-      url: 'https://claudeasy.com/providers'
+      url: '/ip/'
     },
     'ban-recovery': {
       cat: '封号自救',
@@ -158,7 +158,7 @@ window.CLAUDEASY_DATA = {
         'iOS 内购订阅被封后，及时在 reportaproblem.apple.com 申请退款',
         '准备换新号前务必先清掉电脑上的旧登录凭据与残留文件'
       ],
-      url: 'https://claudeasy.com/ban-recovery'
+      url: '/appeal/'
     },
     'appeal': {
       cat: '封号自救',
@@ -168,7 +168,7 @@ window.CLAUDEASY_DATA = {
         '如果账号没有明显违规内容，可以通过 Anthropic 官方申诉表单提交一次复核请求。下方提供可直接修改的参考模板：'
       ],
       code: 'Subject: Appeal for Disabled Claude Account\n\nHi Anthropic Trust & Safety Team,\n\nMy Claude account ([your-email@example.com]) was recently disabled. I use Claude strictly for legitimate software development and personal research, and I believe this flag may have been triggered in error.\n\nCould you please review my account status? I am happy to provide any additional information if needed.\n\nThank you for your time and help.',
-      url: 'https://claudeasy.com/appeal'
+      url: '/appeal/'
     },
     'apple-refund': {
       cat: '封号自救',
@@ -179,7 +179,7 @@ window.CLAUDEASY_DATA = {
         '选择「请求退款」，原因选择「App 无法按预期工作」或对应订阅问题',
         '美区 PayPal 付款会退回 PayPal；礼品卡付款会退回 Apple ID 余额'
       ],
-      url: 'https://claudeasy.com/apple-refund'
+      url: '/apple-refund/'
     },
     'cleanup': {
       cat: '封号自救',
@@ -189,7 +189,7 @@ window.CLAUDEASY_DATA = {
         '更换新号前，需清理浏览器 Cookie / LocalStorage / IndexedDB、Claude 桌面端缓存目录、Claude Code 本地配置以及系统钥匙串凭据。'
       ],
       code: '# macOS / Linux 清理 Claude Code 与桌面端残留示例\nrm -rf ~/.claude ~/.claude.json\nrm -rf ~/Library/Application\\ Support/Claude\nrm -rf ~/Library/Caches/com.anthropic.claudefordesktop',
-      url: 'https://claudeasy.com/cleanup'
+      url: '/cleanup/'
     },
     'research': {
       cat: '数据与案例',
@@ -198,7 +198,7 @@ window.CLAUDEASY_DATA = {
       paragraphs: [
         '站内所有结论均来自合作伙伴与社区真实交付记录，而非道听途说。按月持续复核各渠道可用性与风控松紧变化。'
       ],
-      url: 'https://claudeasy.com/research'
+      url: '/ban-waves/'
     },
     'ban-waves': {
       cat: '数据与案例',
@@ -209,7 +209,7 @@ window.CLAUDEASY_DATA = {
         '虚拟卡批量开卡段（高拒付 BIN）关联封禁',
         'WebRTC / IPv6 泄漏导致账号频繁跨区跳变'
       ],
-      url: 'https://claudeasy.com/ban-waves'
+      url: '/ban-waves/'
     },
     'appeal-cases': {
       cat: '数据与案例',
@@ -218,7 +218,7 @@ window.CLAUDEASY_DATA = {
       paragraphs: [
         '干净环境下的误判账号有一定概率在 3–7 个工作日内解封；涉及高危机场 IP、黑卡或批量号池关联的账号申诉通过率极低，建议直接止损退款并换环境重开。'
       ],
-      url: 'https://claudeasy.com/appeal-cases'
+      url: '/appeal/'
     },
     'cases': {
       cat: '数据与案例',
@@ -227,7 +227,7 @@ window.CLAUDEASY_DATA = {
       paragraphs: [
         '对比了机场出口、机房 VPS、Cliproxy 家宽与 NodeMach 家宽 4 组长期实测数据，验证了「DMIT/搬瓦工中转 + NodeMach 固定家宽 + 关 IPv6 + 开 Tun + iOS 内购」组合的稳定性。'
       ],
-      url: 'https://claudeasy.com/cases'
+      url: '/ban-waves/'
     },
     'sources': {
       cat: '数据与案例',
@@ -236,7 +236,7 @@ window.CLAUDEASY_DATA = {
       paragraphs: [
         'ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。所有实测状态均由站长团队与合作伙伴一线环境定期核对更新。'
       ],
-      url: 'https://claudesos.com/'
+      url: '/changes/'
     },
     'mcp': {
       cat: '开发者接入',
@@ -245,63 +245,159 @@ window.CLAUDEASY_DATA = {
       paragraphs: [
         '你可以将 ClaudeSOS 的文档源接入 MCP 工具或 AI 编程助手的自定义知识库，在遇到 Claude Code 报错或配置代理时直接让助手检索最新实测结论。'
       ],
-      url: 'https://claudesos.com/'
+      url: '/mcp/'
     },
     'faq-01': {
       cat: '热门问题',
       title: '注册时弹出手机号验证，这个号还能用吗',
-      lead: '注册时就要求验证手机号：这个号直接扔。',
-      paragraphs: [
-        '注册的时候如果被要求验证手机号，说明环境不干净。这个号直接扔，环境整套换新的，重新来。',
-        '不要想着找个号码把验证过了接着用：能弹出这一步，说明这次注册在风控那里已经被记了一笔，号的底子是坏的，验证过去也只是把出事的时间往后推。'
+      lead: '结论先行：注册第一步就弹手机号验证，说明当前环境已经进了风控灰名单，建议直接放弃这个号、整套换干净环境重开。',
+      sections: [
+        {
+          h: '一、为什么弹手机号验证代表“底子已经坏了”？',
+          body: [
+            '现代反欺诈系统（Anthropic + Cloudflare + 支付风控）在注册阶段会给每一次请求打综合风险分，维度包括出口 ASN 纯净度、IPv6/WebRTC 是否泄漏、邮箱注册年限与信誉、浏览器底层指纹一致性。',
+            '高权重老 Gmail + 纯净住宅家宽 + 零泄漏环境下，新号往往直接跳过手机号验证或顺利进入对话界面；一旦在注册门槛就触发强制 SMS 验证，本质上是风控系统已经把这次注册标为「高疑团 / 批量注册特征」。'
+          ]
+        },
+        {
+          h: '二、花钱接码过验证，后面会发生什么？',
+          body: [
+            '很多人图省事去买一次性接码把短信过了，表面上进去了，但账号底层的风险标签并不会消除。往往在首次绑卡、订阅 Pro/Max，或者高频跑 Claude Code 后的 24–72 小时内，直接触发 Persona 身份核验（KYC）或永久封号。',
+            '更糟的是，廉价接码平台的虚拟号段（VoIP / 回收池）本身就在各大平台黑名单里，不仅救不了号，还会把你刚充进去的订阅费一起套牢。'
+          ]
+        },
+        {
+          h: '三、正确止损做法',
+          body: [
+            '立刻弃号，不要往里充一分钱；先按 3 步交叉验 IP（IPPure + TrustIP → Scamalytics + IPQS → BrowserLeaks），确认开 Tun、关 IPv6、彻底清理旧浏览器 Cookie 后，换干净住宅家宽 + 老 Gmail 重新开号。'
+          ]
+        }
       ],
-      url: 'https://claudeasy.com/signup-risk#c-phone'
+      url: '/faq-phone-verify/'
     },
     'faq-02': {
       cat: '热门问题',
       title: '弹了身份验证（KYC）或被限制，先分清是哪种状态',
-      lead: 'KYC 状态自查只能看当前状态，不能预测以后会不会弹。',
-      paragraphs: [
-        '遇到弹窗先区分是 Persona 身份核验（KYC）、限流提示还是账号已被永久停用。',
-        '如果已经弹了 KYC，最建议直接换号、换环境；实在不想换的，先更换干净的家宽 IP，等待 24 小时后再尝试认证。'
+      lead: '别一看到报错就慌着弃号或重买：先把 Persona 身份核验、临时限流（429）和账号永久停用彻底分清楚。',
+      sections: [
+        {
+          h: '一、三种常见受限状态快速分诊',
+          body: [
+            '1）临时限流 / 假 403：网页版正常，只有 Claude Code 终端报 403/429 或无限 /login。九成不是封号，先查 status.claude.com 与本地 ANTHROPIC_API_KEY / ANTHROPIC_BASE_URL 环境变量。',
+            '2）Persona 身份核验（KYC）：界面明确要求上传证件与自拍。触发原因多为共享机场 IP、机房段直连、或短时间跨区跳变。',
+            '3）账号已停用（Account Disabled）：登录直接跳转 claude.ai/restricted 或收到封禁邮件，此时第一时间抢救历史数据并走申诉/退款。'
+          ]
+        },
+        {
+          h: '二、弹了 KYC 之后的最优决策',
+          body: [
+            '如果账号刚开没多久、没有重要历史数据：最稳的做法是直接止损换干净环境重开，不要在脏 IP 下反复提交 KYC 导致设备/身份信息被关联。',
+            '如果账号里已经付了 Max/Ultra 且不想放弃：先切到固定纯净美国住宅家宽、确保开 Tun 关 IPv6，静置 24 小时后再尝试；同时做好 Apple 内购退款保底。'
+          ]
+        }
       ],
-      url: 'https://claudeasy.com/ban-recovery#triage'
+      url: '/faq-kyc-triage/'
     },
     'faq-07': {
       cat: '热门问题',
       title: '苹果提示无法完成购买、要等 72 小时怎么办',
-      lead: '这是 Apple 针对新美区账号或礼品卡首次大额消费的风控拦截。',
-      paragraphs: [
-        '不要反复连续点击购买，否则会延长风控冷却。等待 24–72 小时或联系 Apple 美区在线客服核实账号购买权限即可解除；首次充值建议先小额试买。'
+      lead: '这是 Apple App Store 针对新美区账号或礼品卡首次大额消费触发的自动风控拦截，千万别反复狂点购买。',
+      sections: [
+        {
+          h: '一、为什么会被苹果拦住“无法完成购买”？',
+          body: [
+            '新注册的美区 Apple ID 刚充完 $20–$200 礼品卡就立刻买高价订阅，或者兑换时网络出口与账号注册地频繁切换，极易触发 Apple 的防盗刷/防洗钱风控（Your purchase could not be completed）。',
+            '如果此时连续点击购买，系统会自动把冷却时间从 24 小时拉长到 72 小时甚至直接锁定账号余额。'
+          ]
+        },
+        {
+          h: '二、3 步稳妥解除方案',
+          body: [
+            '1）立刻停止重试，保持固定美国节点静置 24 小时，期间在 App Store 正常下载一两个免费美区应用养一下设备活跃度。',
+            '2）打开 support.apple.com 联系美区英文在线文字客服（或中文客服转美区账单组），如实说明「I redeemed an Apple Gift Card and want to subscribe to Claude in the App Store, but got a purchase error」，客服核实后通常 5–15 分钟内就会手动刷新账号购买权限。',
+            '3）以后新号首次充值，建议先用 $5–$10 小额试买或先买 Pro（$20）跑通首月，再升级 Max。'
+          ]
+        }
       ],
-      url: 'https://claudeasy.com/ios-subscribe#a4'
+      url: '/faq-apple-72h/'
     },
     'faq-11': {
       cat: '热门问题',
       title: '用美国流量卡注册，开出来的号怎么样',
-      lead: '实测能用：美国流量卡的移动网络开出来的号等同于家宽，初始权重高。',
-      paragraphs: [
-        '美国原生运营商移动蜂窝网络属于高质量住宅/移动 IP 池，注册时不易弹手机验证与 Persona。开号成功后日常使用仍需衔接固定美国住宅家宽。'
+      lead: '实测结论：美国原生运营商流量卡（如 T-Mobile / AT&T 漫游）属于高质量移动蜂窝 IP 池，开号成功率与初始权重堪比纯住宅家宽。',
+      sections: [
+        {
+          h: '一、为什么美国流量卡开号比机房 IP 稳得多？',
+          body: [
+            '移动蜂窝网络采用运营商级 CGNAT（多真实用户共享出口），在 IPQS、Scamalytics 和 Cloudflare 评分库里天然具备极低的欺诈分，且几乎不会被误判为数据中心代理或脚本机房。',
+            '实测用美国原生流量卡热点 + 干净原生浏览器 + 老 Gmail 开号，极少在注册步弹出手机号验证或 Persona KYC。'
+          ]
+        },
+        {
+          h: '二、开完号之后怎么衔接日常使用？',
+          body: [
+            '漫游流量卡单 GB 成本较高，不适合天天拿来跑 Claude Code 大项目。开号成功并完成首笔 Apple 内购后，日常使用建议平滑过渡到「中转（DMIT/搬瓦工）+ 同州固定美国住宅家宽（NodeMach/CliProxy）」。',
+            '注意切换时保持州/城市尽量接近（例如都在加州/洛杉矶），避免刚注册完就跨半个地球瞬移跳区。'
+          ]
+        }
       ],
-      url: 'https://claudeasy.com/signup-risk#c-sim'
+      url: '/faq-us-sim/'
     },
     'faq-12': {
       cat: '热门问题',
       title: '多个 Pro 组号池轮换着用，可行吗',
-      lead: '有风险：可行，但只是分摊风险；一个号出事要马上停掉其他号。',
-      paragraphs: [
-        '同一台设备频繁切换多个 Pro 账号极易产生设备指纹与本地缓存交叉关联。若其中一个号被封，同环境下的其他号面临连坐风险，需立即停用并彻底清场。'
+      lead: '结论：技术上可行，但本质是“分摊停机风险”而非“防封”；一旦同机轮换没做好隔离，很容易一号出事、全池连坐。',
+      sections: [
+        {
+          h: '一、同机切多个 Pro 为什么容易连坐？',
+          body: [
+            'Claude Desktop 与 Claude Code 会在本地目录（~/.claude、~/.claude.json、AppData/Claude 等）持久化设备标识、OAuth 令牌与会话状态。在同一台电脑、同一个浏览器或同一个出口 IP 下频繁 /logout 切号，会在风控侧留下高度重合的设备与行为图谱。',
+            '一旦其中某个号因为异常行为或支付问题被封，同环境下的其他 Pro 号极容易在随后几天内被批量扫到。'
+          ]
+        },
+        {
+          h: '二、非要多号轮换怎么控风险？',
+          body: [
+            '1）重度写代码直接上官方 Max（$100/$200，5x/20x 额度）往往比养 3–5 个 Pro 更省心、连坐风险低得多。',
+            '2）如果确实需要多号：不同账号尽量分设备或独立系统用户 + 各自独立固定家宽出口；只要号池里有一个号弹 KYC 或被封，立刻停掉同环境其他号并彻底清场。'
+          ]
+        }
       ],
-      url: 'https://claudeasy.com/risk-control#pro-pool'
+      url: '/faq-pro-pool/'
     },
     'faq-13': {
       cat: '热门问题',
       title: '用指纹浏览器注册 Claude，行不行',
-      lead: '误区：用指纹浏览器注册 Claude 走不通。',
-      paragraphs: [
-        '指纹浏览器的底层伪造特征（Canvas/WebGL/字体/驱动一致性异常）在现代反欺诈引擎面前比真实电脑还明显，反而更容易直接触发手机号验证或 KYC。使用真实系统与干净的原生浏览器即可。'
+      lead: '结论先行：绝对误区！用指纹浏览器注册或养 Claude 不仅不能防封，反而在现代反欺诈引擎面前比真实电脑更显眼。',
+      sections: [
+        {
+          h: '一、改出来的指纹，内部参数经常自己打架',
+          body: [
+            '真实电脑的硬件、显卡驱动、操作系统版本与字体集合只有有限的合法组合，强行拼凑的伪造指纹极易出现现实中不存在的矛盾组合。',
+            '加州大学戴维斯分校（UC Davis）的一项实证研究收集了 20 家号称“真实、不可检测”的流量服务发来的 50 万次请求，发现改写后的指纹属性之间普遍互相矛盾；仅靠这些矛盾点写检测规则，两家反欺诈服务的漏网率就分别下降了 48.11% 和 44.95%。'
+          ]
+        },
+        {
+          h: '二、不只看得出“改过”，还能精确认出是哪款工具',
+          body: [
+            '石溪大学（Stony Brook University）等机构 2020 年的论文测试了 4 款主流防检测浏览器（包含 Multilogin 旗下的 Mimic），为每一款都提取出了唯一可识别的特征签名。结论很直接：哪怕极小的实现破绽，都会让使用者在正常人群里显得格外刺眼，直接被标为高危自动化流量。',
+            '风控厂商 Castle 的研究同样指出：原版 Chrome 默认并不存在 Canvas/WebGL 随机噪声注入；在原版 Chrome 环境里检测到指纹随机化，本身就是极强的“被动过手脚”信号。'
+          ]
+        },
+        {
+          h: '三、识别指纹浏览器已是风控厂商的现成标准功能',
+          body: [
+            '主流设备风控厂商 Fingerprint 公开说明其机器学习模型可直接识别常见防检测工具模式（点名包括 AdsPower、Dolphin Anty、Octo Browser、GoLogin 等），并自动标记“真实流量中极少见的罕见指纹组合”；Arkose Labs 等反欺诈产品也把“篡改浏览器指纹”直接列为高危风险项。'
+          ]
+        },
+        {
+          h: '四、正确且最稳的做法是什么？',
+          body: [
+            '彻底放弃指纹浏览器！直接使用你真实系统上的原版 Chrome / Edge / Safari，配合干净的固定住宅家宽 + 开启 Tun 模式 + 关闭系统与代理 IPv6；如果需要彻底换新号，按清场指南清理 Cookie 与本地 ~/.claude 目录即可，真实且一致的普通用户特征才是最好的保护伞。'
+          ]
+        }
       ],
-      url: 'https://claudeasy.com/signup-risk#fp-browser'
+      url: '/faq-fingerprint/'
     }
   },
 
