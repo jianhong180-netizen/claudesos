@@ -901,12 +901,17 @@ dialog.modal::backdrop {
 }
 
 @media (max-width: 640px) {
-  .hero { padding: 48px 0 40px; }
+  .nav-shell { padding: 0 12px; top: 10px; }
+  .site-header { padding: 0 12px; gap: 8px; }
+  .brand-chip, .cmd-btn { display: none; }
+  .btn-sm { padding: 0 11px; font-size: 12.5px; }
+  .hero { padding: 40px 0 36px; }
+  .hero-h1 { font-size: clamp(27px, 7.4vw, 36px); line-height: 1.18; }
+  .hero-sub { font-size: 14.5px; }
   .section { padding: 52px 0; }
   .sos-grid, .radar-grid, .bp-steps, .kb-grid { grid-template-columns: 1fr; }
   .hub-card { padding: 28px 22px; }
-  .console-body { padding: 18px; }
-  .cmd-btn span { display: none; }
+  .console-body { padding: 16px; }
 }
 
 /* ==========================================================================
