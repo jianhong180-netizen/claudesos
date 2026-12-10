@@ -354,209 +354,124 @@
   }
 
   /* --------------------------------------------------------------------------
-     Interactive 3D Voxel Clawd Mascot Canvas
+     ClaudeSOS Original 3D Orbital Security Beacon Canvas
   -------------------------------------------------------------------------- */
-  (function initClawdCanvas() {
-    var canvas = document.getElementById('clawd-canvas');
+  (function initBeaconCanvas() {
+    var canvas = document.getElementById('beacon-canvas');
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     var W = canvas.width;
     var H = canvas.height;
-    var voxels = [];
-
-    // Build Clawd voxel body (width 11, height 6, depth 4)
-    // Coordinates centered around (0, 0, 0)
-    for (var z = -1.5; z <= 1.5; z += 1) {
-      for (var y = -2; y <= 3; y += 1) {
-        for (var x = -5; x <= 5; x += 1) {
-          var isTop = y === 3;
-          var isEye = z === 1.5 && (y === 0 || y === 1) && (x === -3 || x === 3);
-          voxels.push({
-            bx: x, by: y, bz: z,
-            isTop: isTop,
-            isEye: isEye,
-            phase: Math.random() * Math.PI * 2,
-            rx: (Math.random() - 0.5) * 0.9,
-            ry: (Math.random() - 0.5) * 0.9,
-            ox: (Math.random() - 0.5) * 0.35,
-            oy: Math.random() * 0.6 + 0.15,
-            oz: (Math.random() - 0.5) * 0.35
-          });
-        }
-      }
-    }
-
-    // Arms (left & right ears/hands)
-    [-6, 6].forEach(function (ax) {
-      for (var y = 0; y <= 1; y += 1) {
-        for (var z = -0.5; z <= 0.5; z += 1) {
-          voxels.push({ bx: ax, by: y, bz: z, isTop: false, isEye: false, phase: 0 });
-        }
-      }
-    });
-
-    // 4 Legs
-    [-4, -2, 2, 4].forEach(function (lx) {
-      for (var y = -4; y <= -3; y += 1) {
-        voxels.push({ bx: lx, by: y, bz: 0.5, isTop: false, isEye: false, phase: 0 });
-        voxels.push({ bx: lx, by: y, bz: -0.5, isTop: false, isEye: false, phase: 0 });
-      }
-    });
-
-    var targetYaw = 0.08;
-    var targetPitch = -0.16;
-    var curYaw = targetYaw;
-    var curPitch = targetPitch;
-    var scatter = 0.72;
-    var scatterTarget = 0.72;
+    var cx = W / 2;
+    var cy = H / 2;
+    var fast = false;
+    var mouseX = 0;
+    var mouseY = 0;
 
     canvas.parentElement.addEventListener('mousemove', function (e) {
-      var rect = canvas.getBoundingClientRect();
-      var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      var ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      targetYaw = nx * 0.38;
-      targetPitch = -0.16 + ny * 0.22;
+      var r = canvas.getBoundingClientRect();
+      mouseX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      mouseY = ((e.clientY - r.top) / r.height - 0.5) * 2;
     });
-
     canvas.parentElement.addEventListener('mouseleave', function () {
-      targetYaw = 0.08;
-      targetPitch = -0.16;
+      mouseX = 0;
+      mouseY = 0;
     });
-
     canvas.parentElement.addEventListener('click', function () {
-      scatterTarget = scatterTarget > 0.3 ? 0 : 0.85;
+      fast = !fast;
     });
 
-    function rotatePt(x, y, z, yaw, pitch) {
-      var cy = Math.cos(yaw), sy = Math.sin(yaw);
-      var x1 = x * cy - z * sy;
-      var z1 = x * sy + z * cy;
-      var cp = Math.cos(pitch), sp = Math.sin(pitch);
-      var y2 = y * cp - z1 * sp;
-      var z2 = y * sp + z1 * cp;
-      return { x: x1, y: y2, z: z2 };
-    }
-
-    function project(p) {
-      var fov = 620;
-      var dist = 19.5;
-      var scale = fov / (dist - p.z);
-      return {
-        x: W / 2 + p.x * scale,
-        y: H / 2 - p.y * scale + 18,
-        z: p.z,
-        s: scale
-      };
-    }
-
-    // Cube local corners & faces
-    var corners = [
-      [-0.47, -0.47, -0.47], [0.47, -0.47, -0.47], [0.47, 0.47, -0.47], [-0.47, 0.47, -0.47],
-      [-0.47, -0.47, 0.47],  [0.47, -0.47, 0.47],  [0.47, 0.47, 0.47],  [-0.47, 0.47, 0.47]
-    ];
-    var faces = [
-      { idx: [4, 5, 6, 7], shade: 1.0 },   // front
-      { idx: [3, 2, 6, 7], shade: 1.14 },  // top
-      { idx: [1, 5, 6, 2], shade: 0.86 },  // right
-      { idx: [0, 4, 7, 3], shade: 0.82 },  // left
-      { idx: [0, 1, 5, 4], shade: 0.72 },  // bottom
-      { idx: [0, 1, 2, 3], shade: 0.78 }   // back
-    ];
-
-    function shadeColor(isEye, mult) {
-      if (isEye) {
-        var v = Math.round(32 * mult);
-        return 'rgb(' + v + ',' + v + ',' + (v + 4) + ')';
+    function drawOrbit(radius, tiltX, tiltY, rot, color, dash) {
+      ctx.save();
+      ctx.beginPath();
+      var steps = 90;
+      for (var i = 0; i <= steps; i++) {
+        var a = (i / steps) * Math.PI * 2;
+        var x = Math.cos(a) * radius;
+        var y = Math.sin(a) * radius * Math.cos(tiltX);
+        var z = Math.sin(a) * radius * Math.sin(tiltX);
+        var rx = x * Math.cos(rot) - y * Math.sin(rot);
+        var ry = x * Math.sin(rot) + y * Math.cos(rot);
+        var px = cx + rx + mouseX * 10;
+        var py = cy + ry * Math.cos(tiltY) + z * 0.25 + mouseY * 10;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
       }
-      var r = Math.min(255, Math.round(234 * mult));
-      var g = Math.min(255, Math.round(138 * mult));
-      var b = Math.min(255, Math.round(104 * mult));
-      return 'rgb(' + r + ',' + g + ',' + b + ')';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.restore();
     }
 
-    function drawFrame(ts) {
-      var t = ts * 0.001;
-      curYaw += (targetYaw - curYaw) * 0.08;
-      curPitch += (targetPitch - curPitch) * 0.08;
-      scatter += (scatterTarget - scatter) * 0.06;
-
+    function frame(ts) {
+      var t = ts * (fast ? 0.0018 : 0.0008);
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       ctx.clearRect(0, 0, W, H);
 
-      // Soft ground shadow
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      var grad = ctx.createRadialGradient(W / 2, H * 0.79, 10, W / 2, H * 0.79, 195);
-      grad.addColorStop(0, isDark ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.12)');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
+      // Soft ambient glow
+      var glow = ctx.createRadialGradient(cx, cy, 18, cx, cy, 185);
+      glow.addColorStop(0, isDark ? 'rgba(59,130,246,0.28)' : 'rgba(29,78,216,0.16)');
+      glow.addColorStop(1, 'rgba(29,78,216,0)');
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.ellipse(W / 2, H * 0.79, 195, 28, 0, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 185, 0, Math.PI * 2);
       ctx.fill();
 
-      var bob = Math.sin(t * 2.1) * 0.14;
-      var drawList = [];
+      // Expanding SOS pulse wave
+      var pulse = (t * 0.7) % 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 68 + pulse * 130, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(220,38,38,' + ((1 - pulse) * 0.35).toFixed(3) + ')';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
 
-      for (var i = 0; i < voxels.length; i++) {
-        var v = voxels[i];
-        var vx = v.bx;
-        var vy = v.by + bob;
-        var vz = v.bz;
-        var localYaw = curYaw;
-        var localPitch = curPitch;
+      // 3D Orbital Rings
+      drawOrbit(162, 1.05, 0.35, t, isDark ? 'rgba(96,165,250,0.55)' : 'rgba(29,78,216,0.45)', [14, 10]);
+      drawOrbit(138, 0.95, -0.45, -t * 1.25 + 1.1, isDark ? 'rgba(148,163,184,0.35)' : 'rgba(15,23,42,0.2)', null);
+      drawOrbit(114, 1.15, 0.2, t * 0.8 + 2.2, 'rgba(239,68,68,0.45)', [6, 12]);
 
-        if (v.isTop && scatter > 0.01) {
-          vx += v.ox * scatter;
-          vy += (v.oy + Math.sin(t * 2.6 + v.phase) * 0.16) * scatter;
-          vz += v.oz * scatter;
-          localYaw += v.rx * scatter;
-          localPitch += v.ry * scatter;
-        }
+      // Central precision shield badge
+      var ox = cx + mouseX * 6;
+      var oy = cy + mouseY * 6 + Math.sin(t * 2.4) * 5;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(ox, oy - 62);
+      ctx.lineTo(ox + 52, oy - 38);
+      ctx.lineTo(ox + 52, oy + 6);
+      ctx.bezierCurveTo(ox + 52, oy + 42, ox + 26, oy + 62, ox, oy + 74);
+      ctx.bezierCurveTo(ox - 26, oy + 62, ox - 52, oy + 42, ox - 52, oy + 6);
+      ctx.lineTo(ox - 52, oy - 38);
+      ctx.closePath();
 
-        var centerRot = rotatePt(vx, vy, vz, curYaw, curPitch);
-        var pts = corners.map(function (c) {
-          var rc = rotatePt(c[0], c[1], c[2], localYaw, localPitch);
-          return project({ x: centerRot.x + rc.x, y: centerRot.y + rc.y, z: centerRot.z + rc.z });
-        });
+      var sg = ctx.createLinearGradient(ox - 52, oy - 62, ox + 52, oy + 74);
+      sg.addColorStop(0, '#132445');
+      sg.addColorStop(1, '#081020');
+      ctx.fillStyle = sg;
+      ctx.fill();
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 3;
+      ctx.stroke();
 
-        for (var f = 0; f < faces.length; f++) {
-          var face = faces[f];
-          var p0 = pts[face.idx[0]], p1 = pts[face.idx[1]], p2 = pts[face.idx[2]], p3 = pts[face.idx[3]];
-          var cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
-          if (f === 0 || f === 1 || f === 2 || f === 3 || f === 4 || f === 5) {
-            var avgZ = (p0.z + p1.z + p2.z + p3.z) * 0.25;
-            if (avgZ > centerRot.z - 0.05 || v.isTop) {
-              drawList.push({
-                z: avgZ,
-                pts: [p0, p1, p2, p3],
-                fill: shadeColor(v.isEye, face.shade),
-                stroke: v.isEye ? 'rgba(0,0,0,0.45)' : 'rgba(130,55,30,0.22)'
-              });
-            }
-          }
-        }
-      }
+      // Crisp Swiss Rescue Cross inside shield
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(ox - 8, oy - 24, 16, 48, 4);
+      ctx.roundRect(ox - 24, oy - 8, 48, 16, 4);
+      ctx.fill();
 
-      drawList.sort(function (a, b) { return a.z - b.z; });
+      // Active red beacon indicator
+      ctx.beginPath();
+      ctx.arc(ox + 44, oy - 48, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+      ctx.restore();
 
-      ctx.lineWidth = 1;
-      for (var d = 0; d < drawList.length; d++) {
-        var poly = drawList[d];
-        ctx.beginPath();
-        ctx.moveTo(poly.pts[0].x, poly.pts[0].y);
-        ctx.lineTo(poly.pts[1].x, poly.pts[1].y);
-        ctx.lineTo(poly.pts[2].x, poly.pts[2].y);
-        ctx.lineTo(poly.pts[3].x, poly.pts[3].y);
-        ctx.closePath();
-        ctx.fillStyle = poly.fill;
-        ctx.fill();
-        ctx.strokeStyle = poly.stroke;
-        ctx.stroke();
-      }
-
-      requestAnimationFrame(drawFrame);
+      requestAnimationFrame(frame);
     }
 
-    requestAnimationFrame(drawFrame);
+    requestAnimationFrame(frame);
   })();
 })();

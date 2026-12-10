@@ -15,6 +15,9 @@
   <meta name="twitter:title" content="Claude 封号急救与防封指南 | ClaudeSOS" />
   <meta name="twitter:description" content="实战验证的 Claude 防封、开号订阅、KYC 应对、申诉模板与 Apple 退款指南。" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/editorial.css" />
   <script type="application/ld+json">
   {
@@ -65,8 +68,8 @@
   <div class="site-banner" role="region" aria-label="站点公告">
     <div class="banner-inner">
       <span class="banner-pill">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        公告
+        <span class="banner-dot" aria-hidden="true"></span>
+        LIVE
       </span>
       <a class="banner-link" href="https://86ai.net" target="_blank" rel="noreferrer">
         <span class="banner-strong">ClaudeSOS 官方发卡站 86ai.net 已上线</span>
@@ -81,10 +84,8 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#">
-        <img class="brand-icon" src="assets/favicon.svg" alt="ClaudeSOS" width="28" height="28" />
-        <span class="brand-name">ClaudeSOS</span>
-        <span class="brand-div" aria-hidden="true"></span>
-        <span class="brand-tag">Claude 防封与自救指南</span>
+        <img class="brand-icon" src="assets/favicon.svg" alt="ClaudeSOS" width="30" height="30" />
+        <span class="brand-name">Claude<span class="brand-sos-chip">SOS</span></span>
       </a>
 
       <nav class="site-nav" aria-label="主导航">
@@ -191,53 +192,104 @@
   </div>
 
   <main>
-    <!-- 3. Hero Section -->
-    <section class="hero-c">
+    <!-- 3. Asymmetric Split Hero + Live Risk Radar -->
+    <section class="hero-split">
       <div class="wrap">
-        <a class="hero-tick" href="#guide" data-qa="open-account">
-          <span class="tick-badge">最新</span>
-          <span class="tick-date">12月10日</span>
-          <span class="tick-text">开号与订阅两步法：纯家宽 + 老号开出初始免 K 号（不弹手机与 Persona），无需养号可直接订 Max / Ultra</span>
-          <span class="tick-arrow">→</span>
-        </a>
+        <div class="hero-grid">
+          <div>
+            <a class="hero-tick" href="#guide" data-qa="open-account">
+              <span class="tick-badge">实测</span>
+              <span class="tick-date">12月10日</span>
+              <span class="tick-text">纯家宽 + 老号开出初始免 K 号，无需养号可直接订 Max / Ultra</span>
+              <span class="tick-arrow">→</span>
+            </a>
 
-        <h1 class="hero-h1-big wash-text">
-          ClaudeSOS，实用的 Claude 防封与自救指南，<br />
-          让稳定用上 Claude 更简单。
-        </h1>
+            <h1 class="hero-h1">
+              Claude 封号急救与<br />防封实战手册。
+            </h1>
 
-        <p class="hero-sub">从开号、环境到 IP，把 Claude 防封讲清楚。</p>
+            <p class="hero-sub">
+              从纯净家宽、开号订阅到 KYC 排查、英文申诉与 Apple 退款，把风控规则拆成可直接照做的检查清单。
+            </p>
 
-        <button class="hero-search" type="button" data-search-open>
-          <span class="hero-search-left">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            搜索：手机号验证、礼品卡、怎么申诉…
-          </span>
-          <kbd class="kbd">/</kbd>
-        </button>
+            <button class="hero-search" type="button" data-search-open>
+              <span class="hero-search-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                搜索：手机号验证、KYC、礼品卡、怎么申诉…
+              </span>
+              <kbd class="kbd">/</kbd>
+            </button>
 
-        <div class="hero-hot">
-          <span>热门：</span>
-          <button class="hot-pill" type="button" data-search-query="KYC">KYC</button>
-          <button class="hot-pill" type="button" data-search-query="退款">封号退款</button>
-          <button class="hot-pill" type="button" data-search-query="家宽">家宽</button>
-          <button class="hot-pill" type="button" data-search-query="礼品卡">礼品卡</button>
-          <button class="hot-pill" type="button" data-search-query="申诉">申诉</button>
-          <button class="hot-pill" type="button" data-search-query="流量卡">流量卡</button>
-          <button class="hot-pill" type="button" data-search-query="Tun">Tun</button>
-          <button class="hot-pill" type="button" data-search-query="Claude Code">Claude Code</button>
-        </div>
+            <div class="hero-hot">
+              <span>常用检索：</span>
+              <button class="hot-pill" type="button" data-search-query="KYC">KYC</button>
+              <button class="hot-pill" type="button" data-search-query="退款">封号退款</button>
+              <button class="hot-pill" type="button" data-search-query="家宽">家宽 IP</button>
+              <button class="hot-pill" type="button" data-search-query="礼品卡">礼品卡</button>
+              <button class="hot-pill" type="button" data-search-query="申诉">申诉模板</button>
+              <button class="hot-pill" type="button" data-search-query="Tun">Tun / IPv6</button>
+            </div>
 
-        <p class="hero-mcp">
-          不想折腾开号与付款？
-          <a href="https://86ai.net" target="_blank" rel="noreferrer">直接前往 86ai.net 发卡站 →</a>
-          <span style="margin: 0 8px; opacity: 0.4;">|</span>
-          遇到问题？<a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG @duoduo1684</a>
-        </p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary" href="#diagnostic">30 秒测封号风险</a>
+              <a class="btn btn-outline" href="#guide" data-qa="open-account">从零开号订阅指南</a>
+            </div>
 
-        <div class="hero-ctas">
-          <a class="btn btn-primary" href="#guide" data-qa="open-account">从自己开号订阅开始</a>
-          <a class="btn btn-outline" href="#diagnostic">测测我的封号风险</a>
+            <p class="hero-mcp">
+              不想自己折腾环境与付款？
+              <a href="https://86ai.net" target="_blank" rel="noreferrer">直接前往 86ai.net 发卡站 →</a>
+              <span style="margin: 0 8px; opacity: 0.4;">|</span>
+              咨询：<a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">@duoduo1684</a>
+            </p>
+          </div>
+
+          <aside class="radar-card" aria-label="实时渠道风控雷达">
+            <div class="radar-head">
+              <span class="radar-title"><span class="pulse-dot"></span>实时风控与渠道雷达</span>
+              <span class="radar-date">2026-12-10 核对</span>
+            </div>
+
+            <div class="radar-list">
+              <div class="radar-row">
+                <div>
+                  <span class="radar-row-name">NodeMach 住宅家宽 + 中转</span>
+                  <span class="radar-row-sub">极少弹 KYC · 开号与长期主力首选</span>
+                </div>
+                <span class="radar-tag rt-ok">稳定可用</span>
+              </div>
+              <div class="radar-row">
+                <div>
+                  <span class="radar-row-name">美区 PayPal + iPhone 内购</span>
+                  <span class="radar-row-sub">封号可找 Apple 退款原路退回</span>
+                </div>
+                <span class="radar-tag rt-ok">推荐付款</span>
+              </div>
+              <div class="radar-row">
+                <div>
+                  <span class="radar-row-name">第三方平台美区礼品卡</span>
+                  <span class="radar-row-sub">12 月 4 日起多渠道集中断货</span>
+                </div>
+                <span class="radar-tag rt-warn">断货预警</span>
+              </div>
+              <div class="radar-row">
+                <div>
+                  <span class="radar-row-name">机房 VPS / 机场节点直出</span>
+                  <span class="radar-row-sub">高概率触发手机号验证或停号</span>
+                </div>
+                <span class="radar-tag rt-bad">高危慎用</span>
+              </div>
+            </div>
+
+            <div class="radar-sos-box">
+              <div class="radar-sos-head">号刚被封或弹 KYC？急救直达：</div>
+              <div class="radar-sos-links">
+                <button type="button" data-qa="faq-02">1. 判别状态</button>
+                <button type="button" data-qa="appeal">2. 英文申诉</button>
+                <button type="button" data-qa="apple-refund">3. 苹果退款</button>
+                <button type="button" data-qa="cleanup">4. 清场重开</button>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -245,12 +297,10 @@
     <!-- 4. Section #ways -->
     <section class="section" id="ways">
       <div class="wrap">
-        <div class="sec-center">
-          <h2 class="sec-h2 wash-text">国内用上 Claude，<br />有这几条路。</h2>
-          <p class="sec-lead">
-            想长期用，我们主推自己开号订阅：用的是原版网页、桌面端和 Claude Code，环境做对了就不容易出事。其他几条路也走得通，代价各不一样。
-          </p>
-        </div>
+        <h2 class="sec-h2">国内用上 Claude，有这几条路。</h2>
+        <p class="sec-lead">
+          想长期稳定用，主推自己配好环境开号订阅：用的是原版网页、桌面端和 Claude Code，功能和额度完整。其他几条路也走得通，代价各不一样。
+        </p>
 
         <div class="ways-grid">
           <article class="way-main">
@@ -791,25 +841,28 @@
       <button class="btn btn-outline btn-sm" type="button" id="copy-site-btn">复制本站链接</button>
     </div>
 
-    <!-- 13. Contact Section -->
+    <!-- 13. Contact Rescue Hub -->
     <section class="contact" id="contact">
       <div class="wrap">
-        <div class="contact-eyebrow">联系与发卡</div>
-        <h2 class="contact-h2 wash-text">有问题，直接找我聊。</h2>
-        <p class="contact-sub">Telegram 扫码或搜 @duoduo1684，订阅、防封配置、封号自救与 86ai.net 售后都可以直接沟通。</p>
-        <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin-bottom:44px;">
-          <a class="contact-link" style="margin-bottom:0;" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">点这里联系 @duoduo1684 →</a>
-          <a class="contact-link" style="margin-bottom:0;" href="https://86ai.net" target="_blank" rel="noreferrer">访问发卡站 86ai.net →</a>
-        </div>
-
-        <div class="contact-stage">
-          <div class="clawd-wrap" title="点一下试试">
-            <canvas id="clawd-canvas" width="680" height="560" aria-label="3D 体素 Clawd 吉祥物"></canvas>
+        <div class="contact-grid">
+          <div>
+            <h2 class="contact-h2">有问题，直接找我聊。</h2>
+            <p class="contact-sub">Telegram 扫码或搜 <strong>@duoduo1684</strong>，订阅配置、防封排查、封号急救与 <strong>86ai.net</strong> 售后都可以直接沟通。</p>
+            <div class="contact-actions">
+              <a class="btn btn-primary" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG @duoduo1684 →</a>
+              <a class="btn btn-outline" href="https://86ai.net" target="_blank" rel="noreferrer">前往发卡站 86ai.net →</a>
+            </div>
           </div>
 
-          <div class="qr-card">
-            <img src="assets/tg-qr.svg" alt="Telegram @duoduo1684 二维码" style="width:100%; height:auto; display:block;" />
-            <div class="qr-caption">Telegram 扫码联系 @duoduo1684</div>
+          <div class="contact-visual">
+            <div class="beacon-wrap" title="点击切换脉冲节奏">
+              <canvas id="beacon-canvas" width="480" height="480" aria-label="ClaudeSOS 3D 安全信标"></canvas>
+            </div>
+
+            <div class="qr-card">
+              <img src="assets/tg-qr.svg" alt="Telegram @duoduo1684 二维码" />
+              <div class="qr-caption">Telegram 扫码联系 @duoduo1684</div>
+            </div>
           </div>
         </div>
       </div>
