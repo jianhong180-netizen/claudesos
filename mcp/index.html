@@ -17,8 +17,8 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/editorial.css?v=2.4" />
   <style>
-    .cli-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 22px; }
-    .cli-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 15px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); text-align: left; transition: all 0.16s var(--ease); }
+    .cli-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0 22px; }
+    .cli-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; width: 100%; padding: 13px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); text-align: left; transition: all 0.16s var(--ease); }
     .cli-card:hover { border-color: rgba(129, 140, 248, 0.48); background: rgba(99, 102, 241, 0.09); transform: translateY(-1px); }
     .cli-card.is-active { border-color: #818cf8; background: rgba(99, 102, 241, 0.2); box-shadow: 0 0 22px -8px rgba(99, 102, 241, 0.8); }
     .cli-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
@@ -30,7 +30,7 @@
     .cli-out-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
     .cli-out-title strong { font-size: 15.5px; color: #ffffff; }
     .cli-out-desc { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
-    @media (max-width: 780px) { .cli-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 780px) { .cli-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 480px) { .cli-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -82,9 +82,9 @@
         <button class="cli-card" type="button" data-cli="opencode"><span class="cli-left"><span class="cli-ico">OC</span><span class="cli-name">OpenCode</span></span><span class="cli-tag">一键接入</span></button>
         <button class="cli-card" type="button" data-cli="openclaw"><span class="cli-left"><span class="cli-ico">CL</span><span class="cli-name">OpenClaw</span></span><span class="cli-tag">一键接入</span></button>
         <button class="cli-card" type="button" data-cli="zcode"><span class="cli-left"><span class="cli-ico">ZC</span><span class="cli-name">ZCode</span></span><span class="cli-tag">一键接入</span></button>
-        <button class="cli-card" type="button" data-cli="vscode"><span class="cli-left"><span class="cli-ico">VS</span><span class="cli-name">VS Code / Copilot</span></span><span class="cli-tag">配置接入</span></button>
-        <button class="cli-card" type="button" data-cli="cline"><span class="cli-left"><span class="cli-ico">WS</span><span class="cli-name">Windsurf / Cline / Cherry</span></span><span class="cli-tag">HTTP 接入</span></button>
-        <button class="cli-card" type="button" data-cli="web"><span class="cli-left"><span class="cli-ico">AI</span><span class="cli-name">豆包 / GPT / DeepSeek</span></span><span class="cli-tag">llms.txt</span></button>
+        <button class="cli-card" type="button" data-cli="vscode"><span class="cli-left"><span class="cli-ico">VS</span><span class="cli-name">VS Code</span></span><span class="cli-tag">配置接入</span></button>
+        <button class="cli-card" type="button" data-cli="cline"><span class="cli-left"><span class="cli-ico">WS</span><span class="cli-name">Windsurf / Cline</span></span><span class="cli-tag">HTTP 接入</span></button>
+        <button class="cli-card" type="button" data-cli="web"><span class="cli-left"><span class="cli-ico">AI</span><span class="cli-name">豆包 / GPT 网页</span></span><span class="cli-tag">llms.txt</span></button>
         <button class="cli-card" type="button" data-cli="other"><span class="cli-left"><span class="cli-ico">++</span><span class="cli-name">其他 Agent</span></span><span class="cli-tag">通用接入</span></button>
       </div>
 
@@ -159,7 +159,7 @@
           title: 'Claude Code 接入方式',
           desc: '直接把下方提示词发给 Claude Code，或在终端执行一行命令即可免登录接入。',
           promptLabel: '发给 Claude Code 的一键提示词',
-          prompt: '帮我接入一个免费免登录的 HTTP MCP 服务：名称为 claudesos，地址为 https://claudesos.com/api/mcp（Streamable HTTP）。配置完成后调用 list_guides 帮我验证连通。',
+          prompt: '请在当前实际运行环境（不要跨 Windows/WSL 写错路径）为我接入免费免登录 MCP 服务：\n- 名称：claudesos\n- 类型：Streamable HTTP（无需密钥/OAuth）\n- 地址：https://claudesos.com/api/mcp\n步骤：1) 先检查是否已存在 claudesos，避免重复添加；2) 不存在时执行添加并保存配置；3) 完成后提醒我重启 Claude Code 并新开对话，在新对话里调用 list_guides 验证连通。',
           cfgLabel: 'Claude Code CLI 命令',
           cfg: 'claude mcp add --transport http claudesos https://claudesos.com/api/mcp'
         },
@@ -167,7 +167,7 @@
           title: 'Codex 接入方式',
           desc: '把提示词发给 Codex，或在终端运行命令 / 写入 ~/.codex/config.toml。',
           promptLabel: '发给 Codex 的一键提示词',
-          prompt: '帮我把免费 MCP 服务 claudesos（https://claudesos.com/api/mcp，无需密钥）添加到我的 Codex MCP 配置中，完成后调用 list_guides 验证。',
+          prompt: '请在当前实际运行环境（不要跨 Windows/WSL 写入）为我接入免费免登录 MCP 服务：\n- 名称：claudesos\n- 地址：https://claudesos.com/api/mcp（无需密钥/OAuth）\n步骤：1) 先检查现有配置避免重复添加；2) 执行 codex mcp add claudesos --url https://claudesos.com/api/mcp 或写入 config.toml；3) 完成后提醒我退出重开新对话再调用 list_guides 验证。',
           cfgLabel: 'Codex CLI / ~/.codex/config.toml',
           cfg: 'codex mcp add claudesos --url https://claudesos.com/api/mcp\n\n# 或写入 ~/.codex/config.toml：\n[mcp_servers.claudesos]\nurl = "https://claudesos.com/api/mcp"'
         },
