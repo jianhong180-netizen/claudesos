@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude 住宅家宽 IP 怎么选？NodeMach、CliProxy 与 DMIT/搬瓦工中转评测 | ClaudeSOS</title>
+  <meta name="description" content="实测对比 NodeMach 与 CliProxy 住宅家宽 IP 的 KYC 触发率，详解 DMIT 与搬瓦工只做中转加速、家宽套在后面当固定出口的稳定架构。" />
+  <link rel="canonical" href="https://claudesos.com/ip/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="Claude 住宅家宽 IP 怎么选？NodeMach、CliProxy 与 DMIT/搬瓦工中转评测 | ClaudeSOS" />
+  <meta property="og:description" content="实测对比 NodeMach 与 CliProxy 住宅家宽 IP 的 KYC 触发率，详解 DMIT 与搬瓦工只做中转加速、家宽套在后面当固定出口的稳定架构。" />
+  <meta property="og:url" content="https://claudesos.com/ip/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Claude 住宅家宽 IP 选型与中转配置（NodeMach / CliProxy / DMIT / 搬瓦工）", "description": "实测对比 NodeMach 与 CliProxy 住宅家宽 IP 的 KYC 触发率，详解 DMIT 与搬瓦工只做中转加速、家宽套在后面当固定出口的稳定架构。", "dateModified": "2026-12-10", "author": {"@type": "Organization", "name": "ClaudeSOS"}, "mainEntityOfPage": "https://claudesos.com/ip/"}</script>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS <span class="brand-chip">2.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/#knowledge">知识库</a>
+        <a class="nav-link" href="/#status">实测状态</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">86ai.net</a>
+        <a class="btn btn-aurora btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>Claude 住宅家宽 IP 选型与中转配置（NodeMach / CliProxy / DMIT / 搬瓦工）</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>RESIDENTIAL IP · 实测评测</span>
+      <span>·</span>
+      <span>最后核对：2026-12-10</span>
+    </div>
+
+    <h1 class="art-h1">Claude 住宅家宽 IP 选型与中转配置（NodeMach / CliProxy / DMIT / 搬瓦工）</h1>
+    <p class="art-lead">机房 IDC IP 与真实住宅家宽 IP 在 Anthropic 风控体系里的权重完全不在一个量级。把「优质中转」和「纯净家宽」拆开配合，才是长期稳用的核心。</p>
+
+    <article class="art-body">
+      <h2>一、为什么必须用「中转 + 家宽」双层架构？</h2>
+<p>直接连海外住宅家宽往往延迟高、丢包严重，但直接用普通机房 VPS 当出口又极易触发手机号验证和 KYC。最佳实践是：<strong>国内 → 优质中转 VPS → 固定住宅家宽出口 → Anthropic</strong>。</p>
+
+<h2>二、4 家实测服务商定位与直达</h2>
+<ul>
+  <li><strong>主力住宅家宽出口（首选）：</strong><a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a> — 实测极少弹 KYC，预算够建议直接一步到位，开号与主力日常都用它。</li>
+  <li><strong>高性价比备选家宽：</strong><a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy 家宽 ↗</a> — 价格更亲民，仍有一定弹 KYC 概率，适合预算紧且只用 Pro 的用户尝试。</li>
+  <li><strong>中转加速首选：</strong><a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> — 只做中转不当落地出口，线路稳、晚高峰不炸。</li>
+  <li><strong>中转加速备用：</strong><a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工（BandwagonHost）↗</a> — 当 DMIT 缺货时首选搬瓦工 CN2 GIA 线路，建议两家留一条做备用。</li>
+</ul>
+
+<h2>三、买来家宽后的 3 步验收</h2>
+<ol>
+  <li>确认出口 IP 的 ASN 属于真实 ISP / 住宅宽带，而非数据中心（Hosting / Datacenter）。</li>
+  <li>在代理软件里配置链式代理（前置中转，落地家宽），固定单一出口，不要开启自动负载均衡切换节点。</li>
+  <li>务必配合 <a href="/tun-ipv6/">开启 Tun 模式并关闭 IPv6</a>，登录前检查 WebRTC 与 DNS 无本地泄漏。</li>
+</ol>
+    </article>
+
+    <!-- Natural Dual Conversion Card -->
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>自己动手配稳定环境</h3>
+        <p>推荐 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">DMIT</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">搬瓦工</a> 做中转，套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">NodeMach</a> 住宅家宽当固定出口。</p>
+        <a class="btn btn-glass btn-sm" href="/#console">去首页做 30 秒风控自测 →</a>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>懒得折腾外区支付与开号？</h3>
+        <p>直接前往官方发卡站 <strong>86ai.net</strong> 看现成方案，或联系 Telegram <strong>@duoduo1684</strong> 获取一对一协助。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">前往 86ai.net ↗</a>
+          <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 @duoduo1684</a>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="延伸阅读">
+      <div class="rel-links">
+        <a class="rel-link" href="/tun-ipv6/">Tun 必开、IPv6 必关原理解析 →</a>
+        <a class="rel-link" href="/claude-code-errors/">Claude Code 代理配置与报错速查 →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/">
+          <img class="brand-icon" src="/assets/favicon.svg" alt="ClaudeSOS" width="24" height="24" />
+          <span class="brand-name">ClaudeSOS</span>
+        </a>
+        <div class="footer-links">
+          <a href="/">返回首页</a>
+          <a href="/appeal/">申诉模板</a>
+          <a href="/apple-refund/">Apple 退款</a>
+          <a href="/ip/">家宽评测</a>
+          <a href="https://86ai.net" target="_blank" rel="noreferrer">86ai.net</a>
+          <a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
+        </div>
+      </div>
+      <div class="footer-note">
+        ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。 © 2026 ClaudeSOS (claudesos.com)
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

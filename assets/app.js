@@ -343,4 +343,12 @@
       copyText('https://claudesos.com', '已复制 https://claudesos.com');
     });
   }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy-code]');
+    if (!btn) return;
+    var box = btn.closest('.code-box');
+    var pre = box && box.querySelector('pre');
+    if (pre) copyText(pre.textContent, '已复制到剪贴板');
+  });
 })();

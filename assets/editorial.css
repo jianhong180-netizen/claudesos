@@ -908,3 +908,189 @@ dialog.modal::backdrop {
   .console-body { padding: 18px; }
   .cmd-btn span { display: none; }
 }
+
+/* ==========================================================================
+   Standalone SEO Article Pages (/appeal/, /ip/, /kyc/, etc.)
+   ========================================================================== */
+
+.art-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 52px 24px 80px;
+}
+
+.art-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.art-crumb a:hover { color: var(--cyan); }
+
+.art-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--cyan);
+}
+
+.art-h1 {
+  margin: 0 0 16px;
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  background: var(--text-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.art-lead {
+  margin: 0 0 32px;
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.art-body {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 34px 36px;
+  margin-bottom: 28px;
+}
+
+.art-body h2 {
+  margin: 30px 0 12px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+.art-body h2:first-child { margin-top: 0; }
+
+.art-body p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--ink-2);
+  line-height: 1.8;
+}
+
+.art-body ul, .art-body ol {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  color: var(--ink-2);
+  line-height: 1.85;
+}
+.art-body li { margin-bottom: 6px; }
+.art-body a { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+.art-body strong { color: #ffffff; }
+
+.art-callout {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(129, 140, 248, 0.32);
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.art-callout-sos {
+  background: rgba(244, 63, 94, 0.1);
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+.code-box {
+  position: relative;
+  margin: 16px 0;
+  border-radius: 12px;
+  background: #04060d;
+  border: 1px solid var(--glass-border-strong);
+  overflow: hidden;
+}
+
+.code-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--glass-border);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.code-copy-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(99, 102, 241, 0.22);
+  border: 1px solid rgba(129, 140, 248, 0.38);
+  color: #c7d2fe;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+.code-copy-btn:hover { background: rgba(99, 102, 241, 0.38); color: #ffffff; }
+
+.code-box pre {
+  margin: 0;
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: #a5f3fc;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.dual-cta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.dual-card {
+  padding: 24px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+}
+.dual-card-hi {
+  border-color: rgba(129, 140, 248, 0.38);
+  background: radial-gradient(80% 80% at 90% 10%, rgba(99, 102, 241, 0.18), transparent 70%), var(--surface);
+}
+.dual-card h3 { margin: 0 0 8px; font-size: 16.5px; font-weight: 800; color: #ffffff; }
+.dual-card p { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+.rel-links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.rel-link {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  font-size: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+  transition: border-color 0.16s, color 0.16s;
+}
+.rel-link:hover { border-color: rgba(129, 140, 248, 0.45); color: var(--cyan); }
+
+@media (max-width: 720px) {
+  .art-body { padding: 24px 20px; }
+  .dual-cta, .rel-links { grid-template-columns: 1fr; }
+}
