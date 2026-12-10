@@ -15,6 +15,7 @@
 - [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 操作步骤与 PayPal/礼品卡到账区别
 - [Claude 弹手机号验证与 Persona KYC 对策](https://claudesos.com/kyc/): 4 大高危风控节点、弃号标准与 24 小时静置处理
 - [Claude 住宅家宽 IP 选型与中转配置](https://claudesos.com/ip/): NodeMach / CliProxy 家宽对比与 DMIT / 搬瓦工中转架构
+- [家宽 IP 怎么验：9 大美国 IP 检测工具天梯榜](https://claudesos.com/ip-check/): IPQS、Scamalytics、IPPure、TrustIP、BrowserLeaks 等 9 站实战横评与 3 步交叉验证流程
 - [Claude 换号前清理本地残留命令](https://claudesos.com/cleanup/): macOS / Linux / Windows PowerShell 一键清场命令
 - [美区 Apple 礼品卡安全购买渠道](https://claudesos.com/gift-card/): Apple Store App + Apple Pay 实测与黑卡/断货预警
 - [Claude Code 常见报错 403 / 429 速查手册](https://claudesos.com/claude-code-errors/): ANTHROPIC_API_KEY 覆盖、--resume 过期令牌与出口核对

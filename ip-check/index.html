@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>家宽 IP 怎么验？9 大美国 IP 纯净度检测工具天梯榜（2026 实测）| ClaudeSOS</title>
+  <meta name="description" content="买到住宅家宽 IP 后怎么验真假？深度横评 IPQS、Scamalytics、IPPure、TrustIP、BrowserLeaks、WHOER、Net.Coffee、IPinfo、Ping0 九大检测工具，附 3 步黄金交叉验 IP 流程。" />
+  <link rel="canonical" href="https://claudesos.com/ip-check/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="家宽 IP 怎么验？9 大美国 IP 纯净度检测工具天梯榜 | ClaudeSOS" />
+  <meta property="og:description" content="别再只看 Ping0 全绿就放号！一份面向 Claude 防封实战的 9 大 IP 检测工具红黑榜与交叉验证流程。" />
+  <meta property="og:url" content="https://claudesos.com/ip-check/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.2" />
+  <style>
+    .tier-group { margin: 24px 0; }
+    .tier-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; font-family: var(--mono); font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+    .t0 { background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35); }
+    .t1 { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .t2 { background: rgba(251, 191, 36, 0.14); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .t3 { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ip-tool { padding: 18px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); }
+    .ip-tool-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .ip-tool h3 { margin: 0; font-size: 16px; color: #ffffff; }
+    .ip-tool a { font-family: var(--mono); font-size: 12px; color: var(--cyan); text-decoration: underline; }
+    .ip-tool p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    @media (max-width: 720px) { .tool-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS <span class="brand-chip">2.0</span></span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/#knowledge">知识库</a>
+        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="/changes/">更新日志</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">稳定成品</a>
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <a href="/ip/">家宽 IP 选型</a> <span>/</span> <span>9 大 IP 检测工具天梯榜</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>IP AUDIT TIER LIST · 2026 实战评级</span>
+      <span>·</span>
+      <span>最后核对：2026-12-11</span>
+    </div>
+
+    <h1 class="art-h1">家宽 IP 怎么验真假？9 大美国 IP 检测工具天梯榜</h1>
+    <p class="art-lead">
+      很多人买完号称“原生住宅”的 IP，拿 Ping0 一测全绿就直接开 Claude，结果照样弹手机验证或 KYC。原因很简单：部分检测站容易被套壳机房刷出高分。下面按实战可靠度，把 9 个主流美国 IP 检测工具分成 4 个梯队。
+    </p>
+
+    <article class="art-body">
+      <h2>推荐：3 步黄金交叉验 IP 流程</h2>
+      <ol>
+        <li><strong>免费初筛套壳与代理标记：</strong>先用 <strong>IPPure</strong> + <strong>TrustIP</strong> 看是否被识别为机房套壳或 VPN 代理。</li>
+        <li><strong>权威核查欺诈分与光纤住宅属性：</strong>再用 <strong>Scamalytics</strong> + <strong>IPQS</strong> 确认低欺诈分、无爬虫黑历史。</li>
+        <li><strong>查底层泄漏：</strong>最后打开 <strong>BrowserLeaks</strong> 确认 WebRTC、DNS 与 IPv6 无本地真实 IP 泄漏（详见 <a href="/tun-ipv6/">Tun 与 IPv6 指南</a>）。</li>
+      </ol>
+
+      <div class="tier-group">
+        <span class="tier-badge t0">T0 · 权威必测（夯）</span>
+        <div class="tool-grid">
+          <div class="ip-tool">
+            <div class="ip-tool-head"><h3>IPQS</h3><a href="https://www.ipqualityscore.com/" target="_blank" rel="noreferrer">ipqualityscore.com ↗</a></div>
+            <p>美国风控行业最具权威性的检测平台。能精准识别伪装住宅与套壳机房，区分真实在线光纤住宅 IP，并查看历史爬虫与滥用记录。</p>
+          </div>
+          <div class="ip-tool">
+            <div class="ip-tool-head"><h3>Scamalytics</h3><a href="https://scamalytics.com/" target="_blank" rel="noreferrer">scamalytics.com ↗</a></div>
+            <p>专攻欺诈风险分（Fraud Score）与匿名 VPN 识别，对判断出口 IP 的整体风控质量非常精准直观。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tier-group">
+        <span class="tier-badge t1">T1 · 免费强推 &amp; 底层侦查（顶级 / 人上人）</span>
+        <div class="tool-grid">
+          <div class="ip-tool">
+            <div class="ip-tool-head"><h3>IPPure</h3><a href="https://ippure.com/" target="_blank" rel="noreferrer">ippure.com ↗</a></div>
+            <p>目前免费端极少未被商业化污染的严谨检测站，日常筛选家宽纯净度非常可靠；过超敏感风控业务可再叠加 IPQS 复核。</p>
+          </div>
+          <div class="ip-tool">
+            <div class="ip-tool-head"><h3>TrustIP</h3><a href="https://trustip.org/" target="_blank" rel="noreferrer">trustip.org ↗</a></div>
+            <p>免费查套壳与 VPN 标记能力极强，几乎能抗衡 IPQS，绝大多数伪装家宽在这里无所遁形（缺点是不提供直接评分，需要结合字段看）。</p>
+          </div>
+          <div class="ip-tool" style="grid-column: 1 / -1;">
+            <div class="ip-tool-head"><h3>BrowserLeaks</h3><a href="https://browserleaks.com/" target="_blank" rel="noreferrer">browserleaks.com ↗</a></div>
+            <p>查浏览器与网络底层原始状态的终极工具（IPv4/IPv6、WebRTC、DNS、Canvas 指纹）。需要一定网络基础来读懂结果，但只要过得了它，泄漏隐患基本清零。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tier-group">
+        <span class="tier-badge t2">T2 · 辅助参考（看个大概）</span>
+        <div class="tool-grid">
+          <div class="ip-tool">
+            <div class="ip-tool-head"><h3>Net.Coffee</h3><a href="https://ip.net.coffee/" target="_blank" rel="noreferrer">ip.net.coffee ↗</a></div>
+            <p>市面上常见的 Claude 出口检测页，适合快速瞄一眼地区和基础状态，但较难分辨深层套壳机房。</p>
+          </div>
+          <div class="ip-tool">
+            <div class="ip-tool-head"><h3>WHOER</h3><a href="https://whoer.com/" target="_blank" rel="noreferrer">whoer.com ↗</a></div>
+            <p>早期查主机名和欺诈值很准，如今关键属性展示大幅缩水，偶尔还会把真实正常 IP 判成高欺诈，仅作辅助参考。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tier-group">
+        <span class="tier-badge t3">T3 · 慎作唯一标准（易被包装）</span>
+        <div class="tool-grid">
+          <div class="ip-tool">
+            <div class="ip-tool-head"><h3>IPinfo</h3><a href="https://ipinfo.io/" target="_blank" rel="noreferrer">ipinfo.io ↗</a></div>
+            <p>查基础地理和 ASN 方便，但因商业合作较多，部分套壳和机房 IP 也能包装出好看属性，不能单凭它断定纯净度。</p>
+          </div>
+          <div class="ip-tool">
+            <div class="ip-tool-head"><h3>Ping0</h3><a href="https://ping0.cc/" target="_blank" rel="noreferrer">ping0.cc ↗</a></div>
+            <p>晒图最常见，但商业化痕迹重，不少机房 IP 在上面也能显示为“原生住宅全绿”，切忌只看 Ping0 就给主力 Claude 放号。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="art-callout">
+        <strong>测完发现现在的 IP 满屏高危？</strong> 建议直接切换为实测过关的「<a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 中转 + <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a>」组合（预算紧可选 <a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy ↗</a>）。
+      </div>
+    </article>
+
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>还没配好家宽和中转？</h3>
+        <p>查看完整的住宅家宽选型评测与 7 步开号前交互自检清单。</p>
+        <a class="btn btn-glass btn-sm" href="/ip/">看家宽选型与配置 →</a>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>不想自己折腾验 IP 和开号？</h3>
+        <p>直接去合作商店 <strong>86ai.net</strong> 看现成方案，或联系 Telegram <strong>@duoduo1684</strong> 咨询。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">查看稳定成品 ↗</a>
+          <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 @duoduo1684</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rel-links">
+      <a class="rel-link" href="/tun-ipv6/">为什么 Tun 必开、IPv6 必关 →</a>
+      <a class="rel-link" href="/beginner/">小白 7 步交互式防封自检清单 →</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/"><img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" /><span class="brand-name">ClaudeSOS</span></a>
+        <div class="footer-links">
+          <a href="/">返回首页</a><a href="/ip/">家宽评测</a><a href="/beginner/">小白照抄版</a><a href="/changes/">更新日志</a><a href="/mcp/">MCP 知识库</a>
+        </div>
+      </div>
+      <div class="footer-note">ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。以上评级基于实战防封经验整理，仅供交叉验证参考。 © 2026 ClaudeSOS (claudesos.com)</div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js?v=2.0"></script>
+</body>
+</html>
