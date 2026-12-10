@@ -921,8 +921,11 @@ dialog.modal::backdrop {
 @media (max-width: 640px) {
   .nav-shell { padding: 0 12px; top: 10px; }
   .site-header { padding: 0 12px; gap: 8px; }
-  .brand-chip, .brand-div, .brand-tag, .cmd-btn { display: none; }
-  .btn-sm { padding: 0 11px; font-size: 12.5px; }
+  .brand { gap: 7px; }
+  .brand-name { font-size: 15px; }
+  .brand-tag { font-size: 11px; }
+  .brand-chip, .cmd-btn { display: none; }
+  .btn-sm { padding: 0 10px; font-size: 12px; }
   .hero { padding: 40px 0 36px; }
   .hero-h1 { font-size: clamp(27px, 7.4vw, 36px); line-height: 1.18; }
   .hero-sub { font-size: 14.5px; }
