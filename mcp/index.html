@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>让你的 Agent 直接查 ClaudeSOS — 免费免登录 MCP 知识库 | ClaudeSOS</title>
+  <meta name="description" content="免费免登录接入 ClaudeSOS MCP 知识库（https://claudesos.com/api/mcp），让 Claude Code、Cursor、Codex 直接检索最新 Claude 防封、KYC、申诉与报错方案。" />
+  <link rel="canonical" href="https://claudesos.com/mcp/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="让你的 Agent 直接查 ClaudeSOS — 免费免登录 MCP 知识库" />
+  <meta property="og:description" content="一行命令接入 Claude Code / Cursor / Codex，免登录免密钥直接检索 ClaudeSOS 全部防封与急救指南。" />
+  <meta property="og:url" content="https://claudesos.com/mcp/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.2" />
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS <span class="brand-chip">MCP</span></span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/#knowledge">知识库</a>
+        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">稳定成品</a>
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>MCP 知识库</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>FREE PUBLIC MCP · 免登录免密钥</span>
+      <span>·</span>
+      <span>Streamable HTTP JSON-RPC 2.0</span>
+    </div>
+
+    <h1 class="art-h1">让你的 Agent 直接查 ClaudeSOS。</h1>
+    <p class="art-lead">
+      把 ClaudeSOS 接入 Claude Code、Cursor、Codex 或任何支持 HTTP MCP 的客户端。<strong>无需登录、无需申请 API Key</strong>，遇到 403 报错、KYC 弹窗或换号清场时，直接问你的 AI 助手即可实时调取站内最新方案与链接。
+    </p>
+
+    <div class="bento-grid" style="margin-bottom: 24px;">
+      <div class="bento-card span-4" style="padding:20px;">
+        <div class="kb-cat">TOOL 01 · search_guides</div>
+        <h3 style="margin:0 0 6px; font-size:16px;">按关键词检索</h3>
+        <p style="margin:0; font-size:13px; color:var(--muted);">用一句话或报错码（如 403、KYC、退款）直接定位相关指南。</p>
+      </div>
+      <div class="bento-card span-4" style="padding:20px;">
+        <div class="kb-cat">TOOL 02 · read_guide</div>
+        <h3 style="margin:0 0 6px; font-size:16px;">读取完整专题</h3>
+        <p style="margin:0; font-size:13px; color:var(--muted);">返回英文申诉模板、清场命令、家宽配置全文与核对日期。</p>
+      </div>
+      <div class="bento-card span-4" style="padding:20px;">
+        <div class="kb-cat">TOOL 03 · list_guides</div>
+        <h3 style="margin:0 0 6px; font-size:16px;">列出全站目录</h3>
+        <p style="margin:0; font-size:13px; color:var(--muted);">让 Agent 先看有哪些主题，再按需精准读取对应文档。</p>
+      </div>
+    </div>
+
+    <article class="art-body">
+      <h2>方式一：Claude Code 一行命令接入（推荐）</h2>
+      <p>在终端直接执行下方命令即可完成配置，重启 Claude Code 后就能直接问“帮我查一下 ClaudeSOS 的换号清场命令”：</p>
+      <div class="code-box">
+        <div class="code-box-head"><span>Claude Code CLI</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre>claude mcp add --transport http claudesos https://claudesos.com/api/mcp</pre>
+      </div>
+
+      <h2>方式二：Cursor / Windsurf / 通用 MCP 客户端 JSON 配置</h2>
+      <p>将下方配置加入客户端的 <code>mcp.json</code> 中即可：</p>
+      <div class="code-box">
+        <div class="code-box-head"><span>mcp.json</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre>{
+  "mcpServers": {
+    "claudesos": {
+      "url": "https://claudesos.com/api/mcp"
+    }
+  }
+}</pre>
+      </div>
+
+      <h2>方式三：使用标准 llms.txt 索引</h2>
+      <p>如果你的工具暂不支持 MCP，也可以直接把 <a href="/llms.txt" target="_blank">https://claudesos.com/llms.txt</a> 添加为 Docs / Context 知识源。</p>
+
+      <h2>在线测试 MCP 接口</h2>
+      <p>点击下方按钮，实时向 <code>POST /api/mcp</code> 发送一次标准 <code>tools/list</code> 请求验证接口连通性：</p>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-aurora btn-sm" type="button" id="test-mcp-btn">测试 /api/mcp 连通性</button>
+        <span id="test-mcp-status" style="font-family:var(--mono); font-size:12.5px; color:var(--muted);">待测试</span>
+      </div>
+      <div class="code-box" id="test-mcp-box" style="display:none;">
+        <div class="code-box-head"><span>JSON-RPC 2.0 Response</span></div>
+        <pre id="test-mcp-out"></pre>
+      </div>
+    </article>
+
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>返回在线控制台</h3>
+        <p>在网页端直接完成 30 秒环境风控打分、复制清理脚本与查询渠道雷达。</p>
+        <a class="btn btn-glass btn-sm" href="/#console">打开控制台 →</a>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>需要现成稳定方案？</h3>
+        <p>访问合作商店 <strong>86ai.net</strong> 获取省心方案，或联系 Telegram <strong>@duoduo1684</strong> 沟通。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">查看稳定成品 ↗</a>
+          <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 @duoduo1684</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/">
+          <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" />
+          <span class="brand-name">ClaudeSOS</span>
+        </a>
+        <div class="footer-links">
+          <a href="/">返回首页</a>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/appeal/">申诉模板</a>
+          <a href="/ip/">家宽评测</a>
+          <a href="https://86ai.net" target="_blank" rel="noreferrer">稳定成品</a>
+        </div>
+      </div>
+      <div class="footer-note">
+        ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。 © 2026 ClaudeSOS (claudesos.com)
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js?v=2.0"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('test-mcp-btn');
+      var statusEl = document.getElementById('test-mcp-status');
+      var box = document.getElementById('test-mcp-box');
+      var out = document.getElementById('test-mcp-out');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        statusEl.textContent = '请求中...';
+        fetch('/api/mcp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            statusEl.textContent = 'HTTP 200 · 连通正常';
+            statusEl.style.color = 'var(--ok)';
+            box.style.display = 'block';
+            out.textContent = JSON.stringify(data, null, 2);
+          })
+          .catch(function (err) {
+            statusEl.textContent = '请求失败：' + err.message;
+            statusEl.style.color = 'var(--sos)';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

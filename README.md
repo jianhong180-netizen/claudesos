@@ -32,6 +32,17 @@
 
 ---
 
+## 免费免登录 MCP 知识库接入（Claude Code / Cursor）
+
+```bash
+claude mcp add --transport http claudesos https://claudesos.com/api/mcp
+```
+
+- 接入说明与在线测试：[https://claudesos.com/mcp/](https://claudesos.com/mcp/)
+- 标准 AI 索引：[https://claudesos.com/llms.txt](https://claudesos.com/llms.txt)
+
+---
+
 ## 快速自检：核对终端与浏览器出口是否一致
 
 ```bash

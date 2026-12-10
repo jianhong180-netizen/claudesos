@@ -1,0 +1,18 @@
+# ClaudeSOS (claudesos.com)
+
+> Claude 防封号与封号急救实战手册：提供 30 秒环境风控自测、住宅家宽选型、Persona KYC 对策、官方英文申诉模板、Apple 内购退款与 Claude Code 报错速查。
+
+## MCP 知识库接入（免登录公开接口）
+- Streamable HTTP Endpoint: https://claudesos.com/api/mcp
+- Onboarding Guide: https://claudesos.com/mcp/
+- Tools: `list_guides`, `search_guides`, `read_guide`
+
+## 核心常青专题页面
+- [Claude 账号被封英文申诉模板](https://claudesos.com/appeal/): 误封判断、claude.ai/restricted 数据导出与可直接改用的英文申诉信
+- [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 操作步骤与 PayPal/礼品卡到账区别
+- [Claude 弹手机号验证与 Persona KYC 对策](https://claudesos.com/kyc/): 4 大高危风控节点、弃号标准与 24 小时静置处理
+- [Claude 住宅家宽 IP 选型与中转配置](https://claudesos.com/ip/): NodeMach / CliProxy 家宽对比与 DMIT / 搬瓦工中转架构
+- [Claude 换号前清理本地残留命令](https://claudesos.com/cleanup/): macOS / Linux / Windows PowerShell 一键清场命令
+- [美区 Apple 礼品卡安全购买渠道](https://claudesos.com/gift-card/): Apple Store App + Apple Pay 实测与黑卡/断货预警
+- [Claude Code 常见报错 403 / 429 速查手册](https://claudesos.com/claude-code-errors/): ANTHROPIC_API_KEY 覆盖、--resume 过期令牌与出口核对
+- [为什么使用 Claude 必须开 Tun 并关闭 IPv6](https://claudesos.com/tun-ipv6/): 堵死终端直连与本地公网 IPv6 裸奔两大头号泄漏源
