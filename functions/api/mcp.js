@@ -148,14 +148,19 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
     url: "https://claudesos.com/beginner/",
     keywords: ["小白", "入门", "照抄", "自检", "清单", "checklist", "7步"],
     summary: "单机单号 + 固定纯净家宽 + 开 Tun 关 IPv6 + 老 Google 号 + iPhone 内购保底，附可打勾保存进度的 7 步清单。",
-    content: `## Claude 7 步防封照抄清单
+    content: `## Claude 7 步防封照抄清单与头 48 小时禁忌
 1. 曾被封号的设备先彻底清场（~/.claude、桌面端缓存、浏览器 Cookie、钥匙串）。
-2. 配好「中转（DMIT/搬瓦工）+ 固定住宅家宽（NodeMach/CliProxy）」双层出口。
+2. 配好「中转（DMIT/搬瓦工）+ 固定住宅家宽（开号阶段优先用 NodeMach，勿在开号阶段使用 CliProxy）」双层出口。
 3. 代理软件开启全局 Tun 模式。
 4. 系统与代理内核均关闭 IPv6。
 5. 使用长期正常使用的老 Google 账号注册。
 6. 注册全程不弹手机验证与 KYC（弹手机验证直接弃号换环境）。
-7. 使用 iPhone 美区 Apple ID 内购订阅（首选美区 PayPal）。
+7. 使用 iPhone 美区 Apple ID 内购订阅（首选美区 PayPal，其次正规礼品卡）。
+
+### 新号开通后头 48 小时注意事项
+- 固定同一条出口绝对不要跨州/跨国乱切节点；
+- 先正常轻度对话，不要立刻高频批量跑脚本或急着领测试额度；
+- 注：非支持地区使用涉及 Anthropic 服务条款与政策风险，无 100% 不封保证，请自行评估。
 
 来源：https://claudesos.com/beginner/`
   },
@@ -188,6 +193,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
 - **T1 免费强推 & 底层侦查**：IPPure (ippure.com)、TrustIP (trustip.org)、BrowserLeaks (browserleaks.com 查 WebRTC/DNS/IPv6 泄漏)。
 - **T2 辅助参考**：Net.Coffee (ip.net.coffee)、WHOER (whoer.com)。
 - **T3 慎作唯一标准**：IPinfo (ipinfo.io)、Ping0 (ping0.cc) — 商业化重，部分套壳机房也能刷出全绿，切忌单凭 Ping0 放号。
+- **关键认知**：检测分数接近（例如 99 vs 100）不代表实际抗风控表现一致，仍看原生 ISP 归属与池子纯净度；开号阶段勿用 CliProxy，优先 NodeMach。
 
 来源：https://claudesos.com/ip-check/`
   },
@@ -246,8 +252,8 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
     updated: '2026-12-11',
     url: 'https://claudesos.com/faq-fingerprint/',
     keywords: ['指纹浏览器', 'adspower', 'multilogin', 'gologin', '防检测', 'fingerprint'],
-    summary: '绝对误区：AdsPower/Multilogin/GoLogin 等指纹浏览器在 UC Davis、Stony Brook、Castle、Fingerprint 实证面前比真实电脑更显眼。',
-    content: '结论：走不通。UC Davis 采集 50 万次伪造流量请求发现改写指纹内部属性普遍矛盾；Stony Brook 2020 论文对 4 款防检测浏览器提取出唯一识别特征；Castle 指出原版 Chrome 出现随机噪声本身就是篡改信号；Fingerprint 与 Arkose Labs 已直接用机器学习识别 AdsPower/Dolphin Anty/Octo/GoLogin。正确做法：用真实系统原生 Chrome/Edge/Safari + 固定纯净住宅家宽 + 开 Tun 关 IPv6。'
+    summary: '绝对误区：AdsPower/Multilogin/GoLogin 等指纹浏览器在 UC Davis (arXiv:2406.07647)、Stony Brook (DIMVA 2020)、Castle、Fingerprint 实证面前比真实电脑更显眼。',
+    content: '结论：走不通。UC Davis (https://arxiv.org/abs/2406.07647) 采集约 50 万次伪造流量请求发现改写指纹内部属性普遍矛盾；Stony Brook 2020 (https://link.springer.com/chapter/10.1007/978-3-030-52683-2_8) 论文对 4 款防检测浏览器提取出唯一识别特征；Castle (https://castle.io/blog/when-canvas-lies-handling-randomized-fingerprints-in-fraud-detection) 指出原版 Chrome 出现随机噪声本身就是篡改信号；Fingerprint (https://fingerprint.com/blog/anti-detect-browser-detection/) 与 Arkose Labs 已直接用机器学习识别 AdsPower/Dolphin Anty/Octo/GoLogin。正确做法：用真实系统原生 Chrome/Edge/Safari + 固定纯净住宅家宽 + 开 Tun 关 IPv6。'
   },
   {
     slug: 'faq-phone-verify',

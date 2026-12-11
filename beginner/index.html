@@ -78,7 +78,7 @@
         </div>
         <div class="chk-list" id="chk-list">
           <label class="chk-item"><input type="checkbox" data-chk="1" /><div><strong>01. 曾被封号的设备先彻底清场</strong><span>清理浏览器 Cookie/存储、Claude 桌面端缓存与 <code>~/.claude</code>，见 <a href="/cleanup/">一键清理命令与 AI 提示词</a>。</span></div></label>
-          <label class="chk-item"><input type="checkbox" data-chk="2" /><div><strong>02. 准备好「中转 + 固定住宅家宽」双层出口</strong><span>首选 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> 或 <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 做中转，后面套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a>（预算紧可选 <a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy ↗</a>）。</span></div></label>
+          <label class="chk-item"><input type="checkbox" data-chk="2" /><div><strong>02. 准备好「中转 + 固定住宅家宽」双层出口</strong><span>首选 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> 或 <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 做中转，后面套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a>（注意：开号阶段不要用 CliProxy，<a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy ↗</a> 仅作日常预算紧张备选；以上链接含推广返佣）。</span></div></label>
           <label class="chk-item"><input type="checkbox" data-chk="3" /><div><strong>03. 代理软件开启全局 Tun 模式</strong><span>确保浏览器、桌面端、Claude Code 终端 100% 走同一条家宽出口，不走直连。</span></div></label>
           <label class="chk-item"><input type="checkbox" data-chk="4" /><div><strong>04. 系统与代理内核均已关闭 IPv6</strong><span>防止国内宽带公网 IPv6 绕过代理直连出海触发异地风控，详见 <a href="/tun-ipv6/">Tun 与 IPv6 指南</a>。</span></div></label>
           <label class="chk-item"><input type="checkbox" data-chk="5" /><div><strong>05. 准备长期正常使用的老 Google 账号</strong><span>避免使用刚注册的空白号或临时接码邮箱，老号配合纯家宽极易开出初始免 K 号。</span></div></label>
@@ -87,8 +87,16 @@
         </div>
       </div>
 
-      <h2>一句话总结核心原则</h2>
-      <p><strong>单机单号 + 固定纯净家宽 + 开 Tun 关 IPv6 + iPhone 内购保底</strong>。做到这四条，无论是日常对话还是重度跑 Claude Code 都能长期稳用。</p>
+      <h2>新号开通后头 48 小时注意事项</h2>
+      <ol>
+        <li><strong>稳住同一出口，绝对不要乱切节点：</strong>新号刚落地前两天最敏感，哪怕短暂切换州属/国家或从家宽切回机场，都极易直接触发 Persona 二次核验。</li>
+        <li><strong>先正常轻度对话，别急着领测试额度：</strong>2026 年实测刚注册完就高频批量跑脚本，或领取来路不明/官方赠送测试额度后，触发 KYC 的概率明显升高。</li>
+        <li><strong>单端先跑通再接 Claude Code：</strong>先在浏览器稳用一段再登录 Claude Code，避免同一天内在多台设备、多个网络间来回登录。</li>
+      </ol>
+
+      <h2>一句话总结核心原则与风险边界</h2>
+      <p><strong>单机单号 + 固定纯净家宽 + 开 Tun 关 IPv6 + iPhone 内购保底</strong>。做到这四条，无论是日常对话还是重度跑 Claude Code 都能把风险压到极低。</p>
+      <p style="font-size:13.5px; color:var(--muted);">边界提示：页面中“实测封号率不到 1%”源自社区与合作环境样本统计（并非 Anthropic 官方数据，也不保证 100% 永不封）。根据 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Anthropic 官方支持地区说明 ↗</a> 与 <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noreferrer">服务条款 ↗</a>，非支持地区跨区使用及外区支付存在账号受限及余额无法追回的风险，请结合自身情况自行评估。</p>
     </article>
 
     <section class="dual-cta" aria-label="行动建议">
@@ -98,12 +106,12 @@
         <a class="btn btn-glass btn-sm" href="/start/">看套餐与中转选型 →</a>
       </div>
       <div class="dual-card dual-card-hi">
-        <h3>不想自己配家宽和美区支付？</h3>
-        <p>直接去合作商店 <strong>86ai.net</strong> 选现成稳定方案，或联系 Telegram <strong>@duoduo1684</strong> 咨询。</p>
+        <h3>遇到细节问题或想交流实操？</h3>
+        <p>欢迎加入 <strong>ClaudeSOS TG 交流群</strong> 核对实时渠道状态，或前往首页联系与支持查看协助方案。</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">查看稳定成品 ↗</a>
           <a class="btn btn-glass btn-sm" href="https://t.me/+yzhnVUBsHeRlNGIx" target="_blank" rel="noreferrer">加入 TG 交流群 ↗</a>
           <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 @duoduo1684</a>
+          <a class="btn btn-glass btn-sm" href="/#contact">查看联系与支持 →</a>
         </div>
       </div>
     </section>

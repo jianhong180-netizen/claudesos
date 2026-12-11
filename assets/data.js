@@ -374,20 +374,20 @@ window.CLAUDESOS_DATA = {
           h: '一、改出来的指纹，内部参数经常自己打架',
           body: [
             '真实电脑的硬件、显卡驱动、操作系统版本与字体集合只有有限的合法组合，强行拼凑的伪造指纹极易出现现实中不存在的矛盾组合。',
-            '加州大学戴维斯分校（UC Davis）的一项实证研究收集了 20 家号称“真实、不可检测”的流量服务发来的 50 万次请求，发现改写后的指纹属性之间普遍互相矛盾；仅靠这些矛盾点写检测规则，两家反欺诈服务的漏网率就分别下降了 48.11% 和 44.95%。'
+            '加州大学戴维斯分校（UC Davis）发表于 ACM IMC 的研究（arxiv.org/abs/2406.07647）采集了 20 家流量服务发来的约 50 万次请求，发现改写后的指纹属性之间普遍互相矛盾；仅靠这些矛盾写检测规则，两家反欺诈服务的漏网率就分别降低了 48.11% 和 44.95%。'
           ]
         },
         {
           h: '二、不只看得出“改过”，还能精确认出是哪款工具',
           body: [
-            '石溪大学（Stony Brook University）等机构 2020 年的论文测试了 4 款主流防检测浏览器（包含 Multilogin 旗下的 Mimic），为每一款都提取出了唯一可识别的特征签名。结论很直接：哪怕极小的实现破绽，都会让使用者在正常人群里显得格外刺眼，直接被标为高危自动化流量。',
-            '风控厂商 Castle 的研究同样指出：原版 Chrome 默认并不存在 Canvas/WebGL 随机噪声注入；在原版 Chrome 环境里检测到指纹随机化，本身就是极强的“被动过手脚”信号。'
+            '石溪大学（Stony Brook University）等机构 DIMVA 2020 论文（link.springer.com/chapter/10.1007/978-3-030-52683-2_8）实测了 4 款主流防检测浏览器（包含 Multilogin 旗下的 Mimic），为每一款都提取出了唯一可识别的特征签名。',
+            '风控厂商 Castle 在技术博客（castle.io/blog/when-canvas-lies-handling-randomized-fingerprints-in-fraud-detection）同样指出：原版 Chrome 默认不存在 Canvas/WebGL 随机噪声注入；检测到指纹随机化本身就是极强的“被动过手脚”信号。'
           ]
         },
         {
           h: '三、识别指纹浏览器已是风控厂商的现成标准功能',
           body: [
-            '主流设备风控厂商 Fingerprint 公开说明其机器学习模型可直接识别常见防检测工具模式（点名包括 AdsPower、Dolphin Anty、Octo Browser、GoLogin 等），并自动标记“真实流量中极少见的罕见指纹组合”；Arkose Labs 等反欺诈产品也把“篡改浏览器指纹”直接列为高危风险项。'
+            '头部设备风控厂商 Fingerprint（fingerprint.com/blog/anti-detect-browser-detection/）公开说明其模型可直接识别防检测工具模式（如 AdsPower、Dolphin Anty、Octo Browser、GoLogin 等）；Arkose Labs 等反欺诈产品也把“篡改浏览器指纹”直接列为高危风险项。'
           ]
         },
         {
