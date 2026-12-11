@@ -184,11 +184,15 @@ Get-ChildItem Env: | Where-Object { $_.Name -match 'ANTHROPIC' }
     category: "入门",
     updated: "2026-12-11",
     url: "https://claudesos.com/start/",
-    keywords: ["套餐", "pro", "max", "ultra", "中转", "api", "选型", "降智", "claude code"],
-    summary: "覆盖 4 大官方入口对比、Pro ($20) / Max 5x ($100) / Max 20x ($200) 价格倍率、3 分钟中转 API 验真测降智指南及预算决策树。",
-    content: `## Claude 入口、套餐与中转 API 选型
-- **4 大官方入口**：claude.ai 网页（通用对话）、桌面端 Desktop（本地文件/MCP 交互）、Claude Code CLI（终端代码主力）、Console API（按 Token 计费接入脚本/产品）。
-- **档位对比**：Pro ($20/月) 适合日常与轻度编码，重度写代码极易撞 5 小时上限；Max 5x ($100) 与 Max 20x ($200) 是重度 Claude Code 主力（不建议同机轮换多 Pro 号池防连坐，详见 https://claudesos.com/faq-pro-pool/）。
+    keywords: ["套餐", "pro", "max", "ultra", "中转", "api", "选型", "降智", "claude code", "5小时"],
+    summary: "覆盖 4 大官方入口对比、Pro ($20) / Max ($100, 原5x + $100 API额度) / Ultra ($200, 原20x, 周10x且取消5小时限制 + $200 API额度) 权益与价格、3 分钟中转 API 验真及预算决策树。",
+    content: `## Claude 入口、Pro / Max / Ultra 套餐与中转 API 选型
+- **4 大官方入口**：claude.ai 网页（通用对话）、桌面端 Desktop（本地文件/MCP 交互）、Claude Code CLI（终端代码主力）、Console API（按 Token 计费）。
+- **档位对比**：
+  • Pro ($20/月，年付折 $17/月)：1x 基准额度，适合日常与轻度编码，重度写代码易撞 5 小时上限；
+  • Max ($100/月，原 Max 5x)：5x 额度（5 小时与周窗口）+ 每月 $100 Claude Platform API 额度；
+  • Ultra ($200/月，原 Max 20x)：10x 周额度、已验证账号取消 5 小时滚动窗口限制（连续全天跑任务不中途断档）+ 每月 $200 官方 API 额度。
+  （不建议同机轮换多 Pro 号池防连坐，详见 https://claudesos.com/faq-pro-pool/）
 - **3 分钟中转 API 验真与避坑**：部分低价中转存在模型掺假/降智、缓存命中虚标与代码明文经过第三方服务器风险，可通过同一段复杂代码边界排查题与响应结构交叉核查，敏感生产代码尽量走官方直连订阅。
 
 来源：https://claudesos.com/start/`
@@ -316,7 +320,7 @@ Get-ChildItem Env: | Where-Object { $_.Name -match 'ANTHROPIC' }
     url: 'https://claudesos.com/faq-pro-pool/',
     keywords: ['号池', '多号', '轮换', 'pro', '连坐', '同机多号'],
     summary: '可行但只是分摊风险而非防封；同机轮换极易通过本地缓存与设备指纹交叉连坐，重度用户优先直接上 Max。',
-    content: '同机频繁 /logout 切换多个 Pro 会在 ~/.claude 等目录与风控侧留下高度重合的设备行为图谱，一号被封极易连坐。重度写代码建议直接升级官方 Max（$100/$200，5x/20x 额度）。非要多号轮换必须做到独立设备/独立系统用户 + 独立固定家宽，且一号出事立刻熔断停用并彻底清场。'
+    content: '同机频繁 /logout 切换多个 Pro 会在 ~/.claude 等目录与风控侧留下高度重合的设备行为图谱，一号被封极易连坐。重度写代码建议直接升级官方 Max（$100/月，5x 额度 + $100 API 额度）或 Ultra（$200/月，原 Max 20x，周 10x 且已验证号取消 5 小时上限 + $200 API 额度）。非要多号轮换必须做到独立设备/独立系统用户 + 独立固定家宽，且一号出事立刻熔断停用并彻底清场。'
   }
 ];
 

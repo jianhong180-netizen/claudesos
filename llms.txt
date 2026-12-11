@@ -9,7 +9,7 @@
 
 ## 核心常青专题页面
 - [Claude 小白照抄版与 7 步防封自检清单](https://claudesos.com/beginner/): 从第 0 步先清场到头 48 小时注意事项的保姆级「做什么 / 算对标准 / 卡住了看哪里」教程
-- [Claude Pro / Max / Ultra 套餐与中转站选型](https://claudesos.com/start/): 4 大官方入口对比、Pro/Max 价格倍率表、3 分钟中转 API 验真与预算决策树
+- [Claude Pro / Max / Ultra 套餐与中转站选型](https://claudesos.com/start/): 4 大官方入口对比、Pro($20)/Max($100)/Ultra($200 无5小时限制+赠API额度) 对比、3 分钟中转 API 验真与决策树
 - [Claude 风控变化与更新日志](https://claudesos.com/changes/): 持续追踪最新风控策略、Claude Code 报错与支付渠道变动
 - [Claude 历次封号潮复盘与诱因档案](https://claudesos.com/ban-waves/): 2024–2026 封号潮共性诱因、4 条误解澄清（中文/时区/养号/多号）、「送额度」活动警示与 4 条防封铁律
 - [iPhone 美区 Apple ID 内购订阅步骤](https://claudesos.com/ios-subscribe/): 6 项核对表、5 大免税州邮编、美区 PayPal vs 礼品卡详细对比与 72 小时苹果客服解锁英文话术

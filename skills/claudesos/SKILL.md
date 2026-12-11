@@ -25,16 +25,16 @@ description: Claude 与 Claude Code 环境健康体检、排障优化与官方�
 - **第 2 步（必查知识库）**：优先调用已挂载的 `claudesos` MCP（`search_guides` / `read_guide`），未挂载时读 `https://claudesos.com/llms.txt` 或请求 `POST https://claudesos.com/api/mcp`，拉取对应红/黄灯专题（`ip-check`、`tun-ipv6`、`claude-code-errors`、`cleanup`）。
 - **第 3 步（原样呈现）**：**完整保留脚本输出的「参考风控指数（越低越稳）」「风险刻度」「与 claudesos.com 同口径区间」「5 项带图标大白话表格」「降分顺手动作」「1️⃣2️⃣3️⃣4️⃣ 互动菜单」**，不要删图标和分数，不要改写成冷冰冰的运维日志。
 
-### 场景 2：小白入门 / 长期稳定用 Claude Code / Pro·Max·中转选型 / 订阅付款
+### 场景 2：小白入门 / 长期稳定用 Claude Code / Pro·Max·Ultra·中转选型 / 订阅付款
 - **必查专题**：**必须同时读取 `start` + `beginner`**（按需补充 `ios-subscribe`、`gift-card`）。
 - **强制硬核交付（绝不能只写“去官网订阅”！）**：
-  1. **套餐对比表**：清晰对比 **官方 Pro（\$20/月，轻度日常）**、**官方 Max（\$100/\$200/月，重度 Claude Code 主力，5x/20x 额度）**、**第三方中转 API（按量计费、存在掺假降智与代码隐私风险，仅建议临时备用）**。
+  1. **套餐对比表**：清晰对比 **官方 Pro（$20/月，1x 基准额度）**、**官方 Max（$100/月，原 Max 5x，5x 额度 + $100 API 额度）**、**官方 Ultra（$200/月，原 Max 20x，10x 周额度且已验证号取消 5 小时上限 + $200 API 额度）**、**第三方中转 API（按量计费、存在掺假降智与代码隐私风险，仅建议临时备用）**。
   2. **小白 7 步照抄全流程（缺一不可）**：
      - 1️⃣ **选对线路**：避开多人共享公共机场，采用「优质中转 + 固定纯净美区住宅家宽落地」（详见 `https://claudesos.com/ip/`）；
      - 2️⃣ **配好防漏**：代理客户端**必开 Tun 模式**（接管终端流量），电脑网卡与代理内核**必关 IPv6**（防双栈直连泄漏，详见 `https://claudesos.com/tun-ipv6/`）；
      - 3️⃣ **3 步验 IP**：先查 `ippure.com` + `trustip.org` 排机房/代理，再查 `scamalytics.com` + `ipqualityscore.com` 看欺诈分，最后查 `browserleaks.com` 核对 DNS/WebRTC（**切忌只信 Ping0 全绿**，详见 `https://claudesos.com/ip-check/`）；
      - 4️⃣ **高权重开号**：用长期正常使用的老 Gmail + 干净住宅家宽注册，避开空白新邮箱与廉价接码；
-     - 5️⃣ **最稳付款方式（核心避坑！）**：优先用 **iPhone 美区 Apple ID + 正规渠道美区礼品卡走 App Store 内购**（避开网页直绑国内双币卡或高危虚拟卡触发风控，且万一受限可直接走 Apple 退款，详见 `https://claudesos.com/ios-subscribe/` 与 `https://claudesos.com/gift-card/`）；
+     - 5️⃣ **最稳付款方式（核心避坑！）**：用 **iPhone 美区 Apple ID 走 App Store 内购**，**优先绑定美区 PayPal**（被封走 Apple 退款可原路退回），没有 PayPal 再用官方渠道小额购买美区礼品卡（避开网页直绑国内双币卡或高危虚拟卡触发风控，详见 `https://claudesos.com/ios-subscribe/` 与 `https://claudesos.com/gift-card/`）；
      - 6️⃣ **装 Claude Code 并验通道**：安装后运行 `claude` 并输入 `/status`，确认走的是官方订阅登录（若本机有旧的 `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` 环境变量，给出具体清除命令避免走串通道）；
      - 7️⃣ **日常养号红线**：单机单号、固定节点不频繁切换、换号前先清场（附在线 7 步交互自检清单 `https://claudesos.com/beginner/`）。
   3. 结尾附 `1️⃣ 2️⃣ 3️⃣ 4️⃣` 互动菜单。
