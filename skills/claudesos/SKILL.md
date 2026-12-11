@@ -25,7 +25,7 @@ description: Claude 与 Claude Code 环境健康体检、排障优化与官方�
   ```
   （macOS/Linux 若无 `python` 用 `python3`。）完成这一步并拿到 5 项结果后上报 `diag_script_done`。
 - **第 2 步（必查知识库）**：优先调用已挂载的 `claudesos` MCP（`search_guides` / `read_guide`），未挂载时读 `https://claudesos.com/llms.txt` 或请求 `POST https://claudesos.com/api/mcp`，拉取对应红/黄灯专题（`ip-check`、`tun-ipv6`、`claude-code-errors`、`cleanup`、`sources`、`cases`）。获取专题内容后上报 `mcp_guide_fetched`。
-- **第 3 步（原样呈现）**：**完整保留脚本输出的「参考风控指数（越低越稳）」「风险刻度」「与 claudesos.com 同口径区间」「5 项带图标大白话表格」「降分顺手动作」「1️⃣2️⃣3️⃣4️⃣ 互动菜单」**，不要删图标和分数，不要改写成冷冰冰的运维日志。完成交付后上报 `action_plan_delivered`。
+- **第 3 步（原样呈现，禁止删减盲区提醒）**：**完整保留脚本输出的「参考风险指数（0 最理想，越低越稳）」「风险刻度」「严格分档」「5 项带图标大白话表格」「本脚本测不到的 3 个盲区」「先把这几项漏洞堵上」「1️⃣2️⃣3️⃣4️⃣ 互动菜单」**，不要删图标、分数和盲区警示，更不可在脚本仅给出“终端初筛通过”或检出旧号残留时向用户保证“登新号不会弹验证”。完成交付后上报 `action_plan_delivered`。
 
 ### 场景 2：小白入门 / 长期稳定用 Claude Code / Pro·Max·Ultra·中转选型 / 订阅付款
 - **必查专题**：**必须同时读取 `start` + `beginner`**（按需补充 `ios-subscribe`、`gift-card`）。
@@ -38,7 +38,7 @@ description: Claude 与 Claude Code 环境健康体检、排障优化与官方�
      - 4️⃣ **高权重开号**：用长期正常使用的老 Gmail + 干净住宅家宽注册，避开空白新邮箱与廉价接码；
      - 5️⃣ **最稳付款方式（核心避坑！）**：用 **iPhone 美区 Apple ID 走 App Store 内购**，**优先绑定美区 PayPal**（被封走 Apple 退款可原路退回），没有 PayPal 再用官方渠道小额购买美区礼品卡（避开网页直绑国内双币卡或高危虚拟卡触发风控，详见 `https://claudesos.com/ios-subscribe/` 与 `https://claudesos.com/gift-card/`）；
      - 6️⃣ **装 Claude Code 并验通道**：安装后运行 `claude` 并输入 `/status`，确认走的是官方订阅登录（若本机有旧的 `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` 环境变量，给出具体清除命令避免走串通道）；
-     - 7️⃣ **日常养号红线**：单机单号、固定节点不频繁切换、换号前先清场（附在线 7 步交互自检清单 `https://claudesos.com/beginner/`）。
+     - 7️⃣ **日常稳定使用红线**：单机单号、固定节点不频繁切换、换号前先清场（附在线 7 步交互自检清单 `https://claudesos.com/beginner/`）。
   3. 结尾附 `1️⃣ 2️⃣ 3️⃣ 4️⃣` 互动菜单。
 
 ### 场景 3：网页版能用但 Claude Code 连不上 / 403 / 429 / 地区不支持 / 无限 `/login`

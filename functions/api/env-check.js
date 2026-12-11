@@ -3,11 +3,16 @@
  * Returns visitor edge ASN, organization, region, timezone, IPv6 usage flag, and masked IP.
  */
 
+const UNSUPPORTED_COUNTRIES = ['CN', 'HK', 'MO', 'RU', 'BY', 'IR', 'KP', 'CU', 'SY', 'VE'];
+
 const DATACENTER_KEYWORDS = [
   'amazon', 'aws', 'google cloud', 'gcp', 'microsoft', 'azure', 'digitalocean',
   'vultr', 'choopa', 'hetzner', 'ovh', 'linode', 'akamai', 'oracle', 'alibaba',
   'aliyun', 'tencent', 'dmit', 'bandwagon', 'it7', 'gthost', 'leaseweb', 'm247',
   'datacamp', 'contabo', 'hostinger', 'fastly', 'cloudflare', 'zenlayer', 'cogent',
+  'psychz', 'multacom', 'sharktech', 'eonix', 'quadranet', 'packethub', 'tzulo',
+  'xtom', 'cera', 'netcup', 'scaleway', 'kamatera', 'akari', 'misaka', 'virmach',
+  'cloudcone', 'hostdare', 'buyvm', 'frantech', 'reliablesite', 'hivelocity', 'fdcservers',
   'hosting', 'datacenter', 'data center', 'vps', 'cloud', 'server', 'colo'
 ];
 
@@ -37,11 +42,11 @@ function classifyNetwork(asOrg, country) {
   const isDc = DATACENTER_KEYWORDS.some((kw) => lower.indexOf(kw) !== -1);
   const isIsp = ISP_KEYWORDS.some((kw) => lower.indexOf(kw) !== -1);
 
-  if (country === 'CN') {
+  if (!country || UNSUPPORTED_COUNTRIES.includes(country.toUpperCase())) {
     return {
-      networkType: 'cn_direct',
-      networkLabel: '国内直连出口',
-      riskHint: '当前浏览器出口归属中国大陆（非 Anthropic 支持地区），直接访问或登录极易触发区域拦截或风控。'
+      networkType: 'unsupported_region',
+      networkLabel: '非支持地区出口（' + (country || '未知') + '）',
+      riskHint: '当前浏览器出口归属 ' + (country || '未知地区') + '，不在 Anthropic 官方支持服务地区内，直接登录或注册极易拦截或触发验证。'
     };
   }
   if (isDc && !isIsp) {
