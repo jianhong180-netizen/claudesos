@@ -253,9 +253,11 @@ Get-ChildItem Env: | Where-Object { $_.Name -match 'ANTHROPIC' }
     updated: "2026-12-11",
     url: "https://claudesos.com/changes/",
     keywords: ["更新", "变化", "最新", "日志", "changelog", "动态"],
-    summary: "持续追踪 2026-12 最新动态：Claude Code 假封号 403 排查、Persona 认证秒封与 claude.ai/restricted 数据导出、免 K 两步法与礼品卡断货预警。",
+    summary: "持续追踪 2026-12 最新动态：Pro / Max ($100) / Ultra ($200 无 5 小时限制 + 赠 API 额度) 官方拆档口径、12 大核心专题深度补全、Claude Code 假封号排查与礼品卡断货预警。",
     content: `## ClaudeSOS 最新风控更新日志
-- 2026-12-11：Claude Code 403 / 无限 /login 排查（status.claude.com、ANTHROPIC_API_KEY 覆盖、--resume 过期令牌）。
+- 2026-12-11：全站同步 Anthropic 最新个人套餐拆分口径——Pro ($20)、Max ($100，原 5x + $100 API 额度)、Ultra ($200，原 20x，验证号取消 5 小时限制 + $200 API 额度)。
+- 2026-12-11：深度重构全站 12 大专题指南（新增 Clash 链式代理 YAML、Stripe Radar 报错止损、5 大免税州邮编、Apple 客服解锁话术、Tun/IPv6 与双栈检验命令），并同步升级 Skill 压缩包与 MCP 检索。
+- 2026-12-11：Claude Code 403 / 无限 /login 排查（status.claude.com、ANTHROPIC_API_KEY 覆盖、localhost 代理绕过、--resume 过期令牌）。
 - 2026-12-11：Persona KYC 后秒封反馈增加，受限号可先登录 claude.ai/restricted 导出对话数据。
 - 2026-12-10：纯家宽 + 老号开出初始免 K 号无需养号直订 Max/Ultra；指纹浏览器注册更易触发风控。
 - 2026-12-08：Apple Store App + Apple Pay 买美区礼品卡成功率最高；12-04 起第三方平台集中断货。
@@ -349,7 +351,7 @@ const TOOLS = [
       properties: {
         slug: {
           type: "string",
-          description: "专题标识：appeal, apple-refund, kyc, ip, cleanup, gift-card, claude-code-errors, tun-ipv6"
+          description: "专题标识：beginner, start, ip, ip-check, ios-subscribe, gift-card, claude-code-errors, kyc, tun-ipv6, apple-refund, cleanup, ban-waves, appeal, changes, faq-fingerprint, faq-phone-verify, faq-kyc-triage, faq-apple-72h, faq-us-sim, faq-pro-pool"
         }
       },
       required: ["slug"]
