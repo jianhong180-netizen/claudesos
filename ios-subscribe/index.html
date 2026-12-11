@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/editorial.css?v=2.4" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.6" />
 </head>
 <body>
   <div class="nav-shell">
@@ -53,29 +53,130 @@
     </p>
 
     <article class="art-body">
-      <h2>一、订阅前准备 3 样东西</h2>
+      <h2>一、扣款前先过一遍 6 项核对清单</h2>
+      <p>绝大多数「付完款秒弹 KYC」或「苹果提示无法完成购买」的问题，都不是苹果针对你，而是前置条件没对齐就急着点 Upgrade。建议下面 6 项全部打勾再付款：</p>
       <ol>
-        <li><strong>独立美区 Apple ID：</strong>账单地址填写美国免税州（如 Oregon 俄勒冈、Delaware 特拉华、Montana 蒙大拿），可省去消费税。</li>
-        <li><strong>干净的网络环境：</strong>手机与电脑保持一致的 <a href="/ip/">纯净住宅家宽出口</a>（如 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach ↗</a>），并确认已 <a href="/tun-ipv6/">开 Tun、关 IPv6</a>。</li>
-        <li><strong>付款方式（二选一）：</strong>
-          <ul>
-            <li><strong>最佳实践：美区 PayPal 绑美区 Apple ID</strong> — 万一号被封走 <a href="/apple-refund/">Apple 退款</a> 时，钱可直接退回 PayPal。</li>
-            <li><strong>备选方案：正规美区 Apple 礼品卡</strong> — 近期推荐通过官方 Apple Store App + Apple Pay 小额购买（详见 <a href="/gift-card/">礼品卡避坑指南</a>），注意退款只回 Apple ID 余额。</li>
-          </ul>
-        </li>
+        <li><strong>已开出初始免 K 账号：</strong>Claude 账号注册时没卡手机号验证或 KYC，且能正常发送 1–2 句测试对话。</li>
+        <li><strong>同一条纯净家宽：</strong>手机端与电脑端走一致的 <a href="/ip/">美国纯净住宅家宽</a>（首选 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach ↗</a>），不要电脑用美西、手机用香港或直连。</li>
+        <li><strong>本地环境清场：</strong>如果这台电脑或手机之前登过被封号，已按 <a href="/cleanup/">本地清场指南</a> 删干净残留凭证。</li>
+        <li><strong>独立美区 Apple ID：</strong>账单地址已设为美国免税州，避免每月多扣 6%–10% 消费税。</li>
+        <li><strong>付款渠道就位：</strong>优先绑定美区 PayPal；没有 PayPal 再按 <a href="/gift-card/">礼品卡购买指南</a> 通过官方途径小额购卡充值。</li>
+        <li><strong>已关 IPv6、开 Tun：</strong>确保不会在加载订阅页或跳转支付时露出本地 IPv6。</li>
       </ol>
 
-      <h2>二、内购订阅流程</h2>
-      <ol>
-        <li>在 iPhone 的 <strong>App Store</strong>（注意：只需切换 App Store 账号，无需退出系统 iCloud）登录美区 Apple ID。</li>
-        <li>搜索并下载官方 <strong>Claude by Anthropic</strong> App。</li>
-        <li>开启美国纯净家宽代理后，打开 Claude App 登录你刚开出的免 K 账号。</li>
-        <li>在设置中点击 <strong>Upgrade</strong>，选择 Pro 或 Max 套餐，使用 Face ID / 密码完成 Apple 内购扣款。</li>
-        <li>付款成功后，网页端、桌面端与 Claude Code 终端的套餐额度会自动同步生效。</li>
-      </ol>
+      <h2>二、美区 Apple ID 免税州怎么选？</h2>
+      <p>美国并非全境免除数字订阅税，如果在加州（CA）或纽约（NY）填址，订阅 Max $200/月时账单可能会额外多扣十多美元税费。下面 5 个州全境免州级销售税，填写其中任意一个真实邮编即可：</p>
+      <table>
+        <thead>
+          <tr>
+            <th>免税州（全称 / 缩写）</th>
+            <th>常用城市示例</th>
+            <th>参考邮编范围</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Oregon (OR) 俄勒冈</strong></td>
+            <td>Portland</td>
+            <td>97201 – 97299</td>
+            <td>国内玩家最常用，数字商品免税稳定</td>
+          </tr>
+          <tr>
+            <td><strong>Delaware (DE) 特拉华</strong></td>
+            <td>Wilmington / Newark</td>
+            <td>19701 – 19980</td>
+            <td>常见电商免税州，填写门牌与城市邮编对应即可</td>
+          </tr>
+          <tr>
+            <td><strong>Montana (MT) 蒙大拿</strong></td>
+            <td>Billings</td>
+            <td>59001 – 59937</td>
+            <td>全州无州级消费税</td>
+          </tr>
+          <tr>
+            <td><strong>New Hampshire (NH) 新罕布什尔</strong></td>
+            <td>Manchester</td>
+            <td>03031 – 03897</td>
+            <td>全州无一般销售税</td>
+          </tr>
+          <tr>
+            <td><strong>Alaska (AK) 阿拉斯加</strong></td>
+            <td>Anchorage</td>
+            <td>99501 – 99950</td>
+            <td>无州级销售税（部分偏远市镇有地方税，建议用大城市邮编或优先 OR/DE）</td>
+          </tr>
+        </tbody>
+      </table>
 
-      <h2>三、常见问题：提示「无法完成购买 / 等 72 小时」怎么办？</h2>
-      <p>新注册的美区 Apple ID 首次大额内购或刚充礼品卡时，容易触发 Apple 自身的防盗刷冷却。<strong>切忌连续疯狂重试点击购买</strong>（会延长风控），等待 24–72 小时或直接联系 Apple 美区在线客服解除限制即可；首次充值建议先用小额试水。</p>
+      <h2>三、美区 PayPal（首选）vs 美区礼品卡（备选）对比</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>美区 PayPal 绑美区 Apple ID（最佳实践）</th>
+            <th>正规美区 Apple 礼品卡（备选方案）</th>
+            <th>网页端外币卡 / 虚拟卡直付（不推荐）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>账号被封后退款去向</strong></td>
+            <td>走 <a href="/apple-refund/">Apple 官方退款</a> 审核通过后<strong>直接退回 PayPal 余额</strong>，资金不锁死</td>
+            <td>审核通过后退回 <strong>Apple ID 账户余额</strong>，只能后续换新号重订或买其他 App</td>
+            <td>无法走苹果通道，联系发卡行拒付/申诉周期长、成功率低</td>
+          </tr>
+          <tr>
+            <td><strong>常见触发限制</strong></td>
+            <td>首次绑新号可能被 Apple 或 PayPal 各自做一次安全确认</td>
+            <td>新充礼品卡或新美区 ID 首次大额消费易遇 <strong>72 小时冷静期</strong></td>
+            <td>Stripe Radar 高频报 <code>Unable to authenticate</code> / <code>card_velocity_exceeded</code></td>
+          </tr>
+          <tr>
+            <td><strong>适用人群</strong></td>
+            <td>已有或能合规维护美区 PayPal 账号的用户</td>
+            <td>没有美区 PayPal 的多数个人玩家（仅用官方渠道买卡）</td>
+            <td>不建议新手自用主力尝试</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>四、iPhone App Store 内购订阅 5 步实操</h2>
+      <div class="step-spec">
+        <div class="step-row">
+          <div class="step-k">第 1 步 · 切换商店账号</div>
+          <div class="step-v"><strong>做什么：</strong>打开 iPhone「App Store」→ 点击右上角头像 → 滑到底部退出原账号，登录你的美区 Apple ID。<br><strong>算对标准：</strong>App Store 首页变为英文美区界面。<br><strong>卡住排错：</strong>切勿退出手机「设置」最顶部的系统主 iCloud，否则相册与通讯录同步会被打乱；只切换 App Store（媒体与购买项目）即可。</div>
+        </div>
+        <div class="step-row">
+          <div class="step-k">第 2 步 · 下载正版 App</div>
+          <div class="step-v"><strong>做什么：</strong>在美区 App Store 搜索 <code>Claude by Anthropic</code> 下载安装。<br><strong>算对标准：</strong>确认开发者落款为 <strong>Anthropic</strong>，切勿下错高仿山寨计费 App。</div>
+        </div>
+        <div class="step-row">
+          <div class="step-k">第 3 步 · 手机挂干净家宽</div>
+          <div class="step-v"><strong>做什么：</strong>iPhone 代理客户端选定与你电脑一致的美国纯净家宽节点并开启连接，再打开 Claude App 登录已开好的免 K 号。<br><strong>算对标准：</strong>能正常进入对话主页，无报错弹窗。</div>
+        </div>
+        <div class="step-row">
+          <div class="step-k">第 4 步 · 发起 Apple 内购</div>
+          <div class="step-v"><strong>做什么：</strong>点击 Claude 内的 <strong>Upgrade</strong>，选择 Pro（$20/月）或 Max（$100/$200/月），使用 Face ID 或密码完成苹果内购扣款。<br><strong>算对标准：</strong>收到 Apple 收据或看到页面显示已升级对应 Plan。</div>
+        </div>
+        <div class="step-row">
+          <div class="step-k">第 5 步 · 多端同步确认</div>
+          <div class="step-v"><strong>做什么：</strong>在电脑端同一家宽网络下刷新 <code>claude.ai</code> 网页，或在 Claude Code 终端输入 <code>/status</code> 确认订阅等级同步。<br><strong>算对标准：</strong>网页与 CLI 同步显示 Pro / Max 身份，无需重复付费。</div>
+        </div>
+      </div>
+
+      <h2>五、核心排障：提示「无法完成购买 / Your purchase could not be completed」</h2>
+      <p>新美区 Apple ID 第一次花 $20–$200 订阅，或刚把礼品卡充进余额立刻付款，非常容易弹出「Your purchase could not be completed, for assistance contact iTunes Support」。这是 Apple 自身的防盗刷冷静期保护。</p>
+      <ul>
+        <li><strong>绝对不要连点重试：</strong>遇到提示后连续狂点购买 3 次以上，系统往往直接锁死账号购买能力甚至禁用 Apple ID。</li>
+        <li><strong>稳妥做法 1（等冷静期）：</strong>停手静置 <strong>24–72 小时</strong>（期间保持 App Store 登录状态、不要频繁改资料换区），多数会在冷却期过后自动恢复。</li>
+        <li><strong>稳妥做法 2（联系美区 Apple 在线客服解锁）：</strong>如果 72 小时后仍无法购买，通过电脑或手机打开 <code>getsupport.apple.com</code>（地区选 United States）→ <code>Billing &amp; Subscriptions</code> → <code>Unable to complete purchase</code>，选择在线文字聊天（Chat）请求解除内购限制。可用下面这段简洁英文说明：</li>
+      </ul>
+
+      <div class="code-box">
+        <div class="code-box-head"><span>Apple Support 在线沟通参考英文话术</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre>Hi, I'm trying to subscribe to Claude via in-app purchase on my Apple ID, and I received the message "Your purchase could not be completed." I'm using my own Apple ID balance/payment method for personal use. Could you please help review and lift any restriction on my account so I can complete this subscription? Thank you.</pre>
+      </div>
     </article>
 
     <section class="dual-cta" aria-label="行动建议">
@@ -85,10 +186,10 @@
         <a class="btn btn-glass btn-sm" href="/ip-check/">打开 9 大 IP 检测天梯榜 →</a>
       </div>
       <div class="dual-card dual-card-hi">
-        <h3>不想折腾美区 Apple ID 与支付？</h3>
-        <p>直接去合作商店 <strong>86ai.net</strong> 看现成方案，或联系 Telegram <strong>@duoduo1684</strong> 咨询。</p>
+        <h3>需要核对礼品卡渠道或交流实战经验？</h3>
+        <p>付款前先看最新礼品卡渠道与断货公告，或在 TG 交流群内询问近期实战反馈。</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a class="btn btn-aurora btn-sm" href="https://86ai.net" target="_blank" rel="noreferrer">查看稳定成品 ↗</a>
+          <a class="btn btn-aurora btn-sm" href="/gift-card/">查看礼品卡购卡与避坑指南 →</a>
           <a class="btn btn-glass btn-sm" href="https://t.me/+yzhnVUBsHeRlNGIx" target="_blank" rel="noreferrer">加入 TG 交流群 ↗</a>
           <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 @duoduo1684</a>
         </div>
@@ -113,6 +214,6 @@
     </div>
   </footer>
 
-  <script src="/assets/app.js?v=2.0"></script>
+  <script src="/assets/app.js?v=2.5"></script>
 </body>
 </html>

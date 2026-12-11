@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/editorial.css?v=2.4" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.6" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Claude Code 常见报错（403 / 429 / 代理不一致）速查手册", "description": "针对开发者使用 Claude Code 终端时常见的 403 Forbidden、429 限流、地区不支持与代理不一致导致的风控封号问题提供一键排查方案。", "dateModified": "2026-12-10", "author": {"@type": "Organization", "name": "ClaudeSOS"}, "mainEntityOfPage": "https://claudesos.com/claude-code-errors/"}</script>
 </head>
 <body>
@@ -52,22 +52,115 @@
     <p class="art-lead">很多程序员浏览器里开着家宽代理，但终端里的 Claude Code 却走的是系统直连或另一个机场节点——同一账号同时从两个国家 IP 请求，是开发者封号的头号诱因。</p>
 
     <article class="art-body">
-      <h2>一、高频报错原因与对策（2026-12-11 更新）</h2>
-<ul>
-  <li><strong>403 Attention Required / 平台级故障（假封号）：</strong>遇到突然全员 403 或登录失败先别慌，第一时间访问 <code>status.claude.com</code> 确认是否为 Anthropic / Cloudflare 临时故障。</li>
-  <li><strong>403 Request Not Allowed / 环境变量覆盖：</strong>如果以前配置过 <code>ANTHROPIC_API_KEY</code>，Claude Code 会优先用它覆盖你的 Pro/Max 订阅登录导致报错。在终端输入 <code>/status</code> 检查，确认后执行 <code>unset ANTHROPIC_API_KEY</code>（Windows PowerShell 用 <code>Remove-Item Env:ANTHROPIC_API_KEY</code>）再 <code>/logout</code> 重登。</li>
-  <li><strong><code>--resume</code> 恢复旧会话直接 403 / 无限 <code>/login</code>：</strong>恢复历史会话可能加载已过期的 OAuth 令牌，直接新开一个干净会话测试认证是否恢复正常。</li>
-  <li><strong>403 Forbidden / Region Not Supported：</strong>终端流量未走代理，或本地公网 IPv6 绕过代理直连了 Anthropic。解决：立即 <a href="/tun-ipv6/">开启 Tun 模式并关闭系统 IPv6</a>。</li>
-  <li><strong>429 Too Many Requests / 额度异常：</strong>除套餐窗口期用尽外，共享机场 IP 被大量他人并发请求也会连带触发 429。建议切换到独享/纯净 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 家宽 ↗</a>。</li>
-</ul>
+      <h2>一、先分清原因：网页能用但终端报错，90% 不是被封号</h2>
+      <p>很多刚用上 Claude Pro/Max 的开发者会遇到一个经典怪象：浏览器里 <code>claude.ai</code> 聊得飞起，一开命令行 Claude Code 就弹 <code>403</code>、<code>401</code> 或陷入无限 <code>/login</code> 循环。实测下来，这类问题九成以上与封号无关，而是本地环境变量残留、系统代理只管浏览器不管终端、或者 OAuth 回环回调（<code>localhost</code>）被代理劫持。</p>
 
-<h2>二、一行命令核对终端真实出口 IP</h2>
-<p>运行下方命令，对比它返回的 IP / 国家与浏览器里查到的出口 IP 是否完全一致：</p>
+      <h2>二、安装与首次 OAuth 登录避坑</h2>
+      <h3>1. 安装方式推荐</h3>
+      <ul>
+        <li><strong>优先原生安装（推荐）：</strong>macOS/Linux 用 <code>curl -fsSL https://claude.ai/install.sh | bash</code>，Windows PowerShell 用 <code>irm https://claude.ai/install.ps1 | iex</code>。原生单文件不依赖本地 Node.js 版本，升级干净。</li>
+        <li><strong>注意清理多版本冲突：</strong>如果之前用 <code>npm install -g @anthropic-ai/claude-code</code> 装过一版，又装了原生版，<code>which claude</code> / <code>where.exe claude</code> 可能会指回旧版二进制，建议卸载仅保留一套。</li>
+      </ul>
 
-<div class="code-box">
-  <div class="code-box-head"><span>Check Terminal Exit IP</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
-  <pre>curl -4 https://ipinfo.io/json</pre>
-</div>
+      <h3>2. 必加：防止首次 <code>/login</code> 卡死的代理绕过白名单</h3>
+      <p>在终端首次授权 Pro/Max 账号时，Claude Code 会在本机启动一个临时回调端口（如 <code>http://localhost:54321/callback</code>），等浏览器完成登录验证后把 Token 回传给终端。<strong>如果你开了全局 Tun 代理但没绕过本地地址，浏览器回传请求会被送到海外节点，导致页面显示授权成功、终端却一直卡死或报超时。</strong></p>
+      <p>在你的代理客户端「Bypass / 绕过列表 / skip-proxy」里确认包含以下地址：</p>
+      <div class="code-box">
+        <div class="code-box-head"><span>Proxy Bypass Whitelist</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre>localhost, 127.0.0.1, ::1, *.local</pre>
+      </div>
+
+      <h2>三、5 分钟终端全链路排查 4 步（按顺序排）</h2>
+      <div class="step-spec">
+        <div class="step-row">
+          <div class="step-k">第 1 步 · 查官方状态</div>
+          <div class="step-v">突然全员报 403 / 529 / 登录转圈时，第一反应不是折腾电脑，而是先看 <code>status.claude.com</code>，排除 Anthropic 认证节点或 Cloudflare 临时全局波动。</div>
+        </div>
+        <div class="step-row">
+          <div class="step-k">第 2 步 · 查环境变量走串</div>
+          <div class="step-v">在 Claude Code 里输入 <code>/status</code>，如果里面出现自定义 API / Third-party 字样，或报 <code>Request Not Allowed</code>，说明你电脑以前配过第三方中转或旧 Key 变量，系统优先读取了它们而忽略 Pro/Max 订阅。用下方命令一键排查清除。</div>
+        </div>
+        <div class="step-row">
+          <div class="step-k">第 3 步 · 核对双栈真实出口</div>
+          <div class="step-v">终端运行下方的 IPv4 + IPv6 检测命令，确保 IPv4 出口与浏览器里的美国纯净家宽完全一致，且 IPv6 返回超时/无法连接（不能走国内公网 IPv6 直连）。</div>
+        </div>
+        <div class="step-row">
+          <div class="step-k">第 4 步 · 验证干净新会话</div>
+          <div class="step-v">如果只有跑 <code>claude --resume</code> 时报错，说明历史会话缓存了旧的认证上下文。直接新建一个空白目录测试运行 <code>claude</code> 看是否恢复。</div>
+        </div>
+      </div>
+
+      <h3>常用排查与清变量命令（macOS / Linux &amp; Windows）</h3>
+      <div class="code-box">
+        <div class="code-box-head"><span>1. 查清环境变量与终端双栈出口 (macOS / Linux)</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre>env | grep -iE 'ANTHROPIC|HTTP_PROXY|HTTPS_PROXY'
+unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL
+curl -4 -s https://ipinfo.io/json
+curl -6 -m 5 https://ipinfo.io/json || echo "IPv6 已阻断(安全)"</pre>
+      </div>
+
+      <div class="code-box">
+        <div class="code-box-head"><span>2. 查清环境变量与终端双栈出口 (Windows PowerShell)</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre>Get-ChildItem Env: | Where-Object { $_.Name -match 'ANTHROPIC|PROXY' }
+Remove-Item Env:ANTHROPIC_API_KEY, Env:ANTHROPIC_AUTH_TOKEN, Env:ANTHROPIC_BASE_URL -ErrorAction SilentlyContinue
+curl.exe -4 -s https://ipinfo.io/json
+curl.exe -6 -m 5 https://ipinfo.io/json</pre>
+      </div>
+      <p style="font-size:13.5px; color:var(--muted);">提示：上述 <code>unset</code> / <code>Remove-Item Env:</code> 仅对当前终端窗口生效。如果新开窗口变量又回来了，请检查 macOS/Linux 的 <code>~/.zshrc</code>、<code>~/.bashrc</code> 或 Windows 的「编辑系统环境变量」永久删除对应条目。</p>
+
+      <h2>四、高频 HTTP 错误码与报错速查表（2026-12-11 更新）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>错误表现 / 状态码</th>
+            <th>最常见根因</th>
+            <th>立即处理对策</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>403 Attention Required</code> / Cloudflare 拦截页</td>
+            <td>机房 / 公共代理 IP 被 Cloudflare 拉黑，或官方节点临时故障</td>
+            <td>先看 <code>status.claude.com</code>；确认非平台故障后切换到纯净 <a href="/ip/">住宅家宽</a></td>
+          </tr>
+          <tr>
+            <td><code>403 Request Not Allowed</code> / 无法验证订阅</td>
+            <td>残留 <code>ANTHROPIC_API_KEY</code> 或 <code>ANTHROPIC_BASE_URL</code> 覆盖登录</td>
+            <td>按上文检查并清除环境变量，再执行 <code>/logout</code> 后重新 <code>/login</code></td>
+          </tr>
+          <tr>
+            <td><code>403 Forbidden / Region Not Supported</code></td>
+            <td>终端没走代理（未开 Tun），或公网 IPv6 绕过代理直连</td>
+            <td>按 <a href="/tun-ipv6/">Tun + IPv6 防漏配置</a> 打开虚拟网卡并关闭系统 IPv6</td>
+          </tr>
+          <tr>
+            <td><code>401 Unauthorized</code> / 无限循环 <code>/login</code></td>
+            <td><code>localhost</code> 回调被代理拦截、凭证损坏或 <code>--resume</code> 加载过期 Token</td>
+            <td>将 <code>localhost, 127.0.0.1, ::1</code> 加入代理绕过列表，重开全新会话登录</td>
+          </tr>
+          <tr>
+            <td><code>429 Too Many Requests</code></td>
+            <td>① 5 小时滚动窗口额度用尽；② 共享代理 IP 被他人高频请求连带限流</td>
+            <td>共享 IP 换独享家宽；若属自身消耗过快，优化对话体积或升级 <a href="/start/">Max 档位</a></td>
+          </tr>
+          <tr>
+            <td><code>529 Overloaded</code></td>
+            <td>Anthropic 高峰期算力临时过载</td>
+            <td>官方服务侧波动，与账号风控无关，稍等几分钟重试即可</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>五、防爆 5 小时额度：可复制的 <code>CLAUDE.md</code> 省流模板</h2>
+      <p>Pro 档位跑代码之所以容易撞 5 小时上限，通常不是提问次数太多，而是每次发消息都附带了超大文件搜索或几十轮陈旧上下文。养成两个习惯可以显著延长续航：切换不同需求前果断跑 <code>/clear</code>，长任务中间适时 <code>/compact</code>，并在项目根目录放一个精简的 <code>CLAUDE.md</code> 约束读取范围：</p>
+
+      <div class="code-box">
+        <div class="code-box-head"><span>项目根目录 CLAUDE.md 省流参考模板</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre># Project Guardrails (Token Saving)
+- Before reading large files, locate target functions via grep/rg first and read only necessary line ranges.
+- Never inspect node_modules, dist, build, .next, .git, or lockfiles unless explicitly requested.
+- Keep responses concise. When modifying code, edit only the relevant module and run targeted tests rather than full-repo scans.</pre>
+      </div>
     </article>
 
     <!-- Natural Dual Conversion Card -->
@@ -118,6 +211,6 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/app.js?v=2.0"></script>
+  <script src="/assets/app.js?v=2.5"></script>
 </body>
 </html>

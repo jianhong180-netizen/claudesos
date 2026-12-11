@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/editorial.css?v=2.4" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.6" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Claude 账号被封英文申诉模板与实测建议（2026）", "description": "提供可直接修改发送的 Claude 官方英文申诉模板，分析误封解封概率、避坑要点以及申诉失败后的 Apple 退款与清场重开路径。", "dateModified": "2026-12-10", "author": {"@type": "Organization", "name": "ClaudeSOS"}, "mainEntityOfPage": "https://claudesos.com/appeal/"}</script>
 </head>
 <body>
@@ -52,13 +52,43 @@
     <p class="art-lead">遇到账号被停用（Account Disabled）时，先别急着连续发十封工单。判断环境是否干净，提交一次简洁礼貌的英文复核申诉，同时保留 Apple 退款退路。</p>
 
     <article class="art-body">
-      <h2>一、被封后先做这 2 件事</h2>
-<ul>
-  <li><strong>优先导出聊天记录：</strong>账号被禁用后，通常仍可登录 <code>https://claude.ai/restricted</code> 导出历史对话数据，再点击该页面自带的申诉入口提交复核。</li>
-  <li><strong>判断是否值得申诉（有成功也有失败）：</strong>一直使用固定住宅家宽、单机单号正常使用被误杀的账号值得申诉（社区样本中部分误杀账号在 3–7 个工作日内恢复）；但涉及公共机场共享节点、机房 IP 复订、高拒付虚拟卡或黑卡代充的封禁申诉大概率直接驳回，建议不要死磕，直接走 <a href="/apple-refund/">Apple 内购退款</a> 并 <a href="/cleanup/">彻底清场重开</a>。</li>
-</ul>
+      <h2>一、别急着写信：先花 1 分钟确认你是不是真被封了</h2>
+      <p>很多新手看到终端报 <code>403</code> 或网页突然提示异常就以为号没了，其实只有 <code>Account Disabled</code> 才需要走申诉流程。先对照下表确认你当前的真实状态：</p>
+      <table>
+        <thead>
+          <tr>
+            <th>看到的状态</th>
+            <th>真实性质</th>
+            <th>正确处理方式</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Claude Code 报 403 / 429 / 无限 /login</strong><br><span style="font-size:12px;color:var(--muted);">但网页还能登录对话</span></td>
+            <td>🟢 假封号（环境变量冲突或未开 Tun/IPv6 泄漏）</td>
+            <td>不要去点申诉！直接按 <a href="/claude-code-errors/">CLI 报错排障指南</a> 清理变量、开 Tun 即可恢复</td>
+          </tr>
+          <tr>
+            <td><strong>页面要求手机号验证 / Persona KYC</strong><br><span style="font-size:12px;color:var(--muted);">账号尚未显示 Disabled</span></td>
+            <td>🟡 灰名单核验（未到终审封号）</td>
+            <td>参考 <a href="/kyc/">KYC 分诊指南</a> 判断是否弃号重开或换干净 IP 静置 24 小时</td>
+          </tr>
+          <tr>
+            <td><strong>Your account has been disabled</strong><br><span style="font-size:12px;color:var(--muted);">网页直接跳转禁用提示</span></td>
+            <td>🔴 正式停用（真封号）</td>
+            <td>先去 <code>claude.ai/restricted</code> 导出历史聊天记录，再按下方流程判断申诉与退款</td>
+          </tr>
+        </tbody>
+      </table>
 
-<h2>二、个性化英文申诉信生成器（免撞模板）</h2>
+      <h2>二、确认被 Disabled 后先判断：值得申诉吗？</h2>
+      <ul>
+        <li><strong>优先抢救对话数据：</strong>账号显示 Disabled 后，大部分情况下仍可登录 <code>https://claude.ai/restricted</code> 下载导出所有历史对话记录，导出完再提交申诉入口。</li>
+        <li><strong>哪些号值得申诉（存在解封机会）：</strong>一直固定使用单一纯净住宅家宽（如 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach ↗</a>）、单机单号正常写代码/日常科研学习、未用虚拟黑卡却在升级或正常对话时误触发风控的账号——社区真实样本中存在 <strong>3–7 个工作日</strong> 内人工复核解封恢复的案例。</li>
+        <li><strong>哪些号大概率无法申诉成功（别死磕）：</strong>共享万人机场、廉价机房 IP 复订、使用高拒付虚拟卡 / 闲鱼淘宝低价礼品卡、或者强行用非支持地区证件认证失败后封禁的号，申诉几乎 100% 被驳回。这类情况应同步准备走 <a href="/apple-refund/">Apple 官方退款</a> 止损，并在重开前完成 <a href="/cleanup/">本地设备清场</a>。</li>
+      </ul>
+
+      <h2>三、个性化英文申诉信生成器（免撞模板）</h2>
 <p>填上你的账号邮箱并选择套餐与场景，实时生成地道、简明、不啰嗦的定制英文申诉信：</p>
 
 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin:16px 0; padding:18px; border-radius:14px; background:rgba(5,7,15,0.72); border:1px solid rgba(129,140,248,0.28);">
@@ -130,11 +160,12 @@ Thank you for your time and assistance.</pre>
 })();
 </script>
 
-<h2>三、提交申诉时的 3 个避坑提醒</h2>
+<h2>四、提交申诉后的预期边界与 4 个避坑细节</h2>
 <ol>
-  <li><strong>只提交一次：</strong>不要用同一个邮箱或不同表单重复刷单，否则容易被系统直接归为自动化垃圾工单。</li>
-  <li><strong>不要同时在同一设备登新号：</strong>在申诉期间或确定重开前，务必先清理本地残留缓存，否则新号极易被关联封禁。</li>
-  <li><strong>申诉与退款分开节奏：</strong>如果付费方式是 iPhone 内购，且 3–5 天无解封回复，及时去 Apple 申请当月订阅费退款止损。</li>
+  <li><strong>只提交一次，绝不刷工单：</strong>通过官方表单或禁用页面提交 1 次清晰申诉后即可，用多个邮箱或连续重发十封邮件会被系统直接归类为垃圾工单。</li>
+  <li><strong>不要指望千篇一律的长篇小作文：</strong>Trust &amp; Safety 审核每天处理海量申诉，简短写明订阅档位、注册邮箱、正常用途与愿意配合核验即可；切忌编造虚假工作单位或与账单明显矛盾的信息。</li>
+  <li><strong>申诉等待期别用同一台没清理的电脑开新号：</strong>如果一边等复核结果一边在同一浏览器和未清场终端上登录新号，极易造成两号互相关联被封。</li>
+  <li><strong>盯紧 3–5 天窗口期，及时切向 Apple 退款止损：</strong>若提交申诉 3–5 个工作日无果，或收到自动维持封禁通知，当机立断前往 <a href="/apple-refund/">reportaproblem.apple.com 申请 Apple 退款</a>，把当期订阅费拿回来后再重开。</li>
 </ol>
 
 <div class="art-callout">
@@ -190,6 +221,6 @@ Thank you for your time and assistance.</pre>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/app.js?v=2.0"></script>
+  <script src="/assets/app.js?v=2.5"></script>
 </body>
 </html>

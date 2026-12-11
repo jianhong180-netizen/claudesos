@@ -8,20 +8,20 @@
 - Tools: `list_guides`, `search_guides`, `read_guide`
 
 ## 核心常青专题页面
-- [Claude 小白照抄版与 7 步防封自检清单](https://claudesos.com/beginner/): 0 基础一步步配置与可保存进度的交互自检清单
-- [Claude Pro / Max / Ultra 套餐与中转站选型](https://claudesos.com/start/): 官方档位对比与中转 API 降智/隐私避坑
+- [Claude 小白照抄版与 7 步防封自检清单](https://claudesos.com/beginner/): 从第 0 步先清场到头 48 小时注意事项的保姆级「做什么 / 算对标准 / 卡住了看哪里」教程
+- [Claude Pro / Max / Ultra 套餐与中转站选型](https://claudesos.com/start/): 4 大官方入口对比、Pro/Max 价格倍率表、3 分钟中转 API 验真与预算决策树
 - [Claude 风控变化与更新日志](https://claudesos.com/changes/): 持续追踪最新风控策略、Claude Code 报错与支付渠道变动
-- [Claude 历次封号潮复盘与诱因档案](https://claudesos.com/ban-waves/): 2024–2026 封号潮共性诱因与 4 条防封铁律
-- [iPhone 美区 Apple ID 内购订阅步骤](https://claudesos.com/ios-subscribe/): 免税州地址、美区 PayPal vs 礼品卡与 72 小时风控处理
-- [Claude 账号被封英文申诉模板](https://claudesos.com/appeal/): 误封判断、claude.ai/restricted 数据导出与交互式定制英文申诉信生成器
-- [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 操作步骤与 PayPal/礼品卡到账区别
-- [Claude 弹手机号验证与 Persona KYC 对策](https://claudesos.com/kyc/): 4 大高危风控节点、弃号标准与 24 小时静置处理
-- [Claude 住宅家宽 IP 选型与中转配置](https://claudesos.com/ip/): NodeMach / CliProxy 家宽对比与 DMIT / 搬瓦工中转架构
+- [Claude 历次封号潮复盘与诱因档案](https://claudesos.com/ban-waves/): 2024–2026 封号潮共性诱因、4 条误解澄清（中文/时区/养号/多号）、「送额度」活动警示与 4 条防封铁律
+- [iPhone 美区 Apple ID 内购订阅步骤](https://claudesos.com/ios-subscribe/): 6 项核对表、5 大免税州邮编、美区 PayPal vs 礼品卡详细对比与 72 小时苹果客服解锁英文话术
+- [Claude 账号被封英文申诉模板](https://claudesos.com/appeal/): 假封号/KYC/Disabled 三态分诊、claude.ai/restricted 数据导出与交互式定制英文申诉信生成器
+- [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 5 步实操、PayPal/礼品卡退款去向周期与自动拒单复核应对
+- [Claude 弹手机号验证与 Persona KYC 对策](https://claudesos.com/kyc/): 5 根风控天线、Stripe Radar 报错止损（3DS 冲突 / 刷卡最多试 2 次）、非支持地区证件 KYC 风险与 4 状态分诊
+- [Claude 住宅家宽 IP 选型与中转配置](https://claudesos.com/ip/): 3 档出口对比（明确开号勿用 CliProxy）、Clash/Mihomo dialer-proxy 链式代理片段与 4 步验收清单
 - [家宽 IP 怎么验：9 大美国 IP 检测工具天梯榜](https://claudesos.com/ip-check/): IPQS、Scamalytics、IPPure、TrustIP、BrowserLeaks 等 9 站实战横评与 3 步交叉验证流程
-- [Claude 换号前清理本地残留命令](https://claudesos.com/cleanup/): macOS / Linux / Windows PowerShell 一键清场命令
-- [美区 Apple 礼品卡安全购买渠道](https://claudesos.com/gift-card/): Apple Store App + Apple Pay 实测与黑卡/断货预警
-- [Claude Code 常见报错 403 / 429 速查手册](https://claudesos.com/claude-code-errors/): ANTHROPIC_API_KEY 覆盖、--resume 过期令牌与出口核对
-- [为什么使用 Claude 必须开 Tun 并关闭 IPv6](https://claudesos.com/tun-ipv6/): 堵死终端直连与本地公网 IPv6 裸奔两大头号泄漏源
+- [Claude 换号前清理本地残留命令](https://claudesos.com/cleanup/): 先备份 CLAUDE.md/skills/mcp，再执行 macOS/Linux/Windows PowerShell 清场与系统凭据验证
+- [美区 Apple 礼品卡安全购买渠道](https://claudesos.com/gift-card/): Apple Store App + Apple Pay 小额试水实操、Pockyt/SEAGM/Binance 断货现状与黑卡 Chargeback 封号机制
+- [Claude Code 常见报错 403 / 429 速查手册](https://claudesos.com/claude-code-errors/): localhost 代理绕过防 OAuth 卡死、ANTHROPIC_* 变量清除、6 类 HTTP 状态码对照与 CLAUDE.md 省流模板
+- [为什么使用 Claude 必须开 Tun 并关闭 IPv6](https://claudesos.com/tun-ipv6/): Windows/macOS 关 IPv6 路径、Mihomo Tun 防漏 YAML 片段、Kill Switch 原则与双栈验证命令
 
 ## 热门问题深度拆解
 - [用指纹浏览器注册 Claude 行不行？](https://claudesos.com/faq-fingerprint/): 结合 UC Davis、Stony Brook、Castle、Fingerprint 研究拆解为何指纹浏览器更容易触发风控。

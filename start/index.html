@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/editorial.css?v=2.4" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.6" />
 </head>
 <body>
   <div class="nav-shell">
@@ -53,26 +53,57 @@
     </p>
 
     <article class="art-body">
-      <h2>一、官方套餐怎么选（Pro vs Max vs Ultra）</h2>
+      <h2>一、Claude 的 4 大官方入口，分别干什么用？</h2>
+      <p>很多新手连网页版、桌面端、Claude Code 和 Console API 的计费归属都没分清就急着充值，结果买完发现用不了命令行或另外扣了费。</p>
+      <table>
+        <thead>
+          <tr><th>入口形态</th><th>主要使用场景</th><th>扣谁的额度 / 怎么收费</th><th>风控重点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>网页版 (claude.ai)</strong></td><td>日常对话、文档分析、Artifacts 生成</td><td>按 Pro / Max 官方订阅额度走</td><td>浏览器指纹真实性、IP/ASN、DNS/WebRTC 是否泄漏</td></tr>
+          <tr><td><strong>桌面端 (Claude Desktop)</strong></td><td>本地窗口常驻、接入本地 MCP 工具、Cowork</td><td>按 Pro / Max 官方订阅额度走</td><td>Electron 子进程易忽略系统代理，必须开 <a href="/tun-ipv6/">Tun 模式</a></td></tr>
+          <tr><td><strong>Claude Code (终端 CLI)</strong></td><td>本地项目读写代码、重构、自动跑测试</td><td>默认走 Pro / Max 订阅（如设环境变量会切走）</td><td>最容易因环境变量冲突、未开 Tun 或 IPv6 泄漏触发 403</td></tr>
+          <tr><td><strong>Console API (console.anthropic.com)</strong></td><td>给三方软件/自建脚本调接口</td><td>按输入输出 Token 现充现扣，与 Pro/Max 不互通</td><td>需单独充美元 API 余额，受组织风控与地区限制</td></tr>
+        </tbody>
+      </table>
+
+      <h2>二、Pro / Max 100 / Max 200 / Team 真实额度与价格对比</h2>
+      <table>
+        <thead>
+          <tr><th>套餐档位</th><th>官网价 / 美区 iOS 含手续费参考价</th><th>相比 Pro 额度倍率</th><th>适用人群与限制说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Pro</strong></td><td>\$20/月（iOS 内购同约 \$20）</td><td>1x 基准额度</td><td>适合问答、翻译与轻度写代码；重度跑 Claude Code 通常 1–2 小时就会撞上 5 小时窗口上限。</td></tr>
+          <tr><td><strong>Max 5x</strong></td><td>官网 \$100/月（iOS 内购约 \$125/月）</td><td>5x 额度</td><td>中重度 Claude Code 性价比主力档位，日常连写数小时基本够用。</td></tr>
+          <tr><td><strong>Max 20x</strong></td><td>官网 \$200/月（iOS 内购约 \$250/月）</td><td>20x 额度（社区常称 Ultra）</td><td>全天高强度多终端并发写代码主力；注意 iOS 渠道溢价来自苹果约 30% 抽成，换来的是被封可走 <a href="/apple-refund/">Apple 退款</a> 的退路。</td></tr>
+          <tr><td><strong>Team</strong></td><td>按人头计费（最低 5 席位起）</td><td>按席位独立额度</td><td>适合真正海外合规团队，不建议个人去拼不明来源的合租车位（极易一人违规全组连坐）。</td></tr>
+        </tbody>
+      </table>
       <ul>
-        <li><strong>Pro（$20/月）：</strong>适合日常问答、翻译写作与轻度写代码。如果重度跑 Claude Code 很容易 1–2 小时撞上 5 小时窗口限额。</li>
-        <li><strong>Max（$100 / $200/月）：</strong>重度 Claude Code 开发者主力档位，额度分别是 Pro 的 5 倍与 20 倍，长上下文与连续 Agent 编程体验断层领先。</li>
-        <li><strong>多个 Pro 组号池轮换可行吗？</strong>可行但只是分摊风险；同一设备切换多个账号一旦有一个出事，必须立刻停掉其他号并 <a href="/cleanup/">清场</a>，长期维护心智成本不如直接用一个稳环境的高阶号。</li>
+        <li><strong>多个 Pro 组号池轮换可行吗？</strong> 技术上能分摊 5 小时窗口限额，但绝对不是防封手段；同一电脑切换多个账号会在 <code>~/.claude</code> 与本地缓存产生交集，一旦其中一个号出事，必须立刻停掉其他号并执行 <a href="/cleanup/">彻底清场</a>，维护心智成本往往不如直接用一个稳环境的 Max 号（详情见 <a href="/faq-pro-pool/">多 Pro 号池连坐分析</a>）。</li>
       </ul>
 
-      <h2>二、为什么不建议把「中转 API」当长期主力？</h2>
+      <h2>三、为什么不建议主力依赖“中转 API 站”？3 分钟验真指南</h2>
+      <p>市面上大量第三方中转站在宣传里写着“原价一折、免封号直连”。但在实际跑长项目代码时，坑往往比官方封号还隐蔽：</p>
       <ul>
-        <li><strong>并不便宜：</strong>重度写代码按 Token 计费，一个月烧掉的费用往往远超官方包月订阅。</li>
-        <li><strong>掺假与暗中降智风险：</strong>部分低价中转站会在高峰期把 Opus / Sonnet 悄悄替换成低配模型或截断上下文，肉眼很难第一时间察觉。</li>
-        <li><strong>隐私与代码安全：</strong>所有提示词与仓库代码都会明文经过中转服务器，不适合公司核心业务代码。</li>
+        <li><strong>真实开销并不便宜：</strong>Claude Code 读取整个仓库上下文动辄几十万 Token，按量计费跑重度任务时，一个月消耗远高于官网 \$100 / \$200 包月。</li>
+        <li><strong>掺假降智与上下文截断：</strong>部分低价黑心站会在晚高峰悄悄把 Opus / Sonnet 路由降级为小模型，或者暗中裁剪历史上下文，代码修改准确率断崖下跌。</li>
+        <li><strong>代码隐私风险：</strong>你的仓库代码、本地 <code>.env</code> 排查上下文、提示词会明文经过未知第三方服务器，绝不适合公司或核心商业项目。</li>
       </ul>
+      <div class="art-callout art-callout-warn">
+        <strong>如果你手里已有中转 Key，3 分钟快速验真 / 排查：</strong><br/>
+        1）测试同一个复杂跨文件重构任务，观察模型是否频繁“忘掉上一步约束”或直接给出浅层占位代码（常见暗中降智/截断症状）；<br/>
+        2）查看返回响应头里的 <code>model</code> 字段是否与你指定的最新版号一致；<br/>
+        3）如果后面切回官方订阅时 Claude Code 报 401/403，记得用 <code>/status</code> 检查本地是否还留着 <code>ANTHROPIC_BASE_URL</code> 覆盖了官方通道（见 <a href="/claude-code-errors/">403 排障手册</a>）。
+      </div>
 
-      <h2>三、实操推荐路径与风险边界</h2>
+      <h2>四、按预算与工作强度的入门决策树</h2>
       <ol>
-        <li><strong>长期自用首选：</strong>按 <a href="/beginner/">小白照抄版 7 步清单</a> 配好 <a href="/ip/">中转 + NodeMach 家宽</a>，自己用 iPhone 美区 Apple ID 内购订阅（优先美区 PayPal，被封还能找 <a href="/apple-refund/">Apple 退款</a>）。</li>
-        <li><strong>没有外区支付条件：</strong>可先加入 <a href="https://t.me/+yzhnVUBsHeRlNGIx" target="_blank" rel="noreferrer">TG 交流群 ↗</a> 了解可行渠道，或前往 <a href="/#contact">首页联系与支持</a> 查看省心协助。</li>
+        <li><strong>每天写代码 &lt; 2 小时 / 纯学习试水：</strong>选 <strong>Pro（\$20/月）</strong>，严格按 <a href="/beginner/">小白 7 步照抄版</a> 配好中转 + NodeMach 家宽，用 iPhone 美区 Apple ID 订阅，稳了再按需升级。</li>
+        <li><strong>全职开发 / 每天重度跑 Claude Code：</strong>一步到位上 <strong>Max 5x（\$100）或 20x（\$200）</strong>，强烈建议走 <a href="/ios-subscribe/">iPhone 美区 Apple ID 内购</a>（优先绑美区 PayPal），用可控的服务费换取官方退款保底。</li>
+        <li><strong>零基础且完全没时间配环境 / 外区支付条件受限：</strong>可先加入 <a href="https://t.me/+yzhnVUBsHeRlNGIx" target="_blank" rel="noreferrer">TG 交流群 ↗</a> 了解可行渠道，或前往 <a href="/#contact">首页联系与支持</a> 查看省心协助。</li>
       </ol>
-      <p style="font-size:13.5px; color:var(--muted);">注意：任何跨区网络与支付方式均涉及 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Anthropic 官方地区政策 ↗</a> 与服务条款边界，无 100% 不封保证，请自行评估并谨慎保存重要数据。</p>
+      <p style="font-size:13.5px; color:var(--muted);">风险边界：任何跨区网络与支付方式均涉及 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Anthropic 官方地区政策 ↗</a> 与服务条款边界，无 100% 不封保证，请结合自身情况评估使用。</p>
     </article>
 
     <section class="dual-cta" aria-label="行动建议">
@@ -110,6 +141,6 @@
     </div>
   </footer>
 
-  <script src="/assets/app.js?v=2.0"></script>
+  <script src="/assets/app.js?v=2.5"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/editorial.css?v=2.4" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.6" />
 </head>
 <body>
   <div class="nav-shell">
@@ -53,29 +53,58 @@
     </p>
 
     <article class="art-body">
-      <h2>一、历次封号潮的 4 大高频共性诱因</h2>
+      <h2>一、历次封号潮的 4 大高频共性诱因（2024–2026 复盘）</h2>
+      <p>复盘从 2024 到 2026 年的多次大规模封停潮，风控模型在逐代升级，但真正收割账号的核心红线始终围绕以下 4 个维度：</p>
       <ol>
-        <li><strong>共享机场与机房 IP 段集中清洗（最常见）：</strong>热门机场节点与廉价 IDC 机房段被大量脚本注册滥用后，Anthropic 会按 ASN / IP 段批量拉黑，连带同出口的正常付费号一起封禁。</li>
-        <li><strong>高拒付率虚拟卡 / 低价黑卡礼品卡连坐：</strong>批量开卡的虚拟卡 BIN 段和来路不明的低价礼品卡一旦出现拒付争议，整批关联账号会被直接停用且无法申诉。</li>
-        <li><strong>WebRTC / IPv6 泄漏与终端/浏览器出口不一致：</strong>浏览器挂了美国代理，但 Claude Code 终端或本地 IPv6 直连了非支持地区，触发瞬间跨区风控。</li>
-        <li><strong>Persona KYC 强校验升级（2026 高发）：</strong>2026 年以来，订阅高阶套餐或领取官方免费额度活动后，触发 Persona 身份核验的频率明显上升；提交非支持地区证件或在高危 IP 下重试认证，极易在数分钟内触发停号。</li>
+        <li><strong>共享机场与机房 IP 段集中清洗（最常见）：</strong>热门机场节点和廉价机房（Datacenter ASN）被批量脚本注册滥用后，Anthropic 会定期按 IP 段 / ASN 批量清洗，连带同一出口下的正常付费号一起封禁。</li>
+        <li><strong>高拒付率虚拟卡 / 低价黑卡礼品卡连坐：</strong>部分平台批量发放的虚拟卡 BIN 段和淘宝/闲鱼低价来路不明礼品卡一旦触发大面积拒付（Chargeback），关联账号会被直接禁用且申诉极难恢复。</li>
+        <li><strong>WebRTC / IPv6 泄漏与双端不一致（2025 末起高发）：</strong>随着 Claude Code CLI 普及，越来越多用户「浏览器挂代理、命令行未开 Tun 直连，或宽带开启公网 IPv6 裸连」，导致单账号同一分钟内交替出现美西家宽与国内本地连接，触发瞬间跨区风控。</li>
+        <li><strong>Persona KYC 强校验与“官方免费送额度”陷阱（2026 高发）：</strong>2026 年以来，订阅高阶套餐或<strong>参与官方临时免费送额度活动（俗称“送鸡蛋”）</strong>后触发 Persona 身份核验与二次风控的案例明显上升。新开或主力稳定账号建议慎领此类额外福利额度；如果强行用非支持地区证件去过 KYC，极易当场触发永久停号。</li>
       </ol>
 
-      <h2>二、穿越封号潮的 4 条核心铁律</h2>
+      <h2>二、4 条常被传偏的“玄学误区”澄清</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>流传说法</th>
+            <th>真实情况与判断边界</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>“对话里不能用中文，用中文就会封号”</strong></td>
+            <td><strong>不是主因。</strong>全球大量正常开发者日常都会输入中文或混用多语种需求；真正决定封不封的是出口 ASN、IPv6/WebRTC 防漏、支付通道信誉和账号出身。</td>
+          </tr>
+          <tr>
+            <td><strong>“电脑系统语言和时区不改美国必被封”</strong></td>
+            <td><strong>不是决定性指标。</strong>只要网络三层（Tun + 关 IPv6）与账号来源干净，正常使用中文系统无需硬折腾；反而为了防泄漏去装一堆指纹伪造扩展更容易弄巧成拙。</td>
+          </tr>
+          <tr>
+            <td><strong>“新注册号必须先静置养号 3–7 天才能订阅”</strong></td>
+            <td><strong>前提错了。</strong>在干净住宅家宽 + 老 Google 号下开出的初始免 K 号可直接订阅，无需强行“养号”；用脏机场接码强行开出的残次号，就算空挂两周付款时照样弹 KYC。</td>
+          </tr>
+          <tr>
+            <td><strong>“同一台电脑绝对不能登第 2 个号”</strong></td>
+            <td><strong>重在隔离而非绝对不行。</strong>单机单号最省心；如果一台电脑轮换自己的多个号，一旦其中任何一个号出事，其它还没清理干净的号会高概率连坐，必须立刻停手清场。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>三、穿越封号潮的 4 条核心铁律</h2>
       <ul>
-        <li><strong>出口分层：</strong>用 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 只做中转，后面套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a> 当固定出口（以上含推广返佣），并用 <a href="/ip-check/">IPQS + Scamalytics + IPPure</a> 交叉验收。</li>
-        <li><strong>彻底防泄漏：</strong>整机必须 <a href="/tun-ipv6/">开启 Tun 模式并关闭 IPv6</a>，确保浏览器、桌面端、终端出口绝对一致。</li>
-        <li><strong>付款留退路：</strong>优先走 <a href="/ios-subscribe/">iPhone 美区 Apple ID 内购</a>（绑美区 PayPal），万一被误杀还能找 <a href="/apple-refund/">Apple 退款</a> 止损。</li>
-        <li><strong>出事不裸切：</strong>一旦有号被封，先去 <code>claude.ai/restricted</code> 导出聊天记录，换新号前务必先执行 <a href="/cleanup/">本地清场命令</a>。</li>
+        <li><strong>出口分层：</strong>用 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 只做前置中转，落地套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a> 固定出口（以上含推广返佣），并用 <a href="/ip-check/">IPQS + Scamalytics + IPPure</a> 交叉验收。</li>
+        <li><strong>彻底防泄漏：</strong>整机必须 <a href="/tun-ipv6/">开启 Tun 模式并关闭 IPv6</a>，确保浏览器、桌面端、Claude Code 终端 100% 走同一出口。</li>
+        <li><strong>付款留退路：</strong>优先走 <a href="/ios-subscribe/">iPhone 美区 Apple ID 内购</a>（最佳实践绑美区 PayPal），万一被误杀还能找 <a href="/apple-refund/">Apple 退款</a> 原路止损。</li>
+        <li><strong>出事不裸切：</strong>一旦有号被封，先去 <code>claude.ai/restricted</code> 导出聊天记录，换新号前务必先执行 <a href="/cleanup/">本地清场命令</a> 并切换新 IP。</li>
       </ul>
 
-      <h2>三、实测失败案例与不可挽回场景（边界说明）</h2>
+      <h2>四、实测失败案例与不可挽回场景（边界说明）</h2>
       <p>任何防封清单都不是“100% 永不封号”的免死金牌，以下 4 类是社区和实测中最典型的失败场景，务必避开：</p>
       <ol>
         <li><strong>机房 VPS 复订连坐：</strong>部分用户图省事拿普通机房 IP 开号或续费，首月虽未触发验证，但次月续费或同段他人滥用后被整段清洗。</li>
-        <li><strong>开号头 48 小时乱切节点 / 领测试额度：</strong>刚开出的免 K 号如果在头两天跨州切节点，或急着领取免费测试额度，极易当场触发 Persona 二次核验。</li>
+        <li><strong>开号头 48 小时乱切节点 / 乱领福利：</strong>刚开出的免 K 号如果在头两天跨州频繁切节点，或急着领取免费测试额度（送额度活动），极易当场触发 Persona 二次核验。</li>
         <li><strong>高拒付虚拟卡 / 二手低价礼品卡：</strong>此类风控几乎无法通过邮件申诉挽回，只能第一时间放弃并彻底清场重开。</li>
-        <li><strong>正常合规环境仍存在极低概率误杀：</strong>风控模型会随版本动态收紧（同时非支持地区使用涉及 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Anthropic 官方地区政策 ↗</a> 风险），因此必须使用美区 PayPal / Apple 内购保留官方退款退路。</li>
+        <li><strong>正常合规环境仍存在极低概率误杀：</strong>风控模型会随版本动态收紧（同时非支持地区使用涉及 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Anthropic 官方地区政策 ↗</a> 与 <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noreferrer">服务条款 ↗</a> 风险），因此必须使用美区 PayPal / Apple 内购保留官方退款退路。</li>
       </ol>
     </article>
 
@@ -97,6 +126,6 @@
     </div>
   </footer>
 
-  <script src="/assets/app.js?v=2.0"></script>
+  <script src="/assets/app.js?v=2.5"></script>
 </body>
 </html>
