@@ -12,14 +12,14 @@
 
 ## 核心功能
 
-- **30 秒环境风控诊断**：根据出口 IP 类型、Tun/IPv6 防泄漏、付款方式、多号切换、邮箱权重与终端一致性即时打分，直接定位短板。
+- **网页 3 秒自动环境体检 + 30 秒风险诊断**：通过 `/api/env-check` 自动读取 Cloudflare 边缘 ASN 归属与协议栈，结合浏览器 WebRTC STUN 公网泄漏探测、时区对比与 `navigator.webdriver`/WebGL 检查，联动风控指数打分并支持一键复制脱敏报告。
 - **3 秒只读本机体检 Skill（`skl_claudesos`）**：本地纯只读脚本（[`scripts/diagnose.py`](skills/claudesos/scripts/diagnose.py)），自动核对网络出口 ASN、IPv6 防漏、Tun 虚拟网卡、环境变量走串与旧号残留，输出与网站同口径的参考风控指数。
 - **封号 4 步急救台**：区分假 403 / 灰名单 KYC / Disabled → 导出历史对话 → 英文申诉模板定制 → Apple 订阅退款 → macOS / Windows 清场命令。
-- **免登录公开 MCP 知识库**：直接接入 Claude Code、Cursor、Codex、Antigravity 等客户端，按需检索 20 篇防封与排障专题。
+- **免登录公开 MCP 知识库**：直接接入 Claude Code、Cursor、Codex、Antigravity 等客户端，按需检索 22 篇防封、依据边界与正反案例专题。
 
 ---
 
-## 14 篇核心专题 + 6 篇深度 FAQ（共 20 篇指南）
+## 16 篇核心专题 + 6 篇深度 FAQ（共 22 篇指南）
 
 | 专题分类 | 核心内容与适用场景 | 线上直达 |
 | :--- | :--- | :--- |
