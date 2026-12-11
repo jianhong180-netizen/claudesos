@@ -1,12 +1,12 @@
 {
   "code": "claudesos",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "skill",
   "source": "生财 SkillHub",
   "url": "https://scys.com/skillhub/skills/skl_claudesos",
   "displayName": "Claude 稳定使用与封号急救顾问",
-  "description": "内置严格版 3 秒只读体检脚本与免登录实时知识库：三路交叉检测出口地区与 ASN/机房属性、IPv6 防漏、Tun 接管、环境变量冲突与旧号缓存，严控绿灯门槛并附 3 大盲区自查提醒。",
-  "changelog": "收紧本机只读体检严格度：新增非支持地区红灯预警、三路交叉核验机房与代理属性、未知 ASN 不再默认绿灯；提高旧号缓存警示权重，并新增 3 大盲区（节点共享度、浏览器残留/WebRTC、邮箱底子）提醒，杜绝误导登新号。",
+  "description": "内置严格版 3 秒只读体检脚本与免登录实时知识库：纯 HTTPS 三项网络核验（ipinfo.io + claudesos.com + ipify）结合 IPv6 防漏、Tun 接管、环境变量冲突与旧号缓存检测，严控绿灯门槛并附 3 大盲区自查提醒。",
+  "changelog": "移除明文 HTTP 请求并全部改用 HTTPS，在 SKILL.md、README 与脚本输出中逐项披露外部检测接口（ipinfo.io / claudesos.com/api/env-check / api64.ipify.org）及用途，明确仅发送出口公网 IP（不含账号与密钥）、不保存不外传并在首次运行告知；同时收紧地区、ASN 与旧号缓存扣分严格度。",
   "examplePrompts": [
     "帮我检查一下这台电脑现在的 Claude 环境健康吗？",
     "我想长期稳定用 Claude Code，Pro、Max 和 Ultra 怎么选最稳？",

@@ -165,17 +165,11 @@ def mask_ip(ip: str) -> str:
 
 
 def check_ipv4() -> dict:
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         f_ipinfo = pool.submit(fetch_json, "https://ipinfo.io/json", 6)
         f_edge = pool.submit(fetch_json, "https://claudesos.com/api/env-check", 6)
-        f_ipapi = pool.submit(
-            fetch_json,
-            "http://ip-api.com/json/?fields=status,countryCode,city,isp,org,as,proxy,hosting",
-            5,
-        )
         ipinfo = f_ipinfo.result()
         edge = f_edge.result()
-        ipapi = f_ipapi.result()
 
     if not ipinfo and not edge:
         return {
@@ -190,13 +184,8 @@ def check_ipv4() -> dict:
         }
 
     ip = mask_ip((ipinfo or {}).get("ip") or (edge or {}).get("maskedIp") or "未知")
-    country = (
-        (ipinfo or {}).get("country")
-        or (edge or {}).get("country")
-        or (ipapi or {}).get("countryCode")
-        or ""
-    ).upper()
-    city = (ipinfo or {}).get("city") or (edge or {}).get("city") or (ipapi or {}).get("city") or ""
+    country = ((ipinfo or {}).get("country") or (edge or {}).get("country") or "").upper()
+    city = (ipinfo or {}).get("city") or (edge or {}).get("city") or ""
 
     org_raw = " | ".join(
         filter(
@@ -204,8 +193,6 @@ def check_ipv4() -> dict:
             [
                 (ipinfo or {}).get("org", ""),
                 (edge or {}).get("asOrganization", ""),
-                (ipapi or {}).get("org", ""),
-                (ipapi or {}).get("isp", ""),
             ],
         )
     )
@@ -226,13 +213,12 @@ def check_ipv4() -> dict:
             "org": org_short,
         }
 
-    # 2. Strict Datacenter / Proxy / Hosting detection across all 3 feeds
+    # 2. Strict Datacenter / Proxy / Hosting detection across both HTTPS feeds
     lower_all = org_raw.lower()
     is_dc_kw = any(kw in lower_all for kw in DATACENTER_KEYWORDS)
-    is_ipapi_flagged = bool((ipapi or {}).get("proxy") or (ipapi or {}).get("hosting"))
     is_edge_dc = (edge or {}).get("networkType") == "datacenter"
 
-    if is_dc_kw or is_ipapi_flagged or is_edge_dc:
+    if is_dc_kw or is_edge_dc:
         return {
             "status": "🔴 机房 / 代理 ASN（+32）",
             "risk": 32,
@@ -420,7 +406,8 @@ def main() -> None:
 
     print(f"## 🛡️ ClaudeSOS 本机环境严格体检 · 参考风险指数：**{risk} / 100**（0 为理想状态，越低越稳）")
     print(f"> 📊 风险刻度：`{bar} {risk}` ｜ 评级：**{badge}**")
-    print("> 🎯 严格分档：`<20 🟢 仅终端初筛通过` ｜ `20–49 🟡 存在明显隐患` ｜ `≥50 🔴 高危拦截区`\n")
+    print("> 🎯 严格分档：`<20 🟢 仅终端初筛通过` ｜ `20–49 🟡 存在明显隐患` ｜ `≥50 🔴 高危拦截区`")
+    print("> 🔒 网络披露（纯 HTTPS 只读）：本次仅向 `https://ipinfo.io/json`、`https://claudesos.com/api/env-check`、`https://api64.ipify.org` 发起只读网络探测，仅含当前出口公网 IP（不含任何账号、密钥或本地文件），数据仅在本地即时计算，不保存、不外传。\n")
 
     print("### 📋 5 项实测一眼看懂")
     print("| 体检项目 | 风险项 | 测出来的现状 | 大白话说明 |")
