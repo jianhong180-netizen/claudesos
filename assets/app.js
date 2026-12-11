@@ -371,6 +371,8 @@
   var envScanBtn = document.getElementById('env-scan-btn');
   var envCopyBtn = document.getElementById('env-scan-copy');
   var envGrid = document.getElementById('env-scan-results');
+  var envVerifyBar = document.getElementById('env-verify-bar');
+  var envScamLink = document.getElementById('env-link-scam');
   var lastEnvReport = '';
 
   function isPrivateOrLocalIp(ip) {
@@ -467,10 +469,12 @@
 
       Promise.all([
         fetch('/api/env-check', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
-        detectWebRtcLeaks()
+        detectWebRtcLeaks(),
+        fetch('https://ipinfo.io/json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
       ]).then(function (res) {
         var edge = res[0];
         var rtc = res[1];
+        var ipinfo = res[2];
         var sysTz = '';
         try { sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
         var fp = detectWebGlHint();
@@ -561,6 +565,11 @@
 
         envGrid.hidden = false;
         if (envCopyBtn) envCopyBtn.hidden = false;
+        if (envVerifyBar) envVerifyBar.hidden = false;
+        if (envScamLink && ipinfo && ipinfo.ip) {
+          envScamLink.href = 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip);
+          envScamLink.textContent = 'Scamalytics 直查 (' + maskCandidateIp(ipinfo.ip) + ') ↗';
+        }
         lastEnvReport =
           '【ClaudeSOS 浏览器环境体检报告（已脱敏）】\n' +
           '• 边缘出口：' + asnVal + ' [' + asnPillText + ']（掩码 IP：' + ((edge && edge.maskedIp) || '-') + '）\n' +

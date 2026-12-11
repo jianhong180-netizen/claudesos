@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/editorial.css?v=2.8" />
+  <link rel="stylesheet" href="assets/editorial.css?v=2.9" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -134,6 +134,13 @@
                   </div>
                 </div>
                 <div class="env-auto-grid" id="env-scan-results" hidden aria-live="polite"></div>
+                <div class="env-verify-bar" id="env-verify-bar" hidden>
+                  <span class="env-verify-lbl">第三方权威复核（新窗直达）：</span>
+                  <a class="env-verify-link" href="https://ippure.com/" target="_blank" rel="noreferrer">IPPure 排套壳 ↗</a>
+                  <a class="env-verify-link" id="env-link-scam" href="https://scamalytics.com/" target="_blank" rel="noreferrer">Scamalytics 查欺诈分 ↗</a>
+                  <a class="env-verify-link" href="https://www.ipqualityscore.com/" target="_blank" rel="noreferrer">IPQS 权威复核 ↗</a>
+                  <a class="env-verify-link" href="/ip-check/">9 大工具天梯榜 →</a>
+                </div>
                 <p class="env-auto-note">仅检测当前浏览器出口与本地 WebRTC/时区；如果你在终端跑 Claude Code，请搭配 <a href="/mcp/" style="color:var(--cyan); text-decoration:underline;">本机 3 秒只读体检脚本（/mcp/）</a> 核查环境变量与 Tun。</p>
               </div>
               <div class="diag-layout">
@@ -664,6 +671,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js?v=2.5"></script>
-  <script src="assets/app.js?v=2.6"></script>
+  <script src="assets/app.js?v=2.7"></script>
 </body>
 </html>
