@@ -1,0 +1,38 @@
+{
+  "code": "claudesos",
+  "version": "0.1.1",
+  "type": "skill",
+  "source": "生财 SkillHub",
+  "url": "https://scys.com/skillhub/skills/skl_claudesos",
+  "displayName": "Claude 稳定使用与封号急救顾问",
+  "description": "内置 3 秒只读体检脚本与免登录实时知识库：一键检测本机网络线路、IPv6 防漏、Tun 接管、环境变量冲突与旧号缓存，输出与 claudesos.com 同口径的参考风控指数（越低越稳）及大白话优化处方。",
+  "changelog": "同步官方 Pro / Max（$100）/ Ultra（$200，验证号无 5 小时限制 + API 额度）拆档、iOS 内购首选美区 PayPal 口径、网页 3 秒自动体检与依据/正反案例专题；接入新版运行进度上报与 3 个关键步骤事件。",
+  "examplePrompts": [
+    "帮我检查一下这台电脑现在的 Claude 环境健康吗？",
+    "我想长期稳定用 Claude Code，Pro、Max 和 Ultra 怎么选最稳？",
+    "我的 Claude Code 终端报 403 但网页版能用，帮我查下是什么原因"
+  ],
+  "itCanHelpYou": [
+    "3 秒只读扫描本机出口 ASN、IPv6 防漏、Tun 接管、环境变量与旧号残留",
+    "输出与 claudesos.com 同口径的参考风控指数（越低越稳）与可执行修复命令",
+    "自动查询 22 篇免登录实时防封与排障知识库，生成定制英文申诉信与 Apple 退款引导"
+  ],
+  "dependsOn": [],
+  "runEvents": [
+    {
+      "key": "diag_script_done",
+      "name": "完成本机 3 秒只读体检",
+      "when": "运行 scripts/diagnose.py 并读取到本机 5 项检测结果后上报"
+    },
+    {
+      "key": "mcp_guide_fetched",
+      "name": "拉取实操专题方案",
+      "when": "通过 claudesos MCP 或 llms.txt 获取对应防封或排障专题后上报"
+    },
+    {
+      "key": "action_plan_delivered",
+      "name": "输出定制优化与处方",
+      "when": "向用户完整交付风控打分、实操步骤或定制英文申诉信后上报"
+    }
+  ]
+}
