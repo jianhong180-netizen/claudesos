@@ -245,6 +245,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
     category: '热门问题',
     updated: '2026-12-11',
     url: 'https://claudesos.com/faq-fingerprint/',
+    keywords: ['指纹浏览器', 'adspower', 'multilogin', 'gologin', '防检测', 'fingerprint'],
     summary: '绝对误区：AdsPower/Multilogin/GoLogin 等指纹浏览器在 UC Davis、Stony Brook、Castle、Fingerprint 实证面前比真实电脑更显眼。',
     content: '结论：走不通。UC Davis 采集 50 万次伪造流量请求发现改写指纹内部属性普遍矛盾；Stony Brook 2020 论文对 4 款防检测浏览器提取出唯一识别特征；Castle 指出原版 Chrome 出现随机噪声本身就是篡改信号；Fingerprint 与 Arkose Labs 已直接用机器学习识别 AdsPower/Dolphin Anty/Octo/GoLogin。正确做法：用真实系统原生 Chrome/Edge/Safari + 固定纯净住宅家宽 + 开 Tun 关 IPv6。'
   },
@@ -254,6 +255,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
     category: '热门问题',
     updated: '2026-12-11',
     url: 'https://claudesos.com/faq-phone-verify/',
+    keywords: ['手机号', '手机验证', 'sms', '接码', '注册验证'],
     summary: '注册第一步就弹手机号验证说明环境已进灰名单，直接弃号换干净环境重开，不要买接码硬过。',
     content: '注册步触发 SMS 验证代表初始风险分已超标。买一次性接码硬过只是推迟出事时间，往往在绑卡订阅或高频用 Claude Code 后 24-72 小时内触发 Persona KYC 或封号。正确做法：立刻弃号不充钱，先交叉验 IP（IPPure+TrustIP→Scamalytics+IPQS），确认开 Tun 关 IPv6 后换干净住宅家宽 + 老 Gmail 重开。'
   },
@@ -263,6 +265,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
     category: '热门问题',
     updated: '2026-12-11',
     url: 'https://claudesos.com/faq-kyc-triage/',
+    keywords: ['kyc', 'persona', '身份验证', '受限', '分诊', '状态'],
     summary: '30 秒分清终端假 403/429、Persona 身份核验与账号永久停用三种状态及对应止损路线。',
     content: '1）网页正常仅 Claude Code 报 403/429/无限 /login：九成是假封号，查 status.claude.com、ANTHROPIC_API_KEY/BASE_URL 环境变量与 Tun；2）Persona KYC：新号直接换干净环境重开，已付 Max/Ultra 先切纯净家宽静置 24 小时再试；3）已停用：立刻登 claude.ai/restricted 导数据 → 写定制英文申诉信 → Apple 内购退款 → 清场换号。'
   },
@@ -272,6 +275,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
     category: '热门问题',
     updated: '2026-12-11',
     url: 'https://claudesos.com/faq-apple-72h/',
+    keywords: ['72小时', '无法完成购买', '苹果', 'apple', '礼品卡', '风控拦截'],
     summary: '新美区 Apple ID 充礼品卡大额消费触发的防盗刷拦截：立刻停手别狂点，联系 support.apple.com 美区在线客服 5-15 分钟即可刷新权限。',
     content: '新美区号充完礼品卡立刻买高价订阅易触发 Your purchase could not be completed。切忌反复狂点（会延长冷却至 72 小时或锁余额）。正确做法：静置 24 小时并在固定美区节点下 1-2 个免费 App，或直接联系 support.apple.com 美区账单在线客服说明使用正规 Apple Gift Card 订阅 Claude，客服核实后通常 5-15 分钟内解除限制。'
   },
@@ -281,6 +285,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
     category: '热门问题',
     updated: '2026-12-11',
     url: 'https://claudesos.com/faq-us-sim/',
+    keywords: ['流量卡', '美国流量卡', 'sim', '移动网络', '蜂窝', 't-mobile'],
     summary: '美国原生运营商移动蜂窝网络属于高质量 CGNAT 住宅/移动 IP 池，开号初始权重极高，日常再衔接同州固定住宅家宽。',
     content: 'T-Mobile/AT&T 等美国原生流量卡的移动蜂窝 IP 欺诈分极低，开号极少弹手机验证与 KYC。开号并完成首笔 iOS 内购后，日常跑 Claude Code 建议平滑过渡到同州（如美西洛杉矶）中转 + 固定住宅家宽，避免高昂漫游流量费与跨区跳变。'
   },
@@ -290,6 +295,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\\AnthropicClaude" -ErrorAction Si
     category: '热门问题',
     updated: '2026-12-11',
     url: 'https://claudesos.com/faq-pro-pool/',
+    keywords: ['号池', '多号', '轮换', 'pro', '连坐', '同机多号'],
     summary: '可行但只是分摊风险而非防封；同机轮换极易通过本地缓存与设备指纹交叉连坐，重度用户优先直接上 Max。',
     content: '同机频繁 /logout 切换多个 Pro 会在 ~/.claude 等目录与风控侧留下高度重合的设备行为图谱，一号被封极易连坐。重度写代码建议直接升级官方 Max（$100/$200，5x/20x 额度）。非要多号轮换必须做到独立设备/独立系统用户 + 独立固定家宽，且一号出事立刻熔断停用并彻底清场。'
   }
@@ -413,7 +419,7 @@ export async function onRequestPost(context) {
       const q = String(args.query || "").trim().toLowerCase();
       const tokens = q.split(/\s+/).filter(Boolean);
       const scored = GUIDES.map((g) => {
-        const hay = `${g.slug} ${g.title} ${g.category} ${g.summary} ${g.keywords.join(" ")} ${g.content}`.toLowerCase();
+        const hay = `${g.slug} ${g.title} ${g.category} ${g.summary} ${(g.keywords || []).join(" ")} ${g.content}`.toLowerCase();
         let score = 0;
         for (const tk of tokens) {
           if (hay.includes(tk)) score += 1;
