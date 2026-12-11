@@ -36,6 +36,8 @@
 | **英文申诉模板生成器** | 假封号/KYC/Disabled 三态分诊、`claude.ai/restricted` 导出与交互式定制申诉信 | [claudesos.com/appeal/](https://claudesos.com/appeal/) |
 | **Apple 官方退款教程** | `reportaproblem.apple.com` 5 步提交、PayPal/礼品卡到账去向、Appeal 说明与频率红线 | [claudesos.com/apple-refund/](https://claudesos.com/apple-refund/) |
 | **历次封号潮复盘档案** | 2024–2026 四大共性诱因、官方免费送额度（"送鸡蛋"）陷阱与 4 条玄学误解澄清 | [claudesos.com/ban-waves/](https://claudesos.com/ban-waves/) |
+| **依据与统计边界说明** | 明确实测样本前提边界，集中提供 Anthropic 条款、arXiv/DIMVA/Castle/Fingerprint 出处 | [claudesos.com/sources/](https://claudesos.com/sources/) |
+| **正反封号案例模式复盘** | 5 类常见路径对照：哪些误封与假 403 可恢复，哪些机房/黑卡/48h 场景直接止损 | [claudesos.com/cases/](https://claudesos.com/cases/) |
 | **风控变化与更新日志** | 持续追踪最新平台波动、KYC 变化、报错排查与渠道状态 | [claudesos.com/changes/](https://claudesos.com/changes/) |
 | **6 篇热门深度 FAQ** | 指纹浏览器论文实证 / 手机验证弃号 / KYC 3 态分诊 / Apple 72h / 美卡流量卡 / Pro 号池连坐 | [claudesos.com/#knowledge](https://claudesos.com/#knowledge) |
 

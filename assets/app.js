@@ -365,6 +365,223 @@
     });
   }
 
+  /* --------------------------------------------------------------------------
+     3-Second Browser Edge ASN + WebRTC STUN + Timezone Auto Scanner
+  -------------------------------------------------------------------------- */
+  var envScanBtn = document.getElementById('env-scan-btn');
+  var envCopyBtn = document.getElementById('env-scan-copy');
+  var envGrid = document.getElementById('env-scan-results');
+  var lastEnvReport = '';
+
+  function isPrivateOrLocalIp(ip) {
+    if (!ip) return true;
+    if (ip.indexOf('.local') !== -1) return true;
+    if (ip === '127.0.0.1' || ip === '::1') return true;
+    if (/^10\./.test(ip) || /^192\.168\./.test(ip) || /^169\.254\./.test(ip)) return true;
+    if (/^172\.(1[6-9]|2\d|3[01])\./.test(ip)) return true;
+    if (/^(fe80|fc00|fd[0-9a-f]{2}):/i.test(ip)) return true;
+    return false;
+  }
+
+  function maskCandidateIp(ip) {
+    if (!ip) return '';
+    if (ip.indexOf(':') !== -1) {
+      return ip.split(':').filter(Boolean).slice(0, 2).join(':') + ':*:*';
+    }
+    var parts = ip.split('.');
+    return parts.length === 4 ? (parts[0] + '.' + parts[1] + '.*.*') : ip;
+  }
+
+  function detectWebRtcLeaks() {
+    return new Promise(function (resolve) {
+      var RTCPeer = window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection;
+      if (!RTCPeer) {
+        resolve({ status: 'unsupported', ips: [] });
+        return;
+      }
+      var ips = {};
+      var settled = false;
+      var pc;
+      function done(status) {
+        if (settled) return;
+        settled = true;
+        try { if (pc) pc.close(); } catch (_) {}
+        resolve({ status: status, ips: Object.keys(ips) });
+      }
+      try {
+        pc = new RTCPeer({
+          iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }]
+        });
+        pc.createDataChannel('probe');
+        pc.onicecandidate = function (evt) {
+          if (!evt || !evt.candidate) {
+            done('ok');
+            return;
+          }
+          var cand = evt.candidate.candidate || '';
+          var m = cand.match(/(\d{1,3}(?:\.\d{1,3}){3}|[a-f0-9:]+:[a-f0-9:]+)/i);
+          if (m && m[1] && !isPrivateOrLocalIp(m[1])) {
+            ips[m[1]] = true;
+          }
+        };
+        pc.createOffer().then(function (offer) {
+          return pc.setLocalDescription(offer);
+        }).catch(function () { done('blocked'); });
+        setTimeout(function () { done('ok'); }, 1800);
+      } catch (_) {
+        done('blocked');
+      }
+    });
+  }
+
+  function detectWebGlHint() {
+    var webdriver = !!navigator.webdriver;
+    var renderer = '';
+    try {
+      var canvas = document.createElement('canvas');
+      var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if (gl) {
+        var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
+      }
+    } catch (_) {}
+    var suspicious = webdriver || /swiftshader|llvmpipe|software|virtualbox|vmware/i.test(renderer);
+    return { webdriver: webdriver, renderer: renderer, suspicious: suspicious };
+  }
+
+  function selectDiagOpt(qKey, val) {
+    if (!diagForm) return;
+    var group = diagForm.querySelector('.diag-q[data-q="' + qKey + '"]');
+    if (!group) return;
+    var target = group.querySelector('.diag-opt[data-val="' + val + '"]');
+    if (!target) return;
+    group.querySelectorAll('.diag-opt').forEach(function (b) { b.classList.remove('is-selected'); });
+    target.classList.add('is-selected');
+  }
+
+  if (envScanBtn && envGrid) {
+    envScanBtn.addEventListener('click', function () {
+      var origLabel = envScanBtn.textContent;
+      envScanBtn.disabled = true;
+      envScanBtn.textContent = '正在扫描出口与 WebRTC...';
+
+      Promise.all([
+        fetch('/api/env-check', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+        detectWebRtcLeaks()
+      ]).then(function (res) {
+        var edge = res[0];
+        var rtc = res[1];
+        var sysTz = '';
+        try { sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+        var fp = detectWebGlHint();
+
+        var asnPill = 'env-pill-warn';
+        var asnPillText = '需复核';
+        var asnVal = '读取失败（可能本地离线或被拦截）';
+        var asnDesc = '请确认当前页面通过 claudesos.com 打开。';
+        if (edge && edge.ok) {
+          var loc = [edge.country, edge.city].filter(Boolean).join(' · ');
+          asnVal = edge.asn + ' · ' + edge.asOrganization + (loc ? ' (' + loc + ')' : '');
+          asnDesc = edge.riskHint;
+          if (edge.networkType === 'cn_direct' || edge.networkType === 'datacenter') {
+            asnPill = 'env-pill-bad';
+            asnPillText = edge.networkType === 'cn_direct' ? '高危直连' : '疑似机房';
+            selectDiagOpt('ip', edge.networkType === 'cn_direct' ? 'airport' : 'vps');
+          } else if (edge.networkType === 'isp_likely') {
+            asnPill = 'env-pill-ok';
+            asnPillText = '初筛 ISP';
+            selectDiagOpt('ip', 'res');
+          } else {
+            asnPill = 'env-pill-warn';
+            asnPillText = '待复核';
+          }
+        }
+
+        var hasIpv6Leak = !!(edge && edge.isIpv6);
+        var maskedRtcIps = rtc.ips.map(maskCandidateIp);
+        var rtcHasV6 = rtc.ips.some(function (ip) { return ip.indexOf(':') !== -1; });
+        var hasPublicRtc = rtc.ips.length > 0;
+        var rtcPill = 'env-pill-ok';
+        var rtcPillText = '未见泄漏';
+        var rtcVal = rtc.status === 'blocked' ? 'WebRTC 已被浏览器/策略阻断' : '未探测到额外公网候选 IP';
+        var rtcDesc = '未发现额外公网 IPv4/IPv6 通过 STUN 旁路回传。';
+
+        if (hasIpv6Leak || rtcHasV6) {
+          rtcPill = 'env-pill-bad';
+          rtcPillText = 'IPv6 风险';
+          rtcVal = (hasIpv6Leak ? '浏览器正走 IPv6 连接边缘节点' : 'WebRTC 暴露 IPv6 候选地址') + (maskedRtcIps.length ? ' (' + maskedRtcIps.join(', ') + ')' : '');
+          rtcDesc = '若代理仅管 IPv4，公网 IPv6 极易绕过代理裸连，请立即关闭系统与内核 IPv6。';
+          selectDiagOpt('leak', 'none');
+        } else if (hasPublicRtc) {
+          rtcPill = 'env-pill-warn';
+          rtcPillText = '探测到公网 IP';
+          rtcVal = 'STUN 返回：' + maskedRtcIps.join(', ');
+          rtcDesc = '请核对返回段与上方边缘出口 IP（' + ((edge && edge.maskedIp) || '当前出口') + '）是否完全一致。';
+        } else if (edge && edge.networkType !== 'cn_direct') {
+          selectDiagOpt('leak', 'partial');
+        }
+        updateDiagnostic();
+
+        var tzMatch = !!(edge && edge.timezone && sysTz && edge.timezone === sysTz);
+        var tzPill = (!edge || !edge.timezone) ? 'env-pill-warn' : (tzMatch ? 'env-pill-ok' : 'env-pill-warn');
+        var tzPillText = (!edge || !edge.timezone) ? '未知' : (tzMatch ? '一致' : '存在差异');
+        var tzVal = '出口 ' + ((edge && edge.timezone) || '-') + ' / 本地 ' + (sysTz || '-');
+        var tzDesc = tzMatch
+          ? '出口 IP 时区与系统时区一致；注：正常开发者跨时区不是封号主因，仅作参考。'
+          : '出口与系统时区不同；正常真实电脑不会仅因时区被封，保持出口干净更重要。';
+
+        var fpPill = fp.suspicious ? 'env-pill-bad' : 'env-pill-ok';
+        var fpPillText = fp.suspicious ? '检测到异常线索' : '原生态正常';
+        var fpVal = fp.webdriver ? 'navigator.webdriver = true' : (fp.renderer ? fp.renderer.slice(0, 42) : '原生浏览器特征正常');
+        var fpDesc = fp.suspicious
+          ? '检测到自动化标志或软件/虚拟显卡渲染线索，请使用真机原版 Chrome。'
+          : '未发现 webdriver 自动化标志或典型软件虚拟显卡痕迹。';
+
+        envGrid.innerHTML =
+          '<div class="env-card">' +
+            '<div class="env-card-top"><span>01 边缘出口 ASN</span><span class="env-pill ' + asnPill + '">' + asnPillText + '</span></div>' +
+            '<div class="env-card-val">' + escapeHtml(asnVal) + '</div>' +
+            '<div class="env-card-desc">' + escapeHtml(asnDesc) + '</div>' +
+          '</div>' +
+          '<div class="env-card">' +
+            '<div class="env-card-top"><span>02 WebRTC &amp; IPv6</span><span class="env-pill ' + rtcPill + '">' + rtcPillText + '</span></div>' +
+            '<div class="env-card-val">' + escapeHtml(rtcVal) + '</div>' +
+            '<div class="env-card-desc">' + escapeHtml(rtcDesc) + '</div>' +
+          '</div>' +
+          '<div class="env-card">' +
+            '<div class="env-card-top"><span>03 时区与协议</span><span class="env-pill ' + tzPill + '">' + tzPillText + '</span></div>' +
+            '<div class="env-card-val">' + escapeHtml(tzVal) + '</div>' +
+            '<div class="env-card-desc">' + escapeHtml(tzDesc) + '</div>' +
+          '</div>' +
+          '<div class="env-card">' +
+            '<div class="env-card-top"><span>04 浏览器指纹</span><span class="env-pill ' + fpPill + '">' + fpPillText + '</span></div>' +
+            '<div class="env-card-val">' + escapeHtml(fpVal) + '</div>' +
+            '<div class="env-card-desc">' + escapeHtml(fpDesc) + '</div>' +
+          '</div>';
+
+        envGrid.hidden = false;
+        if (envCopyBtn) envCopyBtn.hidden = false;
+        lastEnvReport =
+          '【ClaudeSOS 浏览器环境体检报告（已脱敏）】\n' +
+          '• 边缘出口：' + asnVal + ' [' + asnPillText + ']（掩码 IP：' + ((edge && edge.maskedIp) || '-') + '）\n' +
+          '• WebRTC / IPv6：' + rtcVal + ' [' + rtcPillText + ']\n' +
+          '• 时区对比：' + tzVal + ' [' + tzPillText + ']\n' +
+          '• 浏览器特征：' + fpVal + ' [' + fpPillText + ']\n' +
+          '• 当前控制台参考风控指数：' + currentScore + ' / 100（' + currentLevelText + '）\n' +
+          '—— 检测地址：https://claudesos.com/';
+      }).finally(function () {
+        envScanBtn.disabled = false;
+        envScanBtn.textContent = origLabel;
+      });
+    });
+  }
+
+  if (envCopyBtn) {
+    envCopyBtn.addEventListener('click', function () {
+      if (lastEnvReport) copyText(lastEnvReport, '已复制脱敏体检报告（不含真实 IP）');
+    });
+  }
+
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-copy-code]');
     if (!btn) return;

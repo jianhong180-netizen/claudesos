@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/editorial.css?v=2.6" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=2.7" />
   <style>
     .chg-list { display: flex; flex-direction: column; gap: 14px; }
     .chg-row { padding: 18px 20px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); }
@@ -23,6 +23,7 @@
     .chg-row h3 { margin: 0 0 6px; font-size: 16px; color: #ffffff; }
     .chg-row p { margin: 0; font-size: 14px; color: var(--muted); }
   </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ClaudeSOS 首页", "item": "https://claudesos.com/"}, {"@type": "ListItem", "position": 2, "name": "风控变化与更新日志", "item": "https://claudesos.com/changes/"}]}</script>
 </head>
 <body>
   <div class="nav-shell">
@@ -62,6 +63,11 @@
 
     <article class="art-body">
       <div class="chg-list">
+        <div class="chg-row">
+          <div class="chg-top"><span class="chg-dt">2026-12-11</span><span class="st-pill st-ok">工具与透明升级</span></div>
+          <h3>新增「网页 3 秒自动环境体检」、依据边界页（/sources/）与正反案例复盘（/cases/）</h3>
+          <p>首页控制台现已接入 <code>/api/env-check</code>（Cloudflare 边缘 ASN 归属、IPv6 协议直连检测）与浏览器端 WebRTC STUN、时区对比及 <code>navigator.webdriver</code>/WebGL 检测，并支持一键复制脱敏报告；同步上线 <a href="/sources/">一手依据与统计边界页</a> 及 <a href="/cases/">5 类正反案例复盘页</a>。</p>
+        </div>
         <div class="chg-row">
           <div class="chg-top"><span class="chg-dt">2026-12-11</span><span class="st-pill st-ok">档位与权益同步</span></div>
           <h3>同步官方 Pro / Max（$100）/ Ultra（$200）最新拆档与权益说明</h3>
@@ -123,6 +129,6 @@
     </div>
   </footer>
 
-  <script src="/assets/app.js?v=2.5"></script>
+  <script src="/assets/app.js?v=2.6"></script>
 </body>
 </html>

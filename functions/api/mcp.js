@@ -323,6 +323,26 @@ Get-ChildItem Env: | Where-Object { $_.Name -match 'ANTHROPIC' }
     keywords: ['号池', '多号', '轮换', 'pro', '连坐', '同机多号'],
     summary: '可行但只是分摊风险而非防封；同机轮换极易通过本地缓存与设备指纹交叉连坐，重度用户优先直接上 Max。',
     content: '同机频繁 /logout 切换多个 Pro 会在 ~/.claude 等目录与风控侧留下高度重合的设备行为图谱，一号被封极易连坐。重度写代码建议直接升级官方 Max（$100/月，5x 额度 + $100 API 额度）或 Ultra（$200/月，原 Max 20x，周 10x 且已验证号取消 5 小时上限 + $200 API 额度）。非要多号轮换必须做到独立设备/独立系统用户 + 独立固定家宽，且一号出事立刻熔断停用并彻底清场。'
+  },
+  {
+    slug: 'sources',
+    title: '结论依据、文献出处与统计边界说明',
+    category: '数据与案例',
+    updated: '2026-12-11',
+    url: 'https://claudesos.com/sources/',
+    keywords: ['出处', '依据', '来源', '边界', '论文', '条款', 'sources'],
+    summary: '透明披露站内样本统计前提（非官方数据、不保 100% 不封），集中提供 Anthropic 地区政策、Consumer Terms、arXiv/DIMVA/Castle/Fingerprint 文献链接与 AFF 原则。',
+    content: '## 统计边界与一手依据\n1. 首页 1000+ Ultra 账号、封号率 <1%、KYC <5% 为合作及社区实测样本经验汇总，不代表 Anthropic 官方统计，也不构成免封承诺；\n2. 非支持地区使用始终存在条款边界风险（anthropic.com/legal/supported-regions 与 consumer-terms）；\n3. 文献出处：UC Davis arXiv:2406.07647、Stony Brook DIMVA 2020、Castle canvas research、Fingerprint anti-detect detection；\n4. 4 家服务商链接含 AFF 返佣，排序只看实测稳定性（开号勿用 CliProxy）。\n\n来源：https://claudesos.com/sources/'
+  },
+  {
+    slug: 'cases',
+    title: 'Claude 封号与申诉正反案例模式复盘（2026 实测）',
+    category: '数据与案例',
+    updated: '2026-12-11',
+    url: 'https://claudesos.com/cases/',
+    keywords: ['案例', '正反案例', '申诉成功', '失败', '连坐', 'cases'],
+    summary: '拆解 5 类典型正反路径：假 403（1-5 分钟自救）、干净家宽误伤（3-7 天申诉有机会恢复）、机房复订连坐/头 48h 乱切/黑卡拒付（几乎不可挽回，建议直接退款清场）。',
+    content: '## 5 类常见正反路径复盘\n1. 终端假 403/无限 /login：清环境变量与开 Tun 关 IPv6 即可恢复；\n2. 干净住宅家宽 + 老号正常编写代码误封：claude.ai/restricted 导数据后交 1 次英文申诉，3-7 个工作日具备恢复机会；\n3. 机房 VPS 开号/复订连坐：恢复极低，建议直接走 Apple 退款并清场换 NodeMach 重开；\n4. 头 48 小时跨州乱切/领福利或非支持证件硬过 KYC：极易维持封禁；\n5. 接码硬过+虚拟卡连刷/黑卡拒付：几乎不可逆，须隔离设备重来。\n\n来源：https://claudesos.com/cases/'
   }
 ];
 
@@ -351,7 +371,7 @@ const TOOLS = [
       properties: {
         slug: {
           type: "string",
-          description: "专题标识：beginner, start, ip, ip-check, ios-subscribe, gift-card, claude-code-errors, kyc, tun-ipv6, apple-refund, cleanup, ban-waves, appeal, changes, faq-fingerprint, faq-phone-verify, faq-kyc-triage, faq-apple-72h, faq-us-sim, faq-pro-pool"
+          description: "专题标识：beginner, start, ip, ip-check, ios-subscribe, gift-card, claude-code-errors, kyc, tun-ipv6, apple-refund, cleanup, ban-waves, appeal, changes, sources, cases, faq-fingerprint, faq-phone-verify, faq-kyc-triage, faq-apple-72h, faq-us-sim, faq-pro-pool"
         }
       },
       required: ["slug"]

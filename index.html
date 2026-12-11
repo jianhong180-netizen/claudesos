@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/editorial.css?v=2.6" />
+  <link rel="stylesheet" href="assets/editorial.css?v=2.7" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -120,6 +120,21 @@
           <div class="console-body">
             <!-- Tab 1: 30s Risk Diagnostic -->
             <div class="cpanel is-active" id="panel-diag">
+              <div class="env-auto-bar" id="env-auto-bar">
+                <div class="env-auto-head">
+                  <div class="env-auto-title">
+                    <span class="env-auto-badge">EDGE + WEBRTC</span>
+                    <strong>网页 3 秒自动环境体检</strong>
+                    <span class="env-auto-sub">实时检测当前浏览器出口 ASN、WebRTC 公网泄漏、时区与指纹线索</span>
+                  </div>
+                  <div class="env-auto-actions">
+                    <button class="btn btn-aurora btn-sm" type="button" id="env-scan-btn">立即自动检测当前浏览器</button>
+                    <button class="btn btn-glass btn-sm" type="button" id="env-scan-copy" hidden>复制脱敏体检报告</button>
+                  </div>
+                </div>
+                <div class="env-auto-grid" id="env-scan-results" hidden aria-live="polite"></div>
+                <p class="env-auto-note">仅检测当前浏览器出口与本地 WebRTC/时区；如果你在终端跑 Claude Code，请搭配 <a href="/mcp/" style="color:var(--cyan); text-decoration:underline;">本机 3 秒只读体检脚本（/mcp/）</a> 核查环境变量与 Tun。</p>
+              </div>
               <div class="diag-layout">
                 <div class="diag-form" id="diag-form">
                   <div class="diag-q" data-q="ip">
@@ -422,6 +437,14 @@
             <div><span class="kb-cat">CHANGELOG</span><h4>风控变化与更新日志（持续追踪）</h4><p>同步 X / Reddit / GitHub 最新风控策略、403 排查与渠道状态。</p></div>
             <span class="kb-go">查看日志 →</span>
           </a>
+          <a class="kb-item" data-cat="env" href="/sources/">
+            <div><span class="kb-cat">SOURCES &amp; BOUNDARIES</span><h4>结论依据与样本边界说明</h4><p>集中列出 Anthropic 官方条款、论文实证、AFF 披露与实测前提边界。</p></div>
+            <span class="kb-go">查看出处 →</span>
+          </a>
+          <a class="kb-item" data-cat="sos" href="/cases/">
+            <div><span class="kb-cat">CASE PATTERNS</span><h4>正反封号案例模式复盘</h4><p>拆解 5 类典型触发路径：哪些值得申诉恢复，哪些直接退款重开。</p></div>
+            <span class="kb-go">看正反案例 →</span>
+          </a>
           <a class="kb-item" data-cat="open" href="/kyc/">
             <div><span class="kb-cat">KYC &amp; PHONE</span><h4>弹手机号验证 / Persona KYC 怎么处理</h4><p>4 大高危风控触发节点解析、弃号止损判断与 24 小时静置对策。</p></div>
             <span class="kb-go">阅读全文 →</span>
@@ -589,6 +612,8 @@
           <a href="#knowledge">知识库</a>
           <a href="#status">实测状态</a>
           <a href="/mcp/">MCP 知识库</a>
+          <a href="/sources/">依据边界</a>
+          <a href="/cases/">正反复盘</a>
           <a href="/changes/">更新日志</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=home_footer" target="_blank" rel="noopener">稳定成品</a>
@@ -638,6 +663,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js?v=2.5"></script>
-  <script src="assets/app.js?v=2.5"></script>
+  <script src="assets/app.js?v=2.6"></script>
 </body>
 </html>

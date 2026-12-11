@@ -12,6 +12,8 @@
 - [Claude Pro / Max / Ultra 套餐与中转站选型](https://claudesos.com/start/): 4 大官方入口对比、Pro($20)/Max($100)/Ultra($200 无5小时限制+赠API额度) 对比、3 分钟中转 API 验真与决策树
 - [Claude 风控变化与更新日志](https://claudesos.com/changes/): 持续追踪最新风控策略、Claude Code 报错与支付渠道变动
 - [Claude 历次封号潮复盘与诱因档案](https://claudesos.com/ban-waves/): 2024–2026 封号潮共性诱因、4 条误解澄清（中文/时区/养号/多号）、「送额度」活动警示与 4 条防封铁律
+- [结论依据、文献出处与统计边界](https://claudesos.com/sources/): 声明合作与社区实测样本前提边界，集中列出 Anthropic 官方条款、arXiv/DIMVA/Castle/Fingerprint 一手文献与 AFF 披露
+- [正反封号案例模式复盘](https://claudesos.com/cases/): 5 类典型场景（假 403 / 干净家宽误伤 / 机房复订连坐 / 48h 乱切 / 黑卡拒付）恢复概率与止损动作对照
 - [iPhone 美区 Apple ID 内购订阅步骤](https://claudesos.com/ios-subscribe/): 6 项核对表、5 大免税州邮编、美区 PayPal vs 礼品卡详细对比与 72 小时苹果客服解锁英文话术
 - [Claude 账号被封英文申诉模板](https://claudesos.com/appeal/): 假封号/KYC/Disabled 三态分诊、claude.ai/restricted 数据导出与交互式定制英文申诉信生成器
 - [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 5 步实操、PayPal/礼品卡退款去向周期与自动拒单复核应对
