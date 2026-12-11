@@ -186,6 +186,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .cmd-btn:hover { border-color: rgba(129, 140, 248, 0.45); color: var(--ink); }
 
+.nav-gh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  color: var(--muted);
+  transition: border-color 0.16s, color 0.16s, background-color 0.16s, transform 0.16s var(--ease);
+}
+.nav-gh:hover {
+  border-color: rgba(129, 140, 248, 0.55);
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.nav-gh svg { width: 17px; height: 17px; display: block; }
+
 .kbd {
   font-family: var(--mono);
   font-size: 11px;
