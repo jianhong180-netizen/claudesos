@@ -1,0 +1,15 @@
+{
+  "name": "claudesos",
+  "description": "ClaudeSOS：Claude 稳定订阅防封、3 秒只读本机体检、封号急救与 Claude Code 排障知识库",
+  "owner": {
+    "name": "ClaudeSOS",
+    "url": "https://claudesos.com"
+  },
+  "plugins": [
+    {
+      "name": "claudesos",
+      "source": "./",
+      "description": "内置 3 秒只读本机体检脚本（scripts/diagnose.py）与 claudesos.com 22 篇实操攻略：一键检测节点 ASN、IPv6 防漏、Tun 接管、环境变量冲突与旧号缓存，所有结论附一手出处与核对日期。"
+    }
+  ]
+}
