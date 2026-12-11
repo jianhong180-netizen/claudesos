@@ -1,7 +1,7 @@
 {
   "name": "claudesos",
   "description": "Claude 稳定使用与封号急救顾问：含 3 秒只读本机体检脚本、22 篇防封与排障知识库、英文申诉与 Apple 退款引导，以及免登录 HTTP MCP。",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": {
     "name": "ClaudeSOS",
     "url": "https://claudesos.com"

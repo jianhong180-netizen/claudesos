@@ -1,12 +1,12 @@
 {
   "code": "claudesos",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "skill",
   "source": "生财 SkillHub",
   "url": "https://scys.com/skillhub/skills/skl_claudesos",
   "displayName": "Claude 稳定使用与封号急救顾问",
-  "description": "内置 3 秒只读体检脚本与免登录实时知识库：一键检测本机网络线路、IPv6 防漏、Tun 接管、环境变量冲突与旧号缓存，输出与 claudesos.com 同口径的参考风控指数（越低越稳）及大白话优化处方。",
-  "changelog": "同步官方 Pro / Max（$100）/ Ultra（$200，验证号无 5 小时限制 + API 额度）拆档、iOS 内购首选美区 PayPal 口径、网页 3 秒自动体检与依据/正反案例专题；接入新版运行进度上报与 3 个关键步骤事件。",
+  "description": "内置严格版 3 秒只读体检脚本与免登录实时知识库：三路交叉检测出口地区与 ASN/机房属性、IPv6 防漏、Tun 接管、环境变量冲突与旧号缓存，严控绿灯门槛并附 3 大盲区自查提醒。",
+  "changelog": "收紧本机只读体检严格度：新增非支持地区红灯预警、三路交叉核验机房与代理属性、未知 ASN 不再默认绿灯；提高旧号缓存警示权重，并新增 3 大盲区（节点共享度、浏览器残留/WebRTC、邮箱底子）提醒，杜绝误导登新号。",
   "examplePrompts": [
     "帮我检查一下这台电脑现在的 Claude 环境健康吗？",
     "我想长期稳定用 Claude Code，Pro、Max 和 Ultra 怎么选最稳？",

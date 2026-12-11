@@ -48,7 +48,7 @@ Thank you for your time and assistance.
 3. **申诉等待期别用同一台没清理的电脑开新号：**如果一边等复核结果一边在同一浏览器和未清场终端上登录新号，极易造成两号互相关联被封。
 4. **盯紧 3–5 天窗口期，及时切向 Apple 退款止损：**若提交申诉 3–5 个工作日无果，或收到自动维持封禁通知，当机立断前往 [reportaproblem.apple.com 申请 Apple 退款](apple-refund.md)，把当期订阅费拿回来后再重开。
 
-> **重开防再封提醒：**下次开号建议直接采用 [DMIT / 搬瓦工中转 + NodeMach 纯净住宅家宽](../env/ip.md)，并配合 [开 Tun + 关 IPv6](../env/tun-ipv6.md)，把封号概率压到 1% 以下。
+> **重开防再封提醒：**下次开号建议直接采用 [DMIT / 搬瓦工中转 + NodeMach 纯净住宅家宽](../env/ip.md)，并配合 [开 Tun + 关 IPv6](../env/tun-ipv6.md)，先排清可控环境隐患后再登录，切勿在未清场的脏环境里反复重开。
 
 > 如需根据账号邮箱、套餐档位（Pro/Max/Ultra）和触发场景实时生成定制申诉信，请打开在线交互工具：[https://claudesos.com/appeal/#generator](https://claudesos.com/appeal/)
 

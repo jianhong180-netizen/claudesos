@@ -483,10 +483,10 @@
           var loc = [edge.country, edge.city].filter(Boolean).join(' · ');
           asnVal = edge.asn + ' · ' + edge.asOrganization + (loc ? ' (' + loc + ')' : '');
           asnDesc = edge.riskHint;
-          if (edge.networkType === 'cn_direct' || edge.networkType === 'datacenter') {
+          if (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region' || edge.networkType === 'datacenter') {
             asnPill = 'env-pill-bad';
-            asnPillText = edge.networkType === 'cn_direct' ? '高危直连' : '疑似机房';
-            selectDiagOpt('ip', edge.networkType === 'cn_direct' ? 'airport' : 'vps');
+            asnPillText = edge.networkType === 'datacenter' ? '疑似机房' : '非支持地区';
+            selectDiagOpt('ip', edge.networkType === 'datacenter' ? 'vps' : 'airport');
           } else if (edge.networkType === 'isp_likely') {
             asnPill = 'env-pill-ok';
             asnPillText = '初筛 ISP';

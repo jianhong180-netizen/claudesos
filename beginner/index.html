@@ -9,7 +9,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="ClaudeSOS" />
   <meta property="og:title" content="Claude 小白照抄版与 7 步防封交互自检清单 | ClaudeSOS" />
-  <meta property="og:description" content="不讲废话，按顺序打勾完成 7 步环境自检，把 Claude 封号率降到 1% 以下。" />
+  <meta property="og:description" content="不讲废话，按顺序打勾完成 7 步环境自检，把已知高危环境变量、漏连与残留隐患排干净。" />
   <meta property="og:url" content="https://claudesos.com/beginner/" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -64,7 +64,7 @@
 
     <h1 class="art-h1">Claude 小白一步步照抄版</h1>
     <p class="art-lead">
-      不想研究复杂的风控原理？直接按下面 7 步逐项打勾（进度会自动保存在你本机浏览器里）。全部打满再注册和付款，实测封号率不到 1%。
+      不想研究复杂的风控原理？直接按下面 7 步逐项打勾（进度会自动保存在你本机浏览器里）。全部排干净再注册和付款，能避开绝大部分常见环境踩坑。
     </p>
 
     <article class="art-body">
@@ -145,7 +145,7 @@
       <h3>3. 没有 iPhone 能稳定订阅吗？</h3>
       <p>能，网页端可以直接走 Stripe 付款，但 Stripe 审核（卡段 BIN、发卡行国家与 IP 一致性、3DS 验证）比 Apple App Store 严格得多，一旦被误封订阅费极难追回；如果有条件借一台或备一台旧 iPhone 专门跑美区 Apple ID 内购，容错率高出一截，详见 <a href="/kyc/">网页绑卡与 Apple 内购风险对比</a>。</p>
       <h3>4. 照着全部做完，就保证 100% 不会被封吗？</h3>
-      <p><strong>没有任何个人或服务商能拍胸脯保证 100% 不封。</strong> 本页面提到的「实测封号率不到 1%」源自社区与合作环境统计样本（非 Anthropic 官方数据）。根据 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Anthropic 官方支持地区说明 ↗</a> 与 <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noreferrer">服务条款 ↗</a>，非支持地区跨区使用与外区支付存在合规及余额风险。我们能做到的是把可控环境做到最稳，并用 iPhone 美区内购保留官方退款退路（见 <a href="/apple-refund/">Apple 退款流程</a>）。</p>
+      <p><strong>没有任何个人或服务商能拍胸脯保证 100% 不封。</strong> 本页面清单汇总自社区及实战排障经验，并非 Anthropic 官方指南。根据 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Anthropic 官方支持地区说明 ↗</a> 与 <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noreferrer">服务条款 ↗</a>，非支持地区跨区使用与外区支付存在合规及余额风险。我们能做到的是把可控环境做到最稳，并用 iPhone 美区内购保留官方退款退路（见 <a href="/apple-refund/">Apple 退款流程</a>）。</p>
 
       <h2>7 步登录前交互式环境自检清单（可本机保存进度）</h2>
       <div class="chk-panel">

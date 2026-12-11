@@ -332,7 +332,7 @@ Get-ChildItem Env: | Where-Object { $_.Name -match 'ANTHROPIC' }
     url: 'https://claudesos.com/sources/',
     keywords: ['出处', '依据', '来源', '边界', '论文', '条款', 'sources'],
     summary: '透明披露站内样本统计前提（非官方数据、不保 100% 不封），集中提供 Anthropic 地区政策、Consumer Terms、arXiv/DIMVA/Castle/Fingerprint 文献链接与 AFF 原则。',
-    content: '## 统计边界与一手依据\n1. 首页 1000+ Ultra 账号、封号率 <1%、KYC <5% 为合作及社区实测样本经验汇总，不代表 Anthropic 官方统计，也不构成免封承诺；\n2. 非支持地区使用始终存在条款边界风险（anthropic.com/legal/supported-regions 与 consumer-terms）；\n3. 文献出处：UC Davis arXiv:2406.07647、Stony Brook DIMVA 2020、Castle canvas research、Fingerprint anti-detect detection；\n4. 4 家服务商链接含 AFF 返佣，排序只看实测稳定性（开号勿用 CliProxy）。\n\n来源：https://claudesos.com/sources/'
+    content: '## 统计边界与一手依据\n1. 本站内容汇总自工程排障实测与社区公开病例复盘，不代表 Anthropic 官方规则，也不做任何封号率担保；\n2. 非支持地区使用始终存在条款边界风险（anthropic.com/legal/supported-regions 与 consumer-terms）；\n3. 文献出处：UC Davis arXiv:2406.07647、Stony Brook DIMVA 2020、Castle canvas research、Fingerprint anti-detect detection；\n4. 4 家服务商链接含 AFF 返佣，排序只看实测稳定性（开号勿用 CliProxy）。\n\n来源：https://claudesos.com/sources/'
   },
   {
     slug: 'cases',

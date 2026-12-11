@@ -194,7 +194,7 @@ window.CLAUDESOS_DATA = {
     'research': {
       cat: '数据与案例',
       title: '数据与案例总览',
-      lead: '基于 1000+ Ultra 账号实测与 2024–2026 历次封号潮追踪。',
+      lead: '基于 2024–2026 历次封号潮复盘与公开正反案例轨迹整理。',
       paragraphs: [
         '站内所有结论均来自合作伙伴与社区真实交付记录，而非道听途说。按月持续复核各渠道可用性与风控松紧变化。'
       ],
@@ -222,8 +222,8 @@ window.CLAUDESOS_DATA = {
     },
     'cases': {
       cat: '数据与案例',
-      title: '4 组自有账号实测案例',
-      lead: '1000+ Ultra 号稳定运行一个月，封号率 <1%，KYC <5%。',
+      title: '5 类典型正反案例模式复盘',
+      lead: '分清假 403、干净家宽误封、机房连坐、头 48h 乱切与黑卡拒付的真实走向。',
       paragraphs: [
         '对比了机场出口、机房 VPS、Cliproxy 家宽与 NodeMach 家宽 4 组长期实测数据，验证了「DMIT/搬瓦工中转 + NodeMach 固定家宽 + 关 IPv6 + 开 Tun + iOS 内购」组合的稳定性。'
       ],

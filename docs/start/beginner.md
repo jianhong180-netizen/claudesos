@@ -1,6 +1,6 @@
 # Claude 小白一步步照抄版
 
-不想研究复杂的风控原理？直接按下面 7 步逐项打勾（进度会自动保存在你本机浏览器里）。全部打满再注册和付款，实测封号率不到 1%。
+不想研究复杂的风控原理？直接按下面 7 步逐项打勾（进度会自动保存在你本机浏览器里）。全部排干净再注册和付款，能避开绝大部分常见环境踩坑。
 
 > **在线交互版（含 3 秒浏览器自动体检与一键复制）：** [https://claudesos.com/beginner/](https://claudesos.com/beginner/)  
 > **栏目：** 快速开始 · **最后核对：** 2026-12-11 · **统计边界与依据：** [sources.md](../data/sources.md)
@@ -86,7 +86,7 @@
 
 ### 4. 照着全部做完，就保证 100% 不会被封吗？
 
-**没有任何个人或服务商能拍胸脯保证 100% 不封。** 本页面提到的「实测封号率不到 1%」源自社区与合作环境统计样本（非 Anthropic 官方数据）。根据 [Anthropic 官方支持地区说明 ↗](https://www.anthropic.com/legal/supported-regions) 与 [服务条款 ↗](https://www.anthropic.com/legal/consumer-terms)，非支持地区跨区使用与外区支付存在合规及余额风险。我们能做到的是把可控环境做到最稳，并用 iPhone 美区内购保留官方退款退路（见 [Apple 退款流程](../recovery/apple-refund.md)）。
+**没有任何个人或服务商能拍胸脯保证 100% 不封。** 本页面清单汇总自社区及实战排障经验，并非 Anthropic 官方指南。根据 [Anthropic 官方支持地区说明 ↗](https://www.anthropic.com/legal/supported-regions) 与 [服务条款 ↗](https://www.anthropic.com/legal/consumer-terms)，非支持地区跨区使用与外区支付存在合规及余额风险。我们能做到的是把可控环境做到最稳，并用 iPhone 美区内购保留官方退款退路（见 [Apple 退款流程](../recovery/apple-refund.md)）。
 
 ## 7 步登录前交互式环境自检清单（可本机保存进度）
 
