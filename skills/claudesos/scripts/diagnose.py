@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import concurrent.futures
+import ipaddress
 import json
 import os
 import platform
@@ -181,6 +182,7 @@ def check_ipv4() -> dict:
             "is_unsupported": False,
             "is_unverified": True,
             "org": "",
+            "country": "",
         }
 
     ip = mask_ip((ipinfo or {}).get("ip") or (edge or {}).get("maskedIp") or "未知")
@@ -211,6 +213,7 @@ def check_ipv4() -> dict:
             "is_unsupported": True,
             "is_unverified": True,
             "org": org_short,
+            "country": country,
         }
 
     # 2. Strict Datacenter / Proxy / Hosting detection across both HTTPS feeds
@@ -228,6 +231,7 @@ def check_ipv4() -> dict:
             "is_unsupported": False,
             "is_unverified": True,
             "org": org_short,
+            "country": country,
         }
 
     # 3. Verified residential/mobile ISP whitelist (still capped conservatively at +12, never +0!)
@@ -244,6 +248,7 @@ def check_ipv4() -> dict:
             "is_unsupported": False,
             "is_unverified": False,
             "org": org_short,
+            "country": country,
         }
 
     # 4. Strict fallback: Unknown ASN is NOT treated as clean residential!
@@ -256,25 +261,135 @@ def check_ipv4() -> dict:
         "is_unsupported": False,
         "is_unverified": True,
         "org": org_short,
+        "country": country,
     }
 
 
-def check_ipv6() -> dict:
+def _is_public_unicast_ipv6(raw: str) -> bool:
+    clean = raw.strip().split("%")[0].split("/")[0]
+    try:
+        addr = ipaddress.ip_address(clean)
+    except ValueError:
+        return False
+    return (
+        addr.version == 6
+        and addr.is_global
+        and not addr.is_private
+        and not addr.is_link_local
+        and not addr.is_loopback
+        and not addr.is_multicast
+        and addr.ipv4_mapped is None
+    )
+
+
+def has_local_global_ipv6() -> bool:
+    """Check whether local physical NICs actually hold a global IPv6 address (excluding Tun/Fake-IP/fe80)."""
+    system = platform.system()
+    if system == "Windows":
+        ps_cmd = (
+            "Get-NetIPAddress -AddressFamily IPv6 -ErrorAction SilentlyContinue "
+            "| Where-Object { $_.AddressState -eq 'Preferred' -and "
+            "$_.InterfaceAlias -notmatch 'Loopback|Tun|Wintun|Clash|Mihomo|Surge|Sing|WireGuard|TAP' } "
+            "| Select-Object -ExpandProperty IPAddress"
+        )
+        code, out = run_cmd(["powershell", "-NoProfile", "-Command", ps_cmd], timeout=6)
+        if code == 0 and out:
+            return any(_is_public_unicast_ipv6(line) for line in out.splitlines())
+        return False
+
+    code, out = run_cmd(["ifconfig"], timeout=6)
+    if code == 0 and out:
+        current_iface = ""
+        for line in out.splitlines():
+            m_iface = re.match(r"^([a-zA-Z0-9_.-]+):", line)
+            if m_iface:
+                current_iface = m_iface.group(1)
+                continue
+            if re.match(r"^(lo\d*|utun\d*|tun\d*|wg\d*|tap\d*)$", current_iface):
+                continue
+            m_v6 = re.search(r"\binet6\s+([^\s]+)", line)
+            if m_v6 and _is_public_unicast_ipv6(m_v6.group(1)):
+                return True
+        return False
+
+    code, out = run_cmd(["ip", "-6", "addr", "show", "scope", "global"], timeout=6)
+    if code == 0 and out:
+        current_iface = ""
+        for line in out.splitlines():
+            m_iface = re.match(r"^\d+:\s*([a-zA-Z0-9_.-]+)", line)
+            if m_iface:
+                current_iface = m_iface.group(1)
+                continue
+            if re.match(r"^(lo|utun\d*|tun\d*|wg\d*|tap\d*)$", current_iface):
+                continue
+            m_v6 = re.search(r"\binet6\s+([^\s]+)", line)
+            if m_v6 and _is_public_unicast_ipv6(m_v6.group(1)):
+                return True
+    return False
+
+
+def check_ipv6(ipv4: dict) -> dict:
+    local_v6 = has_local_global_ipv6()
     curl_bin = "curl.exe" if platform.system() == "Windows" else "curl"
     code, out = run_cmd([curl_bin, "-6", "-s", "-m", "4", "https://api64.ipify.org"], timeout=6)
-    if code == 0 and ":" in out and len(out) <= 64:
+
+    if code == 0 and _is_public_unicast_ipv6(out):
+        v6_info = fetch_json(f"https://ipinfo.io/{out.strip()}/json", 5) or {}
+        v6_country = (v6_info.get("country") or "").upper()
+        v6_org_raw = v6_info.get("org") or ""
+        v6_org_short = re.sub(r"^AS\d+\s*", "", v6_org_raw).strip() or "未知运营商"
+        v6_is_dc = any(kw in v6_org_raw.lower() for kw in DATACENTER_KEYWORDS)
+        v4_country = (ipv4.get("country") or "").upper()
+
+        if not v6_country or v6_country in UNSUPPORTED_COUNTRIES or (v4_country and v6_country != v4_country):
+            return {
+                "status": "🔴 漏了 IPv6（+30）",
+                "risk": 30,
+                "summary": f"检测到直连/跨区 IPv6（{v6_country or '未知'} · {v6_org_short}，已隐藏完整地址）",
+                "plain": "IPv6 出口与当前代理 IPv4 不一致或归属非支持地区，极易绕过代理暴露真实归属地",
+                "has_ipv6": True,
+            }
+
+        if local_v6:
+            return {
+                "status": "🟡 本机网卡未关 IPv6（+15）",
+                "risk": 15,
+                "summary": f"当前返回 {v6_country}（{v6_org_short}），但物理网卡仍分配了公网 IPv6",
+                "plain": "这次探测虽经代理返回，但本机网卡留有公网 IPv6，浏览器或系统并发探测时仍可能直连泄漏",
+                "has_ipv6": True,
+            }
+
+        if v6_is_dc and not ipv4.get("is_dc"):
+            return {
+                "status": "🟡 IPv6 远端双栈偏机房（+10）",
+                "risk": 10,
+                "summary": f"同区 {v6_country}，但 IPv6 归属机房/云段（{v6_org_short}）",
+                "plain": "本机未直连泄漏，但远端落地节点的 IPv6 出口属机房段，建议关闭节点 IPv6 保持单栈一致",
+                "has_ipv6": True,
+            }
+
         return {
-            "status": "🔴 漏了 IPv6（+30）",
-            "risk": 30,
-            "summary": "检测到公网 IPv6 直连（已隐藏完整地址）",
-            "plain": "会直接绕过代理走本地宽带暴露真实归属地，导致网页和终端出口打架",
+            "status": "🟢 远端代理双栈（+0）",
+            "risk": 0,
+            "summary": f"无本地泄漏（IPv6 经代理隧道从同区 {v6_country} · {v6_org_short} 返回）",
+            "plain": "本机物理网卡无公网 IPv6，返回地址为远端落地节点的同区双栈出口，未绕过代理走本地宽带",
+            "has_ipv6": False,
+        }
+
+    if local_v6:
+        return {
+            "status": "🟡 本机网卡留有公网 IPv6（+12）",
+            "risk": 12,
+            "summary": "IPv6 探测未连通，但物理网卡仍存在公网 IPv6 地址",
+            "plain": "代理侧暂未放通 IPv6，但本机系统网卡建议也关闭 IPv6 或改为仅本地链路以防旁路抢跑",
             "has_ipv6": True,
         }
+
     return {
         "status": "🟢 已堵住（+0）",
         "risk": 0,
         "summary": "未检测到公网 IPv6 泄漏",
-        "plain": "未走公网 IPv6 裸连，终端 IPv6 旁路风险已排除",
+        "plain": "本机物理网卡无公网 IPv6，终端 IPv6 旁路风险已排除",
         "has_ipv6": False,
     }
 
@@ -388,7 +503,7 @@ def make_bar(risk: int) -> str:
 def main() -> None:
     is_win = platform.system() == "Windows"
     ipv4 = check_ipv4()
-    ipv6 = check_ipv6()
+    ipv6 = check_ipv6(ipv4)
     tun = check_tun()
     env = check_env_vars()
     cache = check_local_cache()
@@ -444,7 +559,7 @@ def main() -> None:
             guide = "打开电脑「控制面板 → 网络连接 → 右键当前网卡属性」，把 **TCP/IPv6** 前面的勾取消掉，并在代理软件里关闭 IPv6。"
         else:
             guide = "打开系统网络设置，把 IPv6 改成关闭或仅本地链路，并在代理软件里关掉 IPv6。"
-        tips.append(f"**先把 IPv6 关掉（可立降 30 分）**：{guide}（图文步骤：`https://claudesos.com/tun-ipv6/`）")
+        tips.append(f"**先把 IPv6 隐患处理掉（可立降 {ipv6['risk']} 分）**：{guide}（图文步骤：`https://claudesos.com/tun-ipv6/`）")
 
     if not tun["has_tun"]:
         tips.append(

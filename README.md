@@ -41,7 +41,7 @@ python skills/claudesos/scripts/diagnose.py
 
 **外部只读接口与隐私披露（首次运行前请知悉）：**
 - 本脚本全程仅走 **HTTPS**，会向以下 3 个接口发起标准只读请求（**请求仅包含你当前网络的出口公网 IP，绝不读取、发送或保存任何账号、Cookie、环境变量密钥或本地文件内容；所有数据仅在本地终端内存即时计算，不落盘、不外传**）：
-  1. `https://ipinfo.io/json`：查询当前 IPv4 出口国家/城市与 ASN 运营商；
+  1. `https://ipinfo.io/json`（测得 IPv6 出口时按需查询 `https://ipinfo.io/<ipv6>/json`）：查询当前出口国家/城市与 ASN 运营商，区分本地泄漏与远端代理同区双栈；
   2. `https://claudesos.com/api/env-check`：通过 Cloudflare 边缘核验是否属于常见机房 ASN 或非支持地区（服务端无状态 `no-store`，不保存、不转发用户 IP）；
   3. `https://api64.ipify.org`：通过 IPv6 探测是否存在公网 IPv6 直连旁路（仅判断是否泄漏即丢弃原文）。
 

@@ -15,7 +15,7 @@ description: Claude 与 Claude Code 环境健康体检、排障优化与官方�
 3. **只读核验、外网接口与数据透明披露**：
    - 本地扫描严格只读，绝不删改文件、修改代理或读取/打印任何 API Key、Token、Cookie 及账号信息。
    - 执行 `scripts/diagnose.py` 时会**全程走 HTTPS** 访问以下 3 个公开接口（**仅含当前网络出口公网 IP 本身，不包含任何账号、密钥、环境变量值或本地文件；所有返回仅在本地即时计算，不保存、不外传**）：
-     1. `https://ipinfo.io/json`：查询当前 IPv4 出口所在国家/城市与 ASN 运营商归属；
+     1. `https://ipinfo.io/json`（及当测得公网 IPv6 出口时按需查询 `https://ipinfo.io/<ipv6>/json`）：查询当前出口所在国家/城市与 ASN 运营商归属，交叉区分「本地宽带直连泄漏」与「远端代理节点同区双栈」；
      2. `https://claudesos.com/api/env-check`：通过 Cloudflare 边缘节点交叉识别是否属于常见机房 ASN 或非支持地区（无状态 `no-store`，服务端不存、不转发 IP）；
      3. `https://api64.ipify.org`：通过 IPv6 探测本地是否存在公网 IPv6 直连泄漏（仅判断是否泄漏即丢弃原文）。
    - 拉取专题知识时按需只读访问 `https://claudesos.com/api/mcp` 或 `https://claudesos.com/llms.txt`（仅传递检索关键词/专题标识，不含本机或账号信息）。
