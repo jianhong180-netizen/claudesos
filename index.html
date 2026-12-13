@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/editorial.css?v=2.9" />
+  <link rel="stylesheet" href="assets/editorial.css?v=3.0" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -84,9 +84,9 @@
     <!-- 1. Aurora Beam Hero + Floating Interactive Command Console -->
     <section class="hero" id="console">
       <div class="wrap">
-        <a class="hero-badge" href="#knowledge" data-qa="open-account">
+        <a class="hero-badge" href="/changes/">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>2026-12-10 实测更新 · 纯家宽 + 老号开出免 K 号，无需养号直订 Max / Ultra →</span>
+          <span>2026-12-14 实测追踪 · 海外高信誉号亦现误杀，先做环境自检并优先选可退款订阅 →</span>
         </a>
 
         <h1 class="hero-h1">
@@ -103,6 +103,14 @@
           <button class="btn btn-aurora" type="button" data-jump-tab="diag">开始 30 秒风控诊断</button>
           <button class="btn btn-glass" type="button" data-jump-tab="sos">刚被封？立即急救</button>
         </div>
+
+        <nav class="triage-strip" aria-label="按当前处境快速定位">
+          <span class="triage-label">快速对号入座：</span>
+          <a class="triage-chip" href="/apple-refund/">刚被封 · 申请 Apple 退款 →</a>
+          <a class="triage-chip" href="/mcp/">CLI 报 403 / 无限重登 · 跑本机体检 →</a>
+          <a class="triage-chip" href="/beginner/">准备开号 · 7 步照抄防封 →</a>
+          <a class="triage-chip triage-chip-hi" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=hero_triage" target="_blank" rel="noopener">没外区卡 / 懒得配家宽 · 看现成方案 ↗</a>
+        </nav>
 
         <!-- Floating Glass Command Console -->
         <div class="console-frame">
@@ -141,6 +149,7 @@
                   <a class="env-verify-link" href="https://www.ipqualityscore.com/" target="_blank" rel="noreferrer">IPQS 权威复核 ↗</a>
                   <a class="env-verify-link" href="/ip-check/">9 大工具天梯榜 →</a>
                 </div>
+                <div class="env-next-box" id="env-next-box" hidden aria-live="polite"></div>
                 <p class="env-auto-note">仅检测当前浏览器出口与本地 WebRTC/时区；如果你在终端跑 Claude Code，请搭配 <a href="/mcp/" style="color:var(--cyan); text-decoration:underline;">本机 3 秒只读体检脚本（/mcp/）</a> 核查环境变量与 Tun。</p>
               </div>
               <div class="diag-layout">
@@ -214,6 +223,14 @@
                   <div class="diag-issues" id="diag-issues"></div>
 
                   <button class="btn btn-glass btn-sm" style="width:100%;" type="button" id="diag-copy">复制诊断结果发给朋友</button>
+                  <div class="diag-helper-box" id="diag-helper-box">
+                    <strong id="diag-helper-title">不想自己配家宽，或暂时没有美区 PayPal / 礼品卡？</strong>
+                    <p id="diag-helper-desc">可直接查看 86ai.net 现成官方直充与成品方案，免除外区支付与开号试错门槛。</p>
+                    <div class="diag-helper-actions">
+                      <a class="btn btn-aurora btn-sm" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=diag_result" target="_blank" rel="noopener">查看 86ai.net 现成方案 ↗</a>
+                      <a class="btn btn-glass btn-sm" href="/beginner/">7 步自建清单 →</a>
+                    </div>
+                  </div>
                   <div style="margin-top:12px; text-align:center; font-family:var(--mono); font-size:12px; color:var(--cyan); opacity:0.9;">免费在线自测 · claudesos.com</div>
                 </aside>
               </div>
@@ -246,6 +263,15 @@
                   <p>一键清理 Claude Code、桌面端缓存、浏览器存储与系统凭据，防止新号被旧指纹连坐。</p>
                   <span>复制清理命令 →</span>
                 </button>
+              </div>
+              <div class="sos-quick-bar">
+                <span>需要完整工具页？直接打开：</span>
+                <div class="sos-quick-links">
+                  <a class="env-verify-link" href="/appeal/">英文申诉生成器 →</a>
+                  <a class="env-verify-link" href="/apple-refund/">Apple 内购退款教程 →</a>
+                  <a class="env-verify-link" href="/cleanup/">系统清场命令库 →</a>
+                  <a class="env-verify-link" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=sos_tab" target="_blank" rel="noopener">急用直接看 86ai.net 现成方案 ↗</a>
+                </div>
               </div>
             </div>
 
@@ -289,10 +315,10 @@
                 </div>
                 <div class="radar-item">
                   <div>
-                    <strong><a href="#contact">一对一环境与售后支持 →</a></strong>
+                    <strong><a href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=radar" target="_blank" rel="noopener">86ai.net 现成官方直充 / 成品方案 ↗</a></strong>
                     <small>不想自己配家宽与外区支付？直接看现成方案</small>
                   </div>
-                  <span class="st-pill st-ok">官方直达</span>
+                  <span class="st-pill st-ok">直达查看</span>
                 </div>
               </div>
             </div>
@@ -369,10 +395,10 @@
               </div>
               <div class="way-row">
                 <div class="way-row-top">
-                  <strong>② 省心协助 / 现成稳定方案（<a href="#contact" style="color:var(--cyan); text-decoration:underline;">查看支持</a>）</strong>
+                  <strong>② 省心协助 / 现成稳定方案（<a href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=bento_way" target="_blank" rel="noopener" style="color:var(--cyan); text-decoration:underline;">直达 86ai.net ↗</a>）</strong>
                   <span class="st-pill st-ok">免折腾外区支付</span>
                 </div>
-                <p>没有美区 PayPal / 礼品卡或懒得自己折腾开号流程，可直接到官方发卡站选现成方案。</p>
+                <p>没有美区 PayPal / 礼品卡或懒得自己折腾开号流程，可直接到官方发卡站选现成官方直充或成品方案。</p>
               </div>
               <div class="way-row">
                 <div class="way-row-top">
@@ -588,7 +614,7 @@
               直接访问官方发卡站 <strong>86ai.net</strong> 获取现成稳定方案，或通过 Telegram <strong>@duoduo1684</strong> 直接沟通订阅配置、封号急救与售后支持。
             </p>
             <div class="hub-actions">
-              <a class="btn btn-aurora" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=home_contact" target="_blank" rel="noopener">前往发卡站 86ai.net ↗</a>
+              <a class="btn btn-aurora" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=home_contact" target="_blank" rel="noopener">前往发卡站 86ai.net ↗</a>
               <a class="btn btn-glass" href="https://t.me/+yzhnVUBsHeRlNGIx" target="_blank" rel="noreferrer">加入 TG 交流群 ↗</a>
               <a class="btn btn-glass" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">联系 TG @duoduo1684 →</a>
               <button class="btn btn-glass" type="button" id="copy-site-btn">复制本站链接</button>
@@ -624,7 +650,7 @@
           <a href="/cases/">正反复盘</a>
           <a href="/changes/">更新日志</a>
           <a href="/llms.txt">llms.txt</a>
-          <a href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=home_footer" target="_blank" rel="noopener">稳定成品</a>
+          <a href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=home_footer" target="_blank" rel="noopener">稳定成品</a>
           <a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
         </div>
       </div>
@@ -671,6 +697,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js?v=2.5"></script>
-  <script src="assets/app.js?v=2.8"></script>
+  <script src="assets/app.js?v=2.9"></script>
 </body>
 </html>

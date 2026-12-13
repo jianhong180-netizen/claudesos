@@ -281,6 +281,9 @@
   var summaryEl = document.getElementById('diag-summary');
   var issuesEl = document.getElementById('diag-issues');
   var copyDiagBtn = document.getElementById('diag-copy');
+  var diagHelperBox = document.getElementById('diag-helper-box');
+  var diagHelperTitle = document.getElementById('diag-helper-title');
+  var diagHelperDesc = document.getElementById('diag-helper-desc');
 
   var currentScore = 85;
   var currentLevelText = '高危封号区';
@@ -337,6 +340,23 @@
         );
       }).join('');
     }
+
+    if (diagHelperBox) {
+      if (total < 25) {
+        diagHelperBox.hidden = true;
+      } else {
+        diagHelperBox.hidden = false;
+        if (diagHelperTitle && diagHelperDesc) {
+          if (total >= 55) {
+            diagHelperTitle.textContent = '不想自己配家宽，或暂时没有美区 PayPal / 礼品卡？';
+            diagHelperDesc.textContent = '可直接查看 86ai.net 现成官方直充与成品方案，免除外区支付与开号试错门槛。';
+          } else {
+            diagHelperTitle.textContent = '环境还有加固空间；懒得折腾外区支付？';
+            diagHelperDesc.textContent = '如果暂时没有美区 PayPal / 礼品卡，也可直接查看 86ai.net 现成官方直充方案。';
+          }
+        }
+      }
+    }
   }
 
   if (diagForm) {
@@ -372,6 +392,7 @@
   var envCopyBtn = document.getElementById('env-scan-copy');
   var envGrid = document.getElementById('env-scan-results');
   var envVerifyBar = document.getElementById('env-verify-bar');
+  var envNextBox = document.getElementById('env-next-box');
   var envScamLink = document.getElementById('env-link-scam');
   var lastEnvReport = '';
 
@@ -573,6 +594,37 @@
         envGrid.hidden = false;
         if (envCopyBtn) envCopyBtn.hidden = false;
         if (envVerifyBar) envVerifyBar.hidden = false;
+        if (envNextBox) {
+          var isV6Leak = !!(rtcHasV6 || (hasIpv6Edge && edgeUnsupported));
+          var isBadExit = !!(edge && (edge.networkType === 'datacenter' || edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
+          var nextTitle = '浏览器初筛未见高危泄漏，建议继续完成终检：';
+          var nextDesc = '网页端正常不代表终端 Claude Code 不会漏连；开号或续费前请按 7 步清单逐项核对，并跑一次本机 3 秒脚本。';
+          var nextLinks =
+            '<a class="btn btn-aurora btn-sm" href="/beginner/">7 步防封自检清单 →</a>' +
+            '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒脚本排查 →</a>' +
+            '<a class="btn btn-glass btn-sm" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">没外区卡？看现成方案 ↗</a>';
+
+          if (isV6Leak) {
+            nextTitle = '检测到 IPv6 旁路裸连风险，暂勿直接登录主力号：';
+            nextDesc = '请先按教程彻底关闭系统与代理内核 IPv6，并开启全局 Tun 模式；若不想折腾网络与外区支付，也可直接看现成稳定方案。';
+            nextLinks =
+              '<a class="btn btn-aurora btn-sm" href="/tun-ipv6/">30 秒关 IPv6 与开 Tun 教程 →</a>' +
+              '<a class="btn btn-glass btn-sm" href="/mcp/">查本机 Tun 与环境变量 →</a>' +
+              '<a class="btn btn-glass btn-sm" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">前往 86ai.net 看现成方案 ↗</a>';
+          } else if (isBadExit) {
+            nextTitle = '当前出口属于' + asnPillText + '，直接开号或付款极易触发 KYC：';
+            nextDesc = '建议先换用中转 + 洁净住宅家宽后再测一遍；若不想自己搭环境或没有美区 PayPal，可直接查看 86ai.net 现成方案。';
+            nextLinks =
+              '<a class="btn btn-aurora btn-sm" href="/ip/">看家宽与中转配置指南 →</a>' +
+              '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒深度体检 →</a>' +
+              '<a class="btn btn-glass btn-sm" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">查看 86ai.net 现成方案 ↗</a>';
+          }
+
+          envNextBox.innerHTML =
+            '<div class="env-next-copy"><strong>' + escapeHtml(nextTitle) + '</strong><span>' + escapeHtml(nextDesc) + '</span></div>' +
+            '<div class="env-next-actions">' + nextLinks + '</div>';
+          envNextBox.hidden = false;
+        }
         if (envScamLink && ipinfo && ipinfo.ip) {
           envScamLink.href = 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip);
           envScamLink.textContent = 'Scamalytics 直查 (' + maskCandidateIp(ipinfo.ip) + ') ↗';
