@@ -501,7 +501,8 @@
           }
         }
 
-        var hasIpv6Leak = !!(edge && edge.isIpv6);
+        var hasIpv6Edge = !!(edge && edge.isIpv6);
+        var edgeUnsupported = !!(edge && (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
         var maskedRtcIps = rtc.ips.map(maskCandidateIp);
         var rtcHasV6 = rtc.ips.some(function (ip) { return ip.indexOf(':') !== -1; });
         var hasPublicRtc = rtc.ips.length > 0;
@@ -510,18 +511,24 @@
         var rtcVal = rtc.status === 'blocked' ? 'WebRTC 已被浏览器/策略阻断' : '未探测到额外公网候选 IP';
         var rtcDesc = '未发现额外公网 IPv4/IPv6 通过 STUN 旁路回传。';
 
-        if (hasIpv6Leak || rtcHasV6) {
+        if (rtcHasV6 || (hasIpv6Edge && edgeUnsupported)) {
           rtcPill = 'env-pill-bad';
           rtcPillText = 'IPv6 风险';
-          rtcVal = (hasIpv6Leak ? '浏览器正走 IPv6 连接边缘节点' : 'WebRTC 暴露 IPv6 候选地址') + (maskedRtcIps.length ? ' (' + maskedRtcIps.join(', ') + ')' : '');
+          rtcVal = (rtcHasV6 ? 'WebRTC 暴露 IPv6 候选地址' : '非支持地区 IPv6 直连边缘节点') + (maskedRtcIps.length ? ' (' + maskedRtcIps.join(', ') + ')' : '');
           rtcDesc = '若代理仅管 IPv4，公网 IPv6 极易绕过代理裸连，请立即关闭系统与内核 IPv6。';
           selectDiagOpt('leak', 'none');
+        } else if (hasIpv6Edge) {
+          rtcPill = 'env-pill-warn';
+          rtcPillText = '代理双栈 IPv6';
+          rtcVal = '浏览器经 IPv6 连入边缘节点 (' + ((edge && edge.country) || '支持的地区') + ')';
+          rtcDesc = '若本机物理网卡已关闭 IPv6 且此 IPv6 属落地节点同区双栈出口，则未绕过代理；如想纯单栈可关节点 IPv6。';
+          selectDiagOpt('leak', 'partial');
         } else if (hasPublicRtc) {
           rtcPill = 'env-pill-warn';
           rtcPillText = '探测到公网 IP';
           rtcVal = 'STUN 返回：' + maskedRtcIps.join(', ');
           rtcDesc = '请核对返回段与上方边缘出口 IP（' + ((edge && edge.maskedIp) || '当前出口') + '）是否完全一致。';
-        } else if (edge && edge.networkType !== 'cn_direct') {
+        } else if (edge && !edgeUnsupported) {
           selectDiagOpt('leak', 'partial');
         }
         updateDiagnostic();

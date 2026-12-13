@@ -127,6 +127,17 @@ RESIDENTIAL_ISP_KEYWORDS = (
 )
 
 
+def _match_keywords(lower_text: str, keywords: tuple[str, ...]) -> bool:
+    for kw in keywords:
+        stripped = kw.strip()
+        if len(stripped) <= 4 or stripped in ("cloud", "server"):
+            if re.search(r"(?:^|[^a-z0-9])" + re.escape(stripped) + r"(?:$|[^a-z0-9])", lower_text):
+                return True
+        elif kw in lower_text:
+            return True
+    return False
+
+
 def run_cmd(cmd: list[str], timeout: int = 8) -> tuple[int, str]:
     try:
         proc = subprocess.run(
@@ -142,20 +153,28 @@ def run_cmd(cmd: list[str], timeout: int = 8) -> tuple[int, str]:
         return -1, ""
 
 
-def fetch_json(url: str, timeout: int = 5) -> dict | None:
+def fetch_json(url: str, timeout: int = 5, ipv6_only: bool = False) -> dict | None:
     curl_bin = "curl.exe" if platform.system() == "Windows" else "curl"
-    code, out = run_cmd([curl_bin, "-4", "-s", "-m", str(timeout), url], timeout=timeout + 2)
+    flag = "-6" if ipv6_only else "-4"
+    code, out = run_cmd([curl_bin, flag, "-s", "-m", str(timeout), url], timeout=timeout + 2)
     if code == 0 and out.startswith("{"):
         try:
-            return json.loads(out)
+            data = json.loads(out)
+            if isinstance(data, dict) and not data.get("error"):
+                return data
         except Exception:
             pass
+    if ipv6_only:
+        return None
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8", errors="replace"))
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if isinstance(data, dict) and not data.get("error"):
+                return data
     except Exception:
-        return None
+        pass
+    return None
 
 
 def mask_ip(ip: str) -> str:
@@ -218,7 +237,7 @@ def check_ipv4() -> dict:
 
     # 2. Strict Datacenter / Proxy / Hosting detection across both HTTPS feeds
     lower_all = org_raw.lower()
-    is_dc_kw = any(kw in lower_all for kw in DATACENTER_KEYWORDS)
+    is_dc_kw = _match_keywords(lower_all, DATACENTER_KEYWORDS)
     is_edge_dc = (edge or {}).get("networkType") == "datacenter"
 
     if is_dc_kw or is_edge_dc:
@@ -235,7 +254,7 @@ def check_ipv4() -> dict:
         }
 
     # 3. Verified residential/mobile ISP whitelist (still capped conservatively at +12, never +0!)
-    is_known_isp = any(kw in lower_all for kw in RESIDENTIAL_ISP_KEYWORDS) or (
+    is_known_isp = _match_keywords(lower_all, RESIDENTIAL_ISP_KEYWORDS) or (
         (edge or {}).get("networkType") == "isp_likely"
     )
     if is_known_isp:
@@ -335,10 +354,18 @@ def check_ipv6(ipv4: dict) -> dict:
 
     if code == 0 and _is_public_unicast_ipv6(out):
         v6_info = fetch_json(f"https://ipinfo.io/{out.strip()}/json", 5) or {}
+        if not v6_info.get("country"):
+            v6_edge = fetch_json("https://claudesos.com/api/env-check", 5, ipv6_only=True) or {}
+            if v6_edge.get("country"):
+                v6_info = {
+                    "country": v6_edge.get("country", ""),
+                    "org": v6_edge.get("asOrganization", ""),
+                    "networkType": v6_edge.get("networkType", ""),
+                }
         v6_country = (v6_info.get("country") or "").upper()
         v6_org_raw = v6_info.get("org") or ""
         v6_org_short = re.sub(r"^AS\d+\s*", "", v6_org_raw).strip() or "未知运营商"
-        v6_is_dc = any(kw in v6_org_raw.lower() for kw in DATACENTER_KEYWORDS)
+        v6_is_dc = _match_keywords(v6_org_raw.lower(), DATACENTER_KEYWORDS) or v6_info.get("networkType") == "datacenter"
         v4_country = (ipv4.get("country") or "").upper()
 
         if not v6_country or v6_country in UNSUPPORTED_COUNTRIES or (v4_country and v6_country != v4_country):
@@ -394,14 +421,42 @@ def check_ipv6(ipv4: dict) -> dict:
     }
 
 
+def _parse_unix_tun_adapters(text: str) -> list[str]:
+    adapters: list[str] = []
+    current_iface = ""
+    current_up = False
+    current_has_inet = False
+
+    def flush() -> None:
+        if current_iface and current_up and current_has_inet:
+            if re.match(r"^(utun\d+|tun\d+|wg\d+|tap\d+|ppp\d+|meta|mihomo|singbox.*|clash.*)$", current_iface, re.I):
+                adapters.append(current_iface)
+
+    for line in text.splitlines():
+        m_ifconfig = re.match(r"^([a-zA-Z0-9_.-]+):\s*flags=\d+<([^>]*)>", line)
+        m_ip_link = re.match(r"^\d+:\s*([a-zA-Z0-9_.-]+?)(?:@[^:]+)?:\s*<([^>]*)>", line)
+        if m_ifconfig or m_ip_link:
+            flush()
+            m = m_ifconfig or m_ip_link
+            current_iface = m.group(1)
+            flags = m.group(2).upper()
+            current_up = ("UP" in flags) and ("RUNNING" in flags or "LOWER_UP" in flags or "POINTOPOINT" in flags)
+            current_has_inet = False
+            continue
+        if re.search(r"^\s+inet\s+(?!127\.0\.0\.1\b)\d+\.\d+\.\d+\.\d+", line):
+            current_has_inet = True
+    flush()
+    return adapters
+
+
 def check_tun() -> dict:
     system = platform.system()
     adapters: list[str] = []
     if system == "Windows":
         ps_cmd = (
             "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and "
-            "($_.InterfaceDescription -match 'Tun|Wintun|Clash|Mihomo|Surge|Sing|TAP|WireGuard' "
-            "-or $_.Name -match 'Tun|Meta|Mihomo|Clash|utun|WireGuard') } "
+            "($_.InterfaceDescription -match 'Tun|Wintun|Clash|Mihomo|Surge|Sing|FlClash|TAP|WireGuard' "
+            "-or $_.Name -match 'Tun|Meta|Mihomo|Clash|FlClash|singbox|nekoray|utun|WireGuard') } "
             "| Select-Object -ExpandProperty Name"
         )
         code, out = run_cmd(["powershell", "-NoProfile", "-Command", ps_cmd], timeout=8)
@@ -410,10 +465,11 @@ def check_tun() -> dict:
     else:
         code, out = run_cmd(["ifconfig"], timeout=6)
         if code == 0 and out:
-            for line in out.splitlines():
-                m = re.match(r"^(utun\d+|tun\d+|wg\d+):", line)
-                if m:
-                    adapters.append(m.group(1))
+            adapters = _parse_unix_tun_adapters(out)
+        else:
+            code2, out2 = run_cmd(["ip", "addr", "show"], timeout=6)
+            if code2 == 0 and out2:
+                adapters = _parse_unix_tun_adapters(out2)
 
     if adapters:
         names = "、".join(f"`{a}`" for a in adapters[:2])
@@ -521,6 +577,9 @@ def main() -> None:
 
     print(f"## 🛡️ ClaudeSOS 本机环境严格体检 · 参考风险指数：**{risk} / 100**（0 为理想状态，越低越稳）")
     print(f"> 📊 风险刻度：`{bar} {risk}` ｜ 评级：**{badge}**")
+    if cache["found"]:
+        old_acct_risk = max(0, risk - cache["risk"])
+        print(f"> ℹ️ 若你当前只继续使用本机**原有老号**，扣除「旧号残留 +{cache['risk']}」后链路参考分值为 **{old_acct_risk} / 100**（仅切换或登录新号时必须先清场）")
     print("> 🎯 严格分档：`<20 🟢 仅终端初筛通过` ｜ `20–49 🟡 存在明显隐患` ｜ `≥50 🔴 高危拦截区`")
     print("> 🔒 网络披露（纯 HTTPS 只读）：本次仅向 `https://ipinfo.io/json`、`https://claudesos.com/api/env-check`、`https://api64.ipify.org` 发起只读网络探测，仅含当前出口公网 IP（不含任何账号、密钥或本地文件），数据仅在本地即时计算，不保存、不外传。\n")
 

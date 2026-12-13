@@ -1,12 +1,12 @@
 {
   "code": "claudesos",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "skill",
   "source": "生财 SkillHub",
   "url": "https://scys.com/skillhub/skills/skl_claudesos",
   "displayName": "Claude 稳定使用与封号急救顾问",
-  "description": "内置严格版 3 秒只读体检脚本与免登录实时知识库：纯 HTTPS 三项网络核验（ipinfo.io + claudesos.com + ipify）结合 IPv6 代理双栈/直连识别、Tun 接管、环境变量冲突与旧号缓存检测，严控绿灯门槛并附 3 大盲区自查提醒。",
-  "changelog": "修复 Tun + Fake-IP + 远端双栈家宽场景下的 IPv6 假阳性误判：结合本机物理网卡地址核查与 ipinfo.io 对出口 IPv6 归属/ASN 的交叉验证，准确区分「跨区/本地宽带直连泄漏（+30）」与「经代理隧道同区双栈出口（+0）」。",
+  "description": "内置严格版 3 秒只读体检脚本与免登录实时知识库：纯 HTTPS 三项网络核验（ipinfo.io + claudesos.com + ipify）结合 IPv6 代理双栈/直连识别、Tun 真实活跃隧道识别、环境变量冲突与旧号缓存检测，严控绿灯门槛并附 3 大盲区自查提醒。",
+  "changelog": "修复 4 项跨平台与边界误判：1) 修复 Colorado 等包含 colo 子串的住宅运营商误判为机房；2) 屏蔽 ipinfo.io 限流错误 JSON 并支持 IPv6 归属查询自动回退至 claudesos.com/api/env-check；3) macOS/Linux Tun 检测改为校验真实活跃 IPv4 隧道地址（排除系统自带空 utun0/utun1 并兼容 Linux ip addr）；4) 输出明确区分老号自用与新号清场参考分。",
   "examplePrompts": [
     "帮我检查一下这台电脑现在的 Claude 环境健康吗？",
     "我想长期稳定用 Claude Code，Pro、Max 和 Ultra 怎么选最稳？",

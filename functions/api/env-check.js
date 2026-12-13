@@ -13,8 +13,16 @@ const DATACENTER_KEYWORDS = [
   'psychz', 'multacom', 'sharktech', 'eonix', 'quadranet', 'packethub', 'tzulo',
   'xtom', 'cera', 'netcup', 'scaleway', 'kamatera', 'akari', 'misaka', 'virmach',
   'cloudcone', 'hostdare', 'buyvm', 'frantech', 'reliablesite', 'hivelocity', 'fdcservers',
-  'hosting', 'datacenter', 'data center', 'vps', 'cloud', 'server', 'colo'
+  'hosting', 'datacenter', 'data center', 'vps', 'cloud', 'server', 'colocation', 'colo'
 ];
+
+function matchKeyword(lowerOrg, kw) {
+  if (kw.length <= 4 || kw === 'cloud' || kw === 'server') {
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i').test(lowerOrg);
+  }
+  return lowerOrg.indexOf(kw) !== -1;
+}
 
 const ISP_KEYWORDS = [
   'at&t', 'att', 'comcast', 'xfinity', 'verizon', 'charter', 'spectrum',
@@ -39,8 +47,8 @@ function maskIp(ip) {
 
 function classifyNetwork(asOrg, country) {
   const lower = (asOrg || '').toLowerCase();
-  const isDc = DATACENTER_KEYWORDS.some((kw) => lower.indexOf(kw) !== -1);
-  const isIsp = ISP_KEYWORDS.some((kw) => lower.indexOf(kw) !== -1);
+  const isDc = DATACENTER_KEYWORDS.some((kw) => matchKeyword(lower, kw));
+  const isIsp = ISP_KEYWORDS.some((kw) => matchKeyword(lower, kw));
 
   if (!country || UNSUPPORTED_COUNTRIES.includes(country.toUpperCase())) {
     return {
