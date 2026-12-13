@@ -14,6 +14,7 @@
 [![Stars](https://img.shields.io/github/stars/jianhong180-netizen/claudesos?style=flat&color=111111)](https://github.com/jianhong180-netizen/claudesos/stargazers)
 [![Docs](https://img.shields.io/badge/文档-22_篇-111111)](#全部文档目录)
 [![MCP](https://img.shields.io/badge/MCP-免登录公开接口-16a34a)](https://claudesos.com/mcp/)
+[![ClaudeSOS MCP connector](https://glama.ai/mcp/connectors/com.claudesos/claude-sos/badges/score.svg)](https://glama.ai/mcp/connectors/com.claudesos/claude-sos)
 [![License](https://img.shields.io/badge/license-CC_BY--NC--SA_4.0_%2B_MIT-111111)](LICENSE)
 
 **[小白照抄版](docs/start/beginner.md)** &nbsp;·&nbsp; **[网页 3 秒自动体检](https://claudesos.com/)** &nbsp;·&nbsp; **[全部文档目录](#全部文档目录)** &nbsp;·&nbsp; **[号被封了怎么办](docs/recovery/appeal.md)** &nbsp;·&nbsp; **[AGENTS.md](AGENTS.md)**
