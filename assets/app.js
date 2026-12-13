@@ -98,10 +98,24 @@
   });
 
   /* --------------------------------------------------------------------------
-     Knowledge Base Category Filter
+     Knowledge Base Category Filter & Expand Toggle
   -------------------------------------------------------------------------- */
   var kbFilters = document.getElementById('kb-filters');
   var kbItems = document.querySelectorAll('#kb-grid .kb-item');
+  var kbMoreWrap = document.getElementById('kb-more-wrap');
+  var kbExpandBtn = document.getElementById('kb-expand-btn');
+  var kbExpanded = false;
+
+  if (kbExpandBtn) {
+    kbExpandBtn.addEventListener('click', function () {
+      kbExpanded = true;
+      kbItems.forEach(function (item) {
+        item.classList.remove('is-collapsed');
+      });
+      if (kbMoreWrap) kbMoreWrap.hidden = true;
+    });
+  }
+
   if (kbFilters) {
     kbFilters.addEventListener('click', function (e) {
       var pill = e.target.closest('[data-cat]');
@@ -110,10 +124,18 @@
       kbFilters.querySelectorAll('[data-cat]').forEach(function (p) {
         p.classList.toggle('is-active', p === pill);
       });
-      kbItems.forEach(function (item) {
+      kbItems.forEach(function (item, idx) {
+        if (cat !== 'all' || kbExpanded) {
+          item.classList.remove('is-collapsed');
+        } else if (idx >= 6) {
+          item.classList.add('is-collapsed');
+        }
         var show = cat === 'all' || item.getAttribute('data-cat') === cat;
         item.classList.toggle('is-hidden', !show);
       });
+      if (kbMoreWrap) {
+        kbMoreWrap.hidden = (cat !== 'all') || kbExpanded;
+      }
     });
   }
 
