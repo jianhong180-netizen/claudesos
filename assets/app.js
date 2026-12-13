@@ -602,7 +602,7 @@
           var nextLinks =
             '<a class="btn btn-aurora btn-sm" href="/beginner/">7 步防封自检清单 →</a>' +
             '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒脚本排查 →</a>' +
-            '<a class="btn btn-glass btn-sm" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">没外区卡？看现成方案 ↗</a>';
+            '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">没外区卡？看现成方案 ↗</a>';
 
           if (isV6Leak) {
             nextTitle = '检测到 IPv6 旁路裸连风险，暂勿直接登录主力号：';
@@ -610,14 +610,14 @@
             nextLinks =
               '<a class="btn btn-aurora btn-sm" href="/tun-ipv6/">30 秒关 IPv6 与开 Tun 教程 →</a>' +
               '<a class="btn btn-glass btn-sm" href="/mcp/">查本机 Tun 与环境变量 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">前往 86ai.net 看现成方案 ↗</a>';
+              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">前往 86ai.net 看现成方案 ↗</a>';
           } else if (isBadExit) {
             nextTitle = '当前出口属于' + asnPillText + '，直接开号或付款极易触发 KYC：';
             nextDesc = '建议先换用中转 + 洁净住宅家宽后再测一遍；若不想自己搭环境或没有美区 PayPal，可直接查看 86ai.net 现成方案。';
             nextLinks =
               '<a class="btn btn-aurora btn-sm" href="/ip/">看家宽与中转配置指南 →</a>' +
               '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒深度体检 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="https://86ai.net/cat/14?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">查看 86ai.net 现成方案 ↗</a>';
+              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">查看 86ai.net 现成方案 ↗</a>';
           }
 
           envNextBox.innerHTML =
