@@ -269,13 +269,15 @@ pre code {
 }
 
 .btn-wx {
-  background: #059669;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.24);
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 .btn-wx:hover {
-  background: #047857;
-  box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.36);
+  background: #f8fafc;
+  border-color: rgba(79, 70, 229, 0.38);
+  color: var(--indigo);
   transform: translateY(-1px);
 }
 
@@ -1534,18 +1536,17 @@ dialog.modal::backdrop {
 .choice-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-top: 4px;
 }
 
 .wx-card {
-  width: min(460px, 100%);
+  width: min(420px, 100%);
   max-height: 90vh;
   border-radius: var(--radius-lg);
   background: #ffffff;
   border: 1px solid var(--glass-border);
-  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.25);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1570,14 +1571,14 @@ dialog.modal::backdrop {
 .wx-qq-box {
   padding: 14px 16px;
   border-radius: 12px;
-  background: #ecfdf5;
-  border: 1px solid rgba(5, 150, 105, 0.25);
+  background: #f8fafc;
+  border: 1px solid var(--glass-border);
 }
 
 .wx-step-lbl {
   font-size: 12px;
-  font-weight: 700;
-  color: #065f46;
+  font-weight: 600;
+  color: var(--muted);
   margin-bottom: 8px;
 }
 
@@ -1591,26 +1592,20 @@ dialog.modal::backdrop {
 
 .wx-qq-num {
   font-family: var(--mono);
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #064e3b;
+  letter-spacing: 0.06em;
+  color: var(--ink);
   line-height: 1.1;
 }
 
-.wx-qq-tip {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.55;
-  color: #047857;
-}
-
 .wx-copy-status {
-  margin-top: 8px;
+  margin-top: 10px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #065f46;
-  color: #ffffff;
+  background: #eef2ff;
+  border: 1px solid rgba(79, 70, 229, 0.22);
+  color: var(--indigo);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.5;
@@ -1626,13 +1621,13 @@ dialog.modal::backdrop {
 }
 
 .wx-qr-wrap .wx-step-lbl {
-  color: var(--ink-2);
+  color: var(--muted);
   text-align: left;
   margin-bottom: 10px;
 }
 
 .wx-qr-img {
-  width: 196px;
+  width: 188px;
   max-width: 100%;
   height: auto;
   display: block;
@@ -1643,52 +1638,6 @@ dialog.modal::backdrop {
   padding: 6px;
 }
 
-.wx-qr-cap {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.wx-fab {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 45;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: #059669;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 10px 26px -6px rgba(5, 150, 105, 0.45);
-  transition: transform 0.16s var(--ease), background-color 0.16s, box-shadow 0.16s;
-}
-.wx-fab:hover {
-  background: #047857;
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -6px rgba(5, 150, 105, 0.55);
-}
-.wx-fab-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #a7f3d0;
-  box-shadow: 0 0 0 3px rgba(167, 243, 208, 0.3);
-}
-
 @media (max-width: 640px) {
-  .nav-wx-btn { display: none; }
-  .wx-fab {
-    right: 12px;
-    bottom: 14px;
-    height: 38px;
-    padding: 0 13px;
-    font-size: 12.5px;
-  }
   .wx-body { padding: 12px 16px 16px; }
 }
