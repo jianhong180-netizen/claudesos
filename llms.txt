@@ -26,6 +26,11 @@
 - [Claude Code 常见报错 403 / 429 速查手册](https://claudesos.com/claude-code-errors/): localhost 代理绕过防 OAuth 卡死、ANTHROPIC_* 变量清除、6 类 HTTP 状态码对照与 CLAUDE.md 省流模板
 - [为什么使用 Claude 必须开 Tun 并关闭 IPv6](https://claudesos.com/tun-ipv6/): Windows/macOS 关 IPv6 路径、Mihomo Tun 防漏 YAML 片段、Kill Switch 原则与双栈验证命令
 
+## 跨 AI 工具风控与地区报错排查
+- [Antigravity 账号不合格（Not Eligible / 地区不支持）排查](https://claudesos.com/antigravity-ineligible/): 核对 Google ToS 服务条款归属地、提交 Country Association Form、18+ 年龄校验、TUN 模式与 Reset Onboarding 重置步骤
+- [Gemini 地区不支持与 Google AI Ultra 家庭组共享失效排查](https://claudesos.com/gemini-region-error/): 子号 18+ 年龄验证、账单国家一致性、Google One 家庭共享重启同步与开发工具权限边界
+- [ChatGPT Unusual activity detected / 封号申诉排查](https://claudesos.com/chatgpt-unusual-activity/): 洁净出口与无痕 Cookie 排查、Unable to verify 冷却期止损、Stripe 年龄核验激活与 OpenAI 官方申诉入口
+
 ## 热门问题深度拆解
 - [用指纹浏览器注册 Claude 行不行？](https://claudesos.com/faq-fingerprint/): 结合 UC Davis、Stony Brook、Castle、Fingerprint 研究拆解为何指纹浏览器更容易触发风控。
 - [注册时弹出手机号验证还能用吗？](https://claudesos.com/faq-phone-verify/): 为什么注册步弹 SMS 验证的号建议直接扔，不要接码硬过。

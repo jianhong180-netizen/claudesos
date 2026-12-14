@@ -398,6 +398,51 @@ window.CLAUDESOS_DATA = {
         }
       ],
       url: '/faq-fingerprint/'
+    },
+    'antigravity-ineligible': {
+      cat: '跨工具排查',
+      title: 'Antigravity 提示账号不合格（Not Eligible）排查',
+      lead: 'Antigravity 校验的是 Google 账号条款归属地、18+ 年龄确认与本地 Reset Onboarding 缓存，不只看节点 IP。',
+      paragraphs: [
+        '报错 Your current account is not eligible 或 LOCATION_NOT_ELIGIBLE / 403 Permission Denied 时，先去 policies.google.com/terms 确认关联国家，再用 country-association-form 与 payments.google.com 清理旧付款资料。',
+        'Workspace 企业/教育号不支持个人版 Antigravity；改完后开启代理 TUN 模式并用命令面板运行 Antigravity: Reset Onboarding 重登。'
+      ],
+      points: [
+        '使用个人 @gmail.com 并完成 myaccount.google.com/age-verification 年龄确认',
+        '开代理 TUN 虚拟网卡，系统地区与时区对齐目标国家',
+        '命令面板执行 Antigravity: Reset Onboarding 清除旧资格缓存'
+      ],
+      url: '/antigravity-ineligible/'
+    },
+    'gemini-region-error': {
+      cat: '跨工具排查',
+      title: 'Gemini 地区不支持 / Google AI Ultra 家庭组失效',
+      lead: 'Ultra/Pro 家庭组成员无权益或报 ineligible，九成卡在子号 18+ 年龄认证、国家不匹配或家庭共享下发延迟。',
+      paragraphs: [
+        '家庭成员即便填了成年年份，也常被要求走 myaccount.google.com/age-verification 验证才能解锁共享 AI 权益；管理员可去 one.google.com/settings 关掉共享等 5 分钟再重开触发同步。',
+        '注意 CLI 与外部开发集成常仅放行管理员主号，共享子号不一定能直接透传开发者权限。'
+      ],
+      points: [
+        '子号补齐 18+ 年龄确认与条款归属地对齐',
+        '管理员开关一次「与家人共享 Google One」刷新授权令牌',
+        '开发工具/CLI 优先登管理员主号或单独使用 Gemini API Key'
+      ],
+      url: '/gemini-region-error/'
+    },
+    'chatgpt-unusual-activity': {
+      cat: '跨工具排查',
+      title: 'ChatGPT Unusual activity / Unable to verify / 封号排查',
+      lead: '区分机房 IP 与插件拦截、验证冷却死循环，以及错过 Stripe 年龄核验停用的激活或申诉路径。',
+      paragraphs: [
+        '遇到 Unusual activity detected 时停用机房节点与 iCloud Private Relay，切无痕窗口和洁净住宅 IP 测试，避免强广告/脚本拦截器打断 Cloudflare 握手。',
+        '卡在 Unable to verify 停手冷却 30-60 分钟并用桌面浏览器配合实体手机号；Account deactivated 先查邮箱区分 Stripe 年龄补交、30 天自删注销或 openai.com/form/appeal/ 官方申诉。'
+      ],
+      points: [
+        '怀疑有人盗用提示立刻改密码 + 注销全设备 + 开 MFA',
+        '验证报错勿连点重试，避免刷新冷却计时器',
+        '付费 iOS 订阅申诉无果同样可走 Apple 内购退款止损'
+      ],
+      url: '/chatgpt-unusual-activity/'
     }
   },
 
