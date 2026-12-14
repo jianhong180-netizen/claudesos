@@ -70,6 +70,14 @@
           </select>
         </div>
         <div>
+          <label style="display:block; font-size:12px; color:var(--indigo); font-weight:700; margin-bottom:6px; font-family:var(--mono);">每天高强度时长</label>
+          <select id="cmp-hours" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--glass-border-strong); background:#ffffff; color:var(--ink); font-size:13.5px; outline:none;">
+            <option value="light">每天 1 小时内（轻度问答）</option>
+            <option value="mid" selected>每天 2–4 小时（日常主力）</option>
+            <option value="heavy">每天 5 小时以上（重度跑 Agent）</option>
+          </select>
+        </div>
+        <div>
           <label style="display:block; font-size:12px; color:var(--indigo); font-weight:700; margin-bottom:6px; font-family:var(--mono);">月度预算上限</label>
           <select id="cmp-budget" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--glass-border-strong); background:#ffffff; color:var(--ink); font-size:13.5px; outline:none;">
             <option value="20">$20 / 月左右</option>
@@ -142,18 +150,27 @@
       <script>
       (function () {
         var taskEl = document.getElementById('cmp-task');
+        var hoursEl = document.getElementById('cmp-hours');
         var budgetEl = document.getElementById('cmp-budget');
         var envEl = document.getElementById('cmp-env');
         var outEl = document.getElementById('cmp-out');
         if (!outEl) return;
         function render() {
           var t = taskEl.value;
+          var h = hoursEl ? hoursEl.value : 'mid';
           var b = budgetEl.value;
           var e = envEl.value;
           var rec = '';
           var tip = '';
+          var windowWarn = '';
+          var rmbEst = b === '200' ? '约 ¥1,450 / 月' : (b === '100' ? '约 ¥725 / 月' : '约 ¥145 / 月');
+          if (h === 'heavy' && b === '20') {
+            windowWarn = '⚠️ 预算提示：每天高强度用 5 小时以上，$20 档通常 1–2 小时内就会触发 5 小时滚动上限，建议升到 $100 Max（5x）或用 DeepSeek Flash 分流。';
+          } else if (h === 'mid' && t === 'eng' && b === '20') {
+            windowWarn = '续航提示：每天 2–4 小时写多文件工程，$20 Pro 偶尔会在长对话后半段撞 5h 限额；记得每改完一个需求果断 /clear 并控制在百行内交接。';
+          }
           if (t === 'eng') {
-            rec = b === '200' ? '主选 Claude Ultra ($200) 或 Max ($100) + 独立本地控制上下文' : (b === '100' ? '主选 Claude Max ($100，5x 额度) 跑主力 Claude Code' : 'Claude Pro ($20) 起步 + 用 DeepSeek Flash API 分担机械脚本');
+            rec = (b === '200' || h === 'heavy') ? '主选 Claude Ultra ($200) 或 Max ($100) + 独立本地控制上下文' : (b === '100' ? '主选 Claude Max ($100，5x 额度) 跑主力 Claude Code' : 'Claude Pro ($20) 起步 + 用 DeepSeek Flash API 分担机械脚本');
             tip = '写全栈项目重在连续心流与不乱抽象；别在同一个长会话里切 GPT-6.3 来回覆盖风格。';
           } else if (t === 'debug') {
             rec = b === '200' ? '主选 ChatGPT Pro ($200 / GPT-6.3 Astra)' : 'GPT-6.3 解决疑难单点，主力日常改码保留轻量或 Claude';
@@ -166,14 +183,16 @@
             tip = '日常写简单脚本完全没必要直接上 $200 档，把省下来的钱留作按量兜底更划算。';
           }
           var envWarn = e === 'strict'
-            ? '若上 Claude，务必先通过 <a href="/#console">首页 3 秒体检</a> 排查 ASN/IPv6 并优先走 iPhone 美区 PayPal 内购留退路；也可直接看下方省心替代方案。'
+            ? '若上 Claude，务必先通过 <a href="/#console">首页 3 秒体检</a> 排查 ASN/IPv6 并优先走 <a href="/us-tax-free/">免税州</a> + iPhone 美区 PayPal 内购留退路（详见 <a href="/refund-risk/">被封亏损测算</a>）；也可看下方省心替代方案。'
             : '你已有洁净住宅与美区支付基础，可直接按 <a href="/beginner/">7 步清场与防封清单</a> 落地，避免混用节点。';
           outEl.innerHTML =
-            '<strong style="display:block; margin-bottom:6px; font-size:15px;">推荐组合：' + rec + '</strong>' +
+            '<strong style="display:block; margin-bottom:6px; font-size:15px;">推荐组合（预算参考 ' + rmbEst + '）：' + rec + '</strong>' +
             '<p style="margin:0 0 6px;">' + tip + '</p>' +
+            (windowWarn ? '<p style="margin:0 0 6px; font-size:13.5px; color:var(--warn);">' + windowWarn + '</p>' : '') +
             '<p style="margin:0; font-size:13.5px; color:var(--muted);">环境提示：' + envWarn + '</p>';
         }
         taskEl.addEventListener('change', render);
+        if (hoursEl) hoursEl.addEventListener('change', render);
         budgetEl.addEventListener('change', render);
         envEl.addEventListener('change', render);
         render();
@@ -199,6 +218,8 @@
 
     <section class="rel-links">
       <a class="rel-link" href="/start/">Claude Pro / Max / Ultra 与中转 API 详评 →</a>
+      <a class="rel-link" href="/us-tax-free/">美区 5 大免税州测算与邮编自检 →</a>
+      <a class="rel-link" href="/refund-risk/">被封亏损与不同付款退路计算 →</a>
       <a class="rel-link" href="/apple-refund/">Claude 被封后 Apple 内购退费教程 →</a>
       <a class="rel-link" href="/antigravity-ineligible/">Antigravity 提示账号不合格排查 →</a>
       <a class="rel-link" href="/gemini-region-error/">Gemini 地区不支持与 Ultra 家庭组报错 →</a>

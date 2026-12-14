@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude / AI 订阅被封亏损与退款退路计算器：虚拟卡 vs 内购实测 | ClaudeSOS</title>
+  <meta name="description" content="买 Claude / ChatGPT / Gemini 会员最怕被封后没得退？买前用亏损与退款退路计算器，对比虚拟卡、国内卡直付、礼品卡与美区 PayPal 内购被封后能追回多少及 Stripe 刷卡止损规则。" />
+  <link rel="canonical" href="https://claudesos.com/refund-risk/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="Claude / AI 订阅被封亏损与退款退路计算器：虚拟卡 vs 内购实测 | ClaudeSOS" />
+  <meta property="og:description" content="买前先算清：虚拟卡、外币卡网页直付、礼品卡与美区 PayPal 内购被封后各能退回多少、净亏多少人民币。" />
+  <meta property="og:url" content="https://claudesos.com/refund-risk/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=3.5" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "AI 订阅付款风险与被封退款退路计算器", "applicationCategory": "UtilityApplication", "operatingSystem": "Web", "url": "https://claudesos.com/refund-risk/", "description": "估算虚拟信用卡、外币卡网页直付、美区礼品卡与美区 PayPal 内购在账号被封后的资金追回能力与最坏净亏损。"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "AI 订阅被封亏损与退款退路计算器（买前先算能不能拿回钱）", "dateModified": "2026-12-15", "author": {"@type": "Organization", "name": "ClaudeSOS"}, "mainEntityOfPage": "https://claudesos.com/refund-risk/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ClaudeSOS 首页", "item": "https://claudesos.com/"}, {"@type": "ListItem", "position": 2, "name": "Apple 内购退款", "item": "https://claudesos.com/apple-refund/"}, {"@type": "ListItem", "position": 3, "name": "亏损与退款退路计算", "item": "https://claudesos.com/refund-risk/"}]}</script>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 防封急救手册</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/apple-refund/">Apple 退款</a>
+        <a class="nav-link" href="/us-tax-free/">免税州自检</a>
+        <a class="nav-link" href="/compare/">模型对比</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+        <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <a href="/apple-refund/">Apple 退款</a> <span>/</span> <span>付款亏损与退路计算</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>RISK &amp; REFUND CALCULATOR · 买前算清退路</span>
+      <span>·</span>
+      <span>最后核对：2026-12-15</span>
+    </div>
+
+    <h1 class="art-h1">AI 订阅被封亏损与退款退路计算器（买前先算能不能拿回钱）</h1>
+    <p class="art-lead">
+      这波最劝退的往往不是封号本身，而是<strong>封了也没得退、网页囤的余额一并清零</strong>。付钱前选一下你的付款渠道、单次金额与网络条件，看看万一 7 天内踩雷，资金还能追回多少。
+    </p>
+
+    <article class="art-body">
+      <h2>一、3 秒测算你的资金安全边际</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin:14px 0; padding:18px; border-radius:14px; background:#fbfaf8; border:1px solid var(--glass-border-strong);">
+        <div>
+          <label for="r-pay" style="display:block; font-size:12px; color:var(--indigo); font-weight:700; margin-bottom:6px; font-family:var(--mono);">付款渠道</label>
+          <select id="r-pay" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--glass-border-strong); background:#fff; color:var(--ink); font-size:13.5px;">
+            <option value="vcc" selected>虚拟信用卡（VCC）网页直付</option>
+            <option value="card">国内卡 / 外币信用卡网页直付</option>
+            <option value="apple-gc">美区 Apple ID + 正规礼品卡内购</option>
+            <option value="apple-pp">美区 Apple ID + 美区 PayPal 内购</option>
+            <option value="black">低价第三方黑卡 / 闲鱼代充</option>
+          </select>
+        </div>
+        <div>
+          <label for="r-amt" style="display:block; font-size:12px; color:var(--indigo); font-weight:700; margin-bottom:6px; font-family:var(--mono);">单次订阅 / 充值金额</label>
+          <select id="r-amt" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--glass-border-strong); background:#fff; color:var(--ink); font-size:13.5px;">
+            <option value="20">$20（约 ¥145）</option>
+            <option value="100">$100（约 ¥725）</option>
+            <option value="200" selected>$200（约 ¥1,450）</option>
+          </select>
+        </div>
+        <div>
+          <label for="r-ip" style="display:block; font-size:12px; color:var(--indigo); font-weight:700; margin-bottom:6px; font-family:var(--mono);">当前网络环境</label>
+          <select id="r-ip" style="width:100%; padding:9px 12px; border-radius:8px; border:1px solid var(--glass-border-strong); background:#fff; color:var(--ink); font-size:13.5px;">
+            <option value="clean">独享纯净住宅家宽 + 关 IPv6 + TUN</option>
+            <option value="shared" selected>普通机场节点 / 机房 IP / 不确定</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="r-metrics" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin:12px 0;"></div>
+      <div id="r-advice" class="art-callout" style="margin-top:12px;"></div>
+
+      <h2>二、Stripe 网页扣款报错止损表（最多试 2 次，别硬刷）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>报错 / 拦截原文</th>
+            <th>真实原因</th>
+            <th>止损动作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Unable to authenticate</code></td>
+            <td>浏览器去广告/脚本拦截插件挡住了 3DS 银行验证窗</td>
+            <td>关闭插件重试 1 次；仍报错立即弃用网页直付，改走 iOS 内购</td>
+          </tr>
+          <tr>
+            <td><code>card_velocity_exceeded</code></td>
+            <td>短时间内同一张卡刷卡次数过多触发 Stripe 频控</td>
+            <td><strong>同卡最多试 2 次立刻停手</strong>，连刷极易直接引爆账号 KYC 或停用</td>
+          </tr>
+          <tr>
+            <td><code>Account Disabled</code>（申诉无退费）</td>
+            <td>网页直付或余额模式触雷，且人工复核被模板驳回</td>
+            <td>以后避免在网页端囤余额，主力订阅优先留一条 Apple 内购退费后路</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <script>
+      (function () {
+        var payEl = document.getElementById('r-pay');
+        var amtEl = document.getElementById('r-amt');
+        var ipEl = document.getElementById('r-ip');
+        var mEl = document.getElementById('r-metrics');
+        var aEl = document.getElementById('r-advice');
+        var FX = 7.25;
+        var DATA = {
+          'vcc': {
+            risk: '极高危（易连坐）', tone: 'bad',
+            refund: '几乎 $0（极难追回）', refTone: 'bad',
+            lossRate: 1.0,
+            title: '建议停手：虚拟卡网页直付是资金打水漂重灾区',
+            desc: '虚拟卡发卡段普遍被风控库重点盯防。一旦在网页端被封，申诉大概率模板秒拒，余额与当月费用基本一并损失，且无法通过苹果体系追回。'
+          },
+          'card': {
+            risk: '中高风险', tone: 'warn',
+            refund: '申诉拒单即难追回', refTone: 'warn',
+            lossRate: 0.9,
+            title: '网页端直刷外币卡缺乏可靠退款退路，建议改走 iOS 内购',
+            desc: '网页直付遇到风控很容易扣款后直接停用；除非拥有海外本地实体卡且搭配洁净当地住宅 IP，否则不建议直接在网页端囤大额账单。'
+          },
+          'apple-gc': {
+            risk: '中等（取决于礼品卡渠道）', tone: 'warn',
+            refund: '可退回美区 Apple ID 余额', refTone: 'warn',
+            lossRate: 0.2,
+            title: '有退路，但资金会留在 Apple ID 余额里（不能提现）',
+            desc: '只要礼品卡购自 Apple Store App 等正规渠道而非闲鱼黑卡，账号被封后可通过 reportaproblem.apple.com 申请退回 Apple ID 余额用于新号重开。'
+          },
+          'apple-pp': {
+            risk: '当前最稳自建渠道', tone: 'ok',
+            refund: '可原路退回美区 PayPal', refTone: 'ok',
+            lossRate: 0.05,
+            title: '自建党最优退路：美区 PayPal 绑美区 Apple ID 内购',
+            desc: '苹果内购风控更温和；万一被误封且申诉 3–5 天无果，向 Apple 申请退款获批后资金一般 24–48 小时起处理并原路退回 PayPal。'
+          },
+          'black': {
+            risk: '几乎必封（Chargeback 连坐）', tone: 'bad',
+            refund: '$0（还可能封掉主 Apple ID）', refTone: 'bad',
+            lossRate: 1.0,
+            title: '立刻避坑：低价黑卡/闲鱼异常卡密会触发双号连坐封禁',
+            desc: '原卡主发起拒付（Chargeback）后，平台不仅永久封停 AI 账号，充值的美区 Apple ID 也会一并被永久锁死。'
+          }
+        };
+        var TONES = {
+          bad:  'background:#fff1f2; border:1px solid rgba(190,18,60,0.25); color:#be123c;',
+          warn: 'background:#fffbeb; border:1px solid rgba(180,83,9,0.25); color:#b45309;',
+          ok:   'background:#ecfdf5; border:1px solid rgba(4,120,87,0.25); color:#047857;'
+        };
+        function render() {
+          var p = DATA[payEl.value];
+          var amt = parseFloat(amtEl.value);
+          var ipBad = ipEl.value === 'shared';
+          var lossRmb = Math.round(amt * p.lossRate * FX);
+          var riskText = (ipBad && payEl.value !== 'black') ? (p.risk + ' + 机房 IP 叠加高危') : p.risk;
+          var rTone = ipBad ? 'bad' : p.tone;
+          var lTone = lossRmb >= 500 ? 'bad' : p.tone;
+          mEl.innerHTML =
+            '<div style="padding:14px 16px; border-radius:12px; ' + TONES[rTone] + '"><div style="font-size:12px; color:var(--muted);">被封 / 拒付风险</div><div style="font-family:var(--mono); font-size:15.5px; font-weight:800; margin-top:4px;">' + riskText + '</div></div>' +
+            '<div style="padding:14px 16px; border-radius:12px; ' + TONES[p.refTone] + '"><div style="font-size:12px; color:var(--muted);">被封后资金追回能力</div><div style="font-family:var(--mono); font-size:15.5px; font-weight:800; margin-top:4px;">' + p.refund + '</div></div>' +
+            '<div style="padding:14px 16px; border-radius:12px; ' + TONES[lTone] + '"><div style="font-size:12px; color:var(--muted);">最坏现金直接损失估算</div><div style="font-family:var(--mono); font-size:20px; font-weight:800; margin-top:2px;">≈ ¥' + lossRmb + ' <span style="font-size:12px; font-weight:500;">(' + Math.round(p.lossRate * 100) + '%)</span></div></div>';
+          var ipWarn = ipBad ? ' 注意：当前选的是共享/不确定节点，首充同样极易触发风控，请先配好免税州与独享家宽，或直接选现成方案。' : '';
+          aEl.innerHTML = '<strong style="display:block; margin-bottom:5px; font-size:15px;">判断与建议：' + p.title + '</strong><p style="margin:0; font-size:14px;">' + p.desc + ipWarn + '</p>';
+        }
+        [payEl, amtEl, ipEl].forEach(function (el) { el.addEventListener('change', render); });
+        render();
+      })();
+      </script>
+    </article>
+
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>已经在 iOS 端被封号，急着追回本月订阅费？</h3>
+        <p>美区 Apple 内购订阅被封后，别在邮箱干等申诉，建议申诉 3–5 天无果立即通过官网入口申请退款。</p>
+        <a class="btn btn-glass btn-sm" href="/apple-refund/">看 Apple 内购 5 步退款教程 →</a>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>不想把钱赌在虚拟卡或网页直付上？</h3>
+        <p>可以直接查看 <strong>86ai.net</strong> 整理的现成可用方案（覆盖 Claude / GPT / Gemini）；选型或售后口径有疑问也可加微信号 <strong>72627</strong> 交流。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=article_cta&amp;utm_content=refund-risk" target="_blank" rel="noopener">看实测可用方案 ↗</a>
+          <button class="btn btn-glass btn-sm" type="button" data-wechat-open data-wx-src="refund-risk">微信号：72627</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="延伸阅读">
+      <div class="rel-links">
+        <a class="rel-link" href="/us-tax-free/">美区 5 大免税州税率测算与邮编自检 →</a>
+        <a class="rel-link" href="/appeal/">Claude 账号被封英文申诉生成器 →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/"><img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" /><span class="brand-name">ClaudeSOS</span></a>
+        <div class="footer-links">
+          <a href="/">返回首页</a><a href="/apple-refund/">Apple 退款</a><a href="/us-tax-free/">免税州自检</a><a href="/ios-subscribe/">iOS 内购</a><a href="/compare/">模型对比</a><a href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=footer&amp;utm_content=refund-risk" target="_blank" rel="noopener">86ai.net</a>
+        </div>
+      </div>
+      <div class="footer-note">ClaudeSOS 为独立第三方知识站，与 Anthropic / OpenAI / Apple 无隶属关系。 © 2026 ClaudeSOS (claudesos.com)</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js?v=3.7"></script>
+</body>
+</html>

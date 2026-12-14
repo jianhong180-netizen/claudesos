@@ -16,8 +16,10 @@
 - [结论依据、文献出处与统计边界](https://claudesos.com/sources/): 声明合作与社区实测样本前提边界，集中列出 Anthropic 官方条款、arXiv/DIMVA/Castle/Fingerprint 一手文献与 AFF 披露
 - [正反封号案例模式复盘](https://claudesos.com/cases/): 5 类典型场景（假 403 / 干净家宽误伤 / 机房复订连坐 / 48h 乱切 / 黑卡拒付）恢复概率与止损动作对照
 - [iPhone 美区 Apple ID 内购订阅步骤](https://claudesos.com/ios-subscribe/): 6 项核对表、5 大免税州邮编、美区 PayPal vs 礼品卡详细对比与 72 小时苹果客服解锁英文话术
+- [美区 5 大免税州税率测算与账单邮编自检](https://claudesos.com/us-tax-free/): 对比加州/纽约与免税州年税差，支持 OR/DE/NH/MT/AK 城市选配与 5 位 USPS 邮编校验，避开 AK 地方消费税陷阱
 - [Claude 账号被封英文申诉模板](https://claudesos.com/appeal/): 假封号/KYC/Disabled 三态分诊、claude.ai/restricted 数据导出与交互式定制英文申诉信生成器
 - [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 5 步实操、PayPal/礼品卡退款去向周期与自动拒单复核应对
+- [AI 订阅被封亏损与退款退路计算器](https://claudesos.com/refund-risk/): 对比虚拟卡、外币卡网页直付、礼品卡与美区 PayPal 内购的资金追回能力与 Stripe 刷卡止损规则
 - [Claude 弹手机号验证与 Persona KYC 对策](https://claudesos.com/kyc/): 5 根风控天线、Stripe Radar 报错止损（3DS 冲突 / 刷卡最多试 2 次）、非支持地区证件 KYC 风险与 4 状态分诊
 - [Claude 住宅家宽 IP 选型与中转配置](https://claudesos.com/ip/): 3 档出口对比（明确开号勿用 CliProxy）、Clash/Mihomo dialer-proxy 链式代理片段与 4 步验收清单
 - [家宽 IP 怎么验：9 大美国 IP 检测工具天梯榜](https://claudesos.com/ip-check/): IPQS、Scamalytics、IPPure、TrustIP、BrowserLeaks 等 9 站实战横评与 3 步交叉验证流程

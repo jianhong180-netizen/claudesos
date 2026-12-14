@@ -443,6 +443,36 @@ window.CLAUDESOS_DATA = {
         '付费 iOS 订阅申诉无果同样可走 Apple 内购退款止损'
       ],
       url: '/chatgpt-unusual-activity/'
+    },
+    'us-tax-free': {
+      cat: '开号与订阅',
+      title: '美区 5 大免税州税率测算与账单邮编自检',
+      lead: '算清加州/纽约与 OR/DE/NH 每年消费税差额，匹配标准商业城市与 5 位 USPS 邮编并避开 AK 地方税坑。',
+      paragraphs: [
+        '订 $200/月旗舰档，填纽约等有税州一年会多花超 $200；而在 5 大免税州中，AK 阿拉斯加部分城市仍收地方税，OR、DE、NH 才是真双零首选。',
+        '支持 5 位 USPS 邮编前缀格式校验与常见街道/中文误填纠错；提醒切勿用随机假身份去硬过信用卡 AVS 或 KYC。'
+      ],
+      points: [
+        'OR (970–979)、DE (197–199)、NH (030–038) 消费税双零首选',
+        'Alaska (AK) 虽然州税 0%，但部分市镇可能加收地方销售税',
+        '城市与街道必须标准英文格式，不要带中文或 +86 电话'
+      ],
+      url: '/us-tax-free/'
+    },
+    'refund-risk': {
+      cat: '封号自救',
+      title: 'AI 订阅被封亏损与退款退路计算器',
+      lead: '付款前算清虚拟卡、国内卡网页直付、礼品卡与美区 PayPal 内购被封后能追回多少现金。',
+      paragraphs: [
+        '网页直付或虚拟卡被封后，申诉大概率模板驳回，钱几乎难以拿回；美区 PayPal 绑 iOS 内购则可通过 reportaproblem.apple.com 申请原路退回。',
+        '含 Stripe 常见报错（Unable to authenticate、card_velocity_exceeded）同卡最多试 2 次止损纪律。'
+      ],
+      points: [
+        '优先美区 PayPal 绑 iOS 内购，保留资金原路退回通道',
+        '网页刷卡遇频控最多试 2 次立刻停手，避免直接引爆 KYC',
+        '切勿使用闲鱼低价黑卡代充，触发 Chargeback 会双号连坐'
+      ],
+      url: '/refund-risk/'
     }
   },
 
