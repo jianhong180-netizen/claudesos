@@ -716,21 +716,21 @@
               '<button class="qa-close" type="button" data-wx-close aria-label="关闭弹窗">×</button>' +
             '</div>' +
             '<div class="wx-body">' +
-              '<h3 id="wx-title" style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">加站长微信（5 位 QQ 号或扫码）</h3>' +
+              '<h3 id="wx-title" style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">加站长微信（Se7en_lab）</h3>' +
               '<p class="wx-lead">把体检截图或遇到的报错发过来，免费帮你看环境与选型；没外区卡 / 急用官方直充或成品现货，也可直接微信沟通质保与售后。</p>' +
               '<div class="wx-qq-box">' +
-                '<div class="wx-step-lbl">方式一（手机浏览最快）：搜索 5 位 QQ 号加微信</div>' +
+                '<div class="wx-step-lbl">微信搜 QQ 号添加（手机最方便）</div>' +
                 '<div class="wx-qq-row">' +
                   '<span class="wx-qq-num" id="wx-qq-val">' + wxSearchId + '</span>' +
-                  '<button class="btn btn-wx btn-sm" type="button" id="wx-copy-btn">一键复制 ' + wxSearchId + '</button>' +
+                  '<button class="btn btn-wx btn-sm" type="button" id="wx-copy-btn">复制 ' + wxSearchId + '</button>' +
                 '</div>' +
-                '<p class="wx-qq-tip">打开微信 → 右上角「+」→ 添加朋友 → 粘贴搜索。请认准头像与昵称「Se7en_lab」。</p>' +
+                '<p class="wx-qq-tip">打开微信 → 右上角「+」→ 添加朋友粘贴搜索，认准头像与昵称「Se7en_lab」。</p>' +
                 '<div class="wx-copy-status" id="wx-copy-status" hidden></div>' +
               '</div>' +
               '<div class="wx-qr-wrap">' +
-                '<div class="wx-step-lbl">方式二（电脑端最省事）：微信扫一扫直接添加</div>' +
+                '<div class="wx-step-lbl">微信扫一扫添加（电脑端最省事）</div>' +
                 '<img class="wx-qr-img" src="/assets/wechat-qr.jpg?v=1.0" alt="站长微信 Se7en_lab 二维码" loading="lazy" />' +
-                '<p class="wx-qr-cap">微信号已同步支持 QQ 号 ' + wxSearchId + ' 搜索与扫码添加</p>' +
+                '<p class="wx-qr-cap">支持扫码，或直接搜 QQ 号 ' + wxSearchId + ' 添加</p>' +
               '</div>' +
             '</div>' +
             '<div class="qa-foot">' +
@@ -748,10 +748,10 @@
         }
         var copyBtn = ev.target.closest('#wx-copy-btn');
         if (copyBtn) {
-          copyText(wxSearchId, '已复制 5 位 QQ 号 ' + wxSearchId + '，去微信粘贴搜索添加');
+          copyText(wxSearchId, '已复制 ' + wxSearchId + '，去微信添加朋友粘贴搜索');
           var statusEl = d.querySelector('#wx-copy-status');
           if (statusEl) {
-            statusEl.textContent = '✓ 已复制 ' + wxSearchId + '！打开微信 → 添加朋友粘贴搜索，认准头像与昵称「Se7en_lab」';
+            statusEl.textContent = '✓ 已复制 ' + wxSearchId + '！打开微信 → 添加朋友粘贴搜索，认准「Se7en_lab」';
             statusEl.hidden = false;
           }
         }
@@ -783,7 +783,7 @@
       navWxBtn.type = 'button';
       navWxBtn.className = 'btn btn-wx btn-sm nav-wx-btn';
       navWxBtn.setAttribute('data-wechat-open', '');
-      navWxBtn.textContent = '加微信 ' + wxSearchId;
+      navWxBtn.textContent = '联系微信';
       navActions.insertBefore(navWxBtn, navActions.firstChild);
     }
 
@@ -795,7 +795,7 @@
       wxBtn.type = 'button';
       wxBtn.className = 'btn btn-wx btn-sm';
       wxBtn.setAttribute('data-wechat-open', '');
-      wxBtn.textContent = '加站长微信 (' + wxSearchId + ' / 扫码)';
+      wxBtn.textContent = '加站长微信 (1对1)';
       if (btnRow) {
         btnRow.insertBefore(wxBtn, btnRow.firstChild);
       } else {
@@ -812,7 +812,7 @@
       fab.className = 'wx-fab';
       fab.setAttribute('data-wechat-open', '');
       fab.setAttribute('aria-label', '加站长微信 Se7en_lab');
-      fab.innerHTML = '<span class="wx-fab-dot" aria-hidden="true"></span><span>加微信 ' + wxSearchId + ' · 1对1咨询</span>';
+      fab.innerHTML = '<span class="wx-fab-dot" aria-hidden="true"></span><span>加站长微信 · 1对1咨询</span>';
       document.body.appendChild(fab);
     }
   })();
