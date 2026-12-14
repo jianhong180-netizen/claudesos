@@ -371,10 +371,10 @@
         if (diagHelperTitle && diagHelperDesc) {
           if (total >= 55) {
             diagHelperTitle.textContent = '不想自己配家宽，或暂时没有美区 PayPal / 礼品卡？';
-            diagHelperDesc.textContent = '可直接查看 86ai.net 现成官方直充与成品方案，免除外区支付与开号试错门槛。';
+            diagHelperDesc.textContent = '建议先对比站内不同订阅路线的门槛与售后边界，再决定自己开号还是选现成方案。';
           } else {
             diagHelperTitle.textContent = '环境还有加固空间；懒得折腾外区支付？';
-            diagHelperDesc.textContent = '如果暂时没有美区 PayPal / 礼品卡，也可直接查看 86ai.net 现成官方直充方案。';
+            diagHelperDesc.textContent = '如果暂时没有美区 PayPal / 礼品卡，可查看站内套餐与可行订阅路线对比。';
           }
         }
       }
@@ -624,22 +624,22 @@
           var nextLinks =
             '<a class="btn btn-aurora btn-sm" href="/beginner/">7 步防封自检清单 →</a>' +
             '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒脚本排查 →</a>' +
-            '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">86ai.net 现成方案 ↗</a>';
+            '<a class="btn btn-glass btn-sm" href="/start/">看套餐与订阅方案 →</a>';
 
           if (isV6Leak) {
             nextTitle = '检测到 IPv6 旁路裸连风险，暂勿直接登录主力号：';
-            nextDesc = '请先按教程彻底关闭系统与代理内核 IPv6，并开启全局 Tun 模式；若不想折腾网络与外区支付，也可直接查看 86ai.net 现成方案。';
+            nextDesc = '请先按教程彻底关闭系统与代理内核 IPv6，并开启全局 Tun 模式；若不想折腾网络与外区支付，也可看套餐与替代路线对比。';
             nextLinks =
               '<a class="btn btn-aurora btn-sm" href="/tun-ipv6/">30 秒关 IPv6 与开 Tun 教程 →</a>' +
               '<a class="btn btn-glass btn-sm" href="/mcp/">查本机 Tun 与环境变量 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">86ai.net 现成方案 ↗</a>';
+              '<a class="btn btn-glass btn-sm" href="/start/">看套餐与订阅方案 →</a>';
           } else if (isBadExit) {
             nextTitle = '当前出口属于' + asnPillText + '，直接开号或付款极易触发 KYC：';
-            nextDesc = '建议先换用中转 + 洁净住宅家宽后再测一遍；若不想自己搭环境或没有美区支付工具，可参考 86ai.net 现成方案。';
+            nextDesc = '建议先换用中转 + 洁净住宅家宽后再测一遍；若不想自己搭环境或没有美区支付工具，可对比站内其他可用路线。';
             nextLinks =
               '<a class="btn btn-aurora btn-sm" href="/ip/">看家宽与中转配置指南 →</a>' +
               '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒深度体检 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">86ai.net 现成方案 ↗</a>';
+              '<a class="btn btn-glass btn-sm" href="/start/">看套餐与订阅方案 →</a>';
           }
 
           envNextBox.innerHTML =
