@@ -178,7 +178,7 @@ pre code {
   transition: color 0.16s, background-color 0.16s;
 }
 .nav-link:hover { color: var(--ink); background: #f3f4f6; }
-@media (max-width: 1260px) {
+@media (max-width: 1440px) {
   .brand-div, .brand-tag { display: none; }
 }
 
