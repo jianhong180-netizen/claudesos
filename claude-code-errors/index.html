@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Claude Code 常见报错 403 / 429 解决与终端代理防封配置 | ClaudeSOS</title>
-  <meta name="description" content="针对开发者使用 Claude Code 终端时常见的 403 Forbidden、429 限流、地区不支持与代理不一致导致的风控封号问题提供一键排查方案。" />
+  <title>Claude Code 报 403 / 429 / 无限 login 怎么解决？排查手册 | ClaudeSOS</title>
+  <meta name="description" content="网页版能用但 Claude Code 报 403 Forbidden、429 限流、无限 /login 循环或地区不支持？3 步排查环境变量截胡、Tun 隧道与过期 OAuth 令牌。" />
   <link rel="canonical" href="https://claudesos.com/claude-code-errors/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="ClaudeSOS" />
-  <meta property="og:title" content="Claude Code 常见报错 403 / 429 解决与终端代理防封配置 | ClaudeSOS" />
-  <meta property="og:description" content="针对开发者使用 Claude Code 终端时常见的 403 Forbidden、429 限流、地区不支持与代理不一致导致的风控封号问题提供一键排查方案。" />
+  <meta property="og:title" content="Claude Code 报 403 / 429 / 无限 login 怎么解决？排查手册 | ClaudeSOS" />
+  <meta property="og:description" content="网页版能用但 Claude Code 报 403 Forbidden、429 限流、无限 /login 循环或地区不支持？3 步排查环境变量截胡、Tun 隧道与过期 OAuth 令牌。" />
   <meta property="og:url" content="https://claudesos.com/claude-code-errors/" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/editorial.css?v=3.5" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Claude Code 常见报错（403 / 429 / 代理不一致）速查手册", "description": "针对开发者使用 Claude Code 终端时常见的 403 Forbidden、429 限流、地区不支持与代理不一致导致的风控封号问题提供一键排查方案。", "dateModified": "2026-12-10", "author": {"@type": "Organization", "name": "ClaudeSOS"}, "mainEntityOfPage": "https://claudesos.com/claude-code-errors/"}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ClaudeSOS 首页", "item": "https://claudesos.com/"}, {"@type": "ListItem", "position": 2, "name": "Claude Code 常见报错（403 / 429 / 代理不一致）速查手册", "item": "https://claudesos.com/claude-code-errors/"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Claude Code 403 / 429 / 无限 /login 报错怎么解决？", "description": "网页版能用但 Claude Code 报 403 Forbidden、429 限流、无限 /login 循环或地区不支持？3 步排查环境变量截胡、Tun 隧道与过期 OAuth 令牌。", "dateModified": "2026-12-15", "author": {"@type": "Organization", "name": "ClaudeSOS"}, "mainEntityOfPage": "https://claudesos.com/claude-code-errors/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ClaudeSOS 首页", "item": "https://claudesos.com/"}, {"@type": "ListItem", "position": 2, "name": "Claude Code 403 / 429 / 无限 /login 排查手册", "item": "https://claudesos.com/claude-code-errors/"}]}</script>
 </head>
 <body>
   <div class="nav-shell">
@@ -47,10 +47,10 @@
     <div class="art-meta">
       <span>DEV HANDBOOK · 开发者速查</span>
       <span>·</span>
-      <span>最后核对：2026-12-10</span>
+      <span>最后核对：2026-12-15</span>
     </div>
 
-    <h1 class="art-h1">Claude Code 常见报错（403 / 429 / 代理不一致）速查手册</h1>
+    <h1 class="art-h1">Claude Code 403 / 429 / 无限 /login 报错排查手册</h1>
     <p class="art-lead">很多程序员浏览器里开着家宽代理，但终端里的 Claude Code 却走的是系统直连或另一个机场节点——同一账号同时从两个国家 IP 请求，是开发者封号的头号诱因。</p>
 
     <article class="art-body">
