@@ -628,11 +628,11 @@
 
           if (isV6Leak) {
             nextTitle = '检测到 IPv6 旁路裸连风险，暂勿直接登录主力号：';
-            nextDesc = '请先按教程彻底关闭系统与代理内核 IPv6，并开启全局 Tun 模式；如果排查卡住，也可以进交流群或联系作者微信 72627 一起看。';
+            nextDesc = '请先按教程彻底关闭系统与代理内核 IPv6，并开启全局 Tun 模式；若不想折腾网络与外区支付，也可直接查看 86ai.net 现成方案。';
             nextLinks =
               '<a class="btn btn-aurora btn-sm" href="/tun-ipv6/">30 秒关 IPv6 与开 Tun 教程 →</a>' +
               '<a class="btn btn-glass btn-sm" href="/mcp/">查本机 Tun 与环境变量 →</a>' +
-              '<button class="btn btn-glass btn-sm" type="button" data-wechat-open data-wx-src="env_scan_v6">微信交流 (72627)</button>';
+              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">86ai.net 现成方案 ↗</a>';
           } else if (isBadExit) {
             nextTitle = '当前出口属于' + asnPillText + '，直接开号或付款极易触发 KYC：';
             nextDesc = '建议先换用中转 + 洁净住宅家宽后再测一遍；若不想自己搭环境或没有美区支付工具，可参考 86ai.net 现成方案。';
