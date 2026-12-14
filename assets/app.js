@@ -622,24 +622,27 @@
           var nextTitle = '浏览器初筛未见高危泄漏，建议继续完成终检：';
           var nextDesc = '网页端正常不代表终端 Claude Code 不会漏连；开号或续费前请按 7 步清单逐项核对，并跑一次本机 3 秒脚本。';
           var nextLinks =
+            '<button class="btn btn-wx btn-sm" type="button" data-wechat-open data-wx-src="env_scan">加微信免费看报告</button>' +
             '<a class="btn btn-aurora btn-sm" href="/beginner/">7 步防封自检清单 →</a>' +
             '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒脚本排查 →</a>' +
-            '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">没外区卡？看现成方案 ↗</a>';
+            '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">看 86ai.net 现成方案 ↗</a>';
 
           if (isV6Leak) {
             nextTitle = '检测到 IPv6 旁路裸连风险，暂勿直接登录主力号：';
-            nextDesc = '请先按教程彻底关闭系统与代理内核 IPv6，并开启全局 Tun 模式；若不想折腾网络与外区支付，也可直接看现成稳定方案。';
+            nextDesc = '请先按教程彻底关闭系统与代理内核 IPv6，并开启全局 Tun 模式；也可以把截图发站长微信，帮你定位是哪一步漏了。';
             nextLinks =
+              '<button class="btn btn-wx btn-sm" type="button" data-wechat-open data-wx-src="env_scan_v6">截图发微信免费排查</button>' +
               '<a class="btn btn-aurora btn-sm" href="/tun-ipv6/">30 秒关 IPv6 与开 Tun 教程 →</a>' +
               '<a class="btn btn-glass btn-sm" href="/mcp/">查本机 Tun 与环境变量 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">前往 86ai.net 看现成方案 ↗</a>';
+              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">前往 86ai.net ↗</a>';
           } else if (isBadExit) {
             nextTitle = '当前出口属于' + asnPillText + '，直接开号或付款极易触发 KYC：';
-            nextDesc = '建议先换用中转 + 洁净住宅家宽后再测一遍；若不想自己搭环境或没有美区 PayPal，可直接查看 86ai.net 现成方案。';
+            nextDesc = '建议换用洁净住宅家宽后再测；如果不想自己折腾家宽与外区支付，可直接加站长微信 1 对 1 对接稳定方案。';
             nextLinks =
+              '<button class="btn btn-wx btn-sm" type="button" data-wechat-open data-wx-src="env_scan_ip">加微信拿家宽/现货建议</button>' +
               '<a class="btn btn-aurora btn-sm" href="/ip/">看家宽与中转配置指南 →</a>' +
               '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒深度体检 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">查看 86ai.net 现成方案 ↗</a>';
+              '<a class="btn btn-glass btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=env_scan" target="_blank" rel="noopener">查看 86ai.net ↗</a>';
           }
 
           envNextBox.innerHTML =
@@ -679,4 +682,138 @@
     var pre = box && box.querySelector('pre');
     if (pre) copyText(pre.textContent, '已复制到剪贴板');
   });
+
+  // ------------------------------------------------------------------------
+  // 8. Global WeChat Direct Bridge (5-digit QQ search + QR Modal + Sticky Pill)
+  // ------------------------------------------------------------------------
+  (function initWechatBridge() {
+    var wxSearchId = String.fromCharCode(55, 50, 54, 50, 55);
+    var wxDialog = null;
+
+    function ensureToastReady() {
+      if (!document.getElementById('toast')) {
+        var t = document.createElement('div');
+        t.id = 'toast';
+        t.className = 'toast';
+        t.setAttribute('role', 'status');
+        t.setAttribute('aria-live', 'polite');
+        document.body.appendChild(t);
+      }
+    }
+
+    function ensureWxDialog() {
+      if (wxDialog) return wxDialog;
+      ensureToastReady();
+      var d = document.createElement('dialog');
+      d.id = 'wx-dialog';
+      d.className = 'modal';
+      d.setAttribute('aria-labelledby', 'wx-title');
+      d.innerHTML =
+        '<div class="modal-center">' +
+          '<div class="wx-card">' +
+            '<div class="qa-head">' +
+              '<span class="qa-cat">1 对 1 微信对接 · Se7en_lab</span>' +
+              '<button class="qa-close" type="button" data-wx-close aria-label="关闭弹窗">×</button>' +
+            '</div>' +
+            '<div class="wx-body">' +
+              '<h3 id="wx-title" style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">加站长微信（5 位 QQ 号或扫码）</h3>' +
+              '<p class="wx-lead">把体检截图或遇到的报错发过来，免费帮你看环境与选型；没外区卡 / 急用官方直充或成品现货，也可直接微信沟通质保与售后。</p>' +
+              '<div class="wx-qq-box">' +
+                '<div class="wx-step-lbl">方式一（手机浏览最快）：搜索 5 位 QQ 号加微信</div>' +
+                '<div class="wx-qq-row">' +
+                  '<span class="wx-qq-num" id="wx-qq-val">' + wxSearchId + '</span>' +
+                  '<button class="btn btn-wx btn-sm" type="button" id="wx-copy-btn">一键复制 ' + wxSearchId + '</button>' +
+                '</div>' +
+                '<p class="wx-qq-tip">打开微信 → 右上角「+」→ 添加朋友 → 粘贴搜索。请认准头像与昵称「Se7en_lab」。</p>' +
+                '<div class="wx-copy-status" id="wx-copy-status" hidden></div>' +
+              '</div>' +
+              '<div class="wx-qr-wrap">' +
+                '<div class="wx-step-lbl">方式二（电脑端最省事）：微信扫一扫直接添加</div>' +
+                '<img class="wx-qr-img" src="/assets/wechat-qr.jpg?v=1.0" alt="站长微信 Se7en_lab 二维码" loading="lazy" />' +
+                '<p class="wx-qr-cap">微信号已同步支持 QQ 号 ' + wxSearchId + ' 搜索与扫码添加</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="qa-foot">' +
+              '<button class="qa-dismiss" type="button" data-wx-close>先自己逛逛</button>' +
+              '<a class="btn btn-aurora btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=wechat_modal" target="_blank" rel="noopener">前往 86ai.net 自助选方案 ↗</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(d);
+
+      d.addEventListener('click', function (ev) {
+        if (ev.target.closest('[data-wx-close]') || ev.target.classList.contains('modal-center')) {
+          d.close();
+          return;
+        }
+        var copyBtn = ev.target.closest('#wx-copy-btn');
+        if (copyBtn) {
+          copyText(wxSearchId, '已复制 5 位 QQ 号 ' + wxSearchId + '，去微信粘贴搜索添加');
+          var statusEl = d.querySelector('#wx-copy-status');
+          if (statusEl) {
+            statusEl.textContent = '✓ 已复制 ' + wxSearchId + '！打开微信 → 添加朋友粘贴搜索，认准头像与昵称「Se7en_lab」';
+            statusEl.hidden = false;
+          }
+        }
+      });
+
+      wxDialog = d;
+      return d;
+    }
+
+    function openWxDialog() {
+      var d = ensureWxDialog();
+      var statusEl = d.querySelector('#wx-copy-status');
+      if (statusEl) statusEl.hidden = true;
+      if (typeof d.showModal === 'function') d.showModal();
+      else d.setAttribute('open', '');
+    }
+
+    document.addEventListener('click', function (ev) {
+      var trigger = ev.target.closest('[data-wechat-open]');
+      if (!trigger) return;
+      ev.preventDefault();
+      openWxDialog();
+    });
+
+    // Inject compact WeChat button in nav-actions & bottom-right floating pill across all pages
+    var navActions = document.querySelector('.nav-actions');
+    if (navActions && !navActions.querySelector('[data-wechat-open]')) {
+      var navWxBtn = document.createElement('button');
+      navWxBtn.type = 'button';
+      navWxBtn.className = 'btn btn-wx btn-sm nav-wx-btn';
+      navWxBtn.setAttribute('data-wechat-open', '');
+      navWxBtn.textContent = '加微信 ' + wxSearchId;
+      navActions.insertBefore(navWxBtn, navActions.firstChild);
+    }
+
+    // Auto-inject WeChat button into any subpage dual-card-hi CTA block missing one
+    document.querySelectorAll('.dual-card-hi').forEach(function (card) {
+      if (card.querySelector('[data-wechat-open]')) return;
+      var btnRow = card.querySelector('div[style*="flex"]') || card.querySelector('.cta-actions');
+      var wxBtn = document.createElement('button');
+      wxBtn.type = 'button';
+      wxBtn.className = 'btn btn-wx btn-sm';
+      wxBtn.setAttribute('data-wechat-open', '');
+      wxBtn.textContent = '加站长微信 (' + wxSearchId + ' / 扫码)';
+      if (btnRow) {
+        btnRow.insertBefore(wxBtn, btnRow.firstChild);
+      } else {
+        var wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;';
+        wrap.appendChild(wxBtn);
+        card.appendChild(wrap);
+      }
+    });
+
+    if (!document.querySelector('.wx-fab')) {
+      var fab = document.createElement('button');
+      fab.type = 'button';
+      fab.className = 'wx-fab';
+      fab.setAttribute('data-wechat-open', '');
+      fab.setAttribute('aria-label', '加站长微信 Se7en_lab');
+      fab.innerHTML = '<span class="wx-fab-dot" aria-hidden="true"></span><span>加微信 ' + wxSearchId + ' · 1对1咨询</span>';
+      document.body.appendChild(fab);
+    }
+  })();
 })();
