@@ -1206,6 +1206,9 @@ dialog.modal::backdrop {
 }
 .art-body li { margin-bottom: 6px; }
 .art-body a { color: var(--indigo); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.art-body a.btn { text-decoration: none; }
+.art-body a.btn-aurora { color: #ffffff; }
+.art-body a.btn-glass { color: var(--ink); }
 .art-body strong { color: var(--ink); }
 
 .art-callout {
