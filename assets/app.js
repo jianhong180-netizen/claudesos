@@ -714,7 +714,7 @@
             '</div>' +
             '<div class="wx-body">' +
               '<h3 id="wx-title" style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">微信号：' + wxId + '</h3>' +
-              '<p class="wx-lead">ClaudeSOS 由个人开发者维护。平时主要折腾 Claude Code、防封脚本和出海工作流，遇到棘手报错欢迎发来一起交流。</p>' +
+              '<p class="wx-lead">站内指南和自检脚本已经覆盖了大部分基础问题。如果想省去折腾、直接对接稳定可用方案，可以加我微信号 ' + wxId + '；自助选购直接去 86ai.net。</p>' +
               '<div class="wx-qq-box">' +
                 '<div class="wx-step-lbl">微信号（打开微信 → 添加朋友搜索）</div>' +
                 '<div class="wx-qq-row">' +
