@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ClaudeSOS Lite v0.6: Cross-Platform 0-VM Isolator, Immutable Node Snapshots, Strict Fail-Closed & Browser Self-Verify."""
+"""ClaudeSOS Lite v0.7: Cross-Platform 0-VM Isolator, 12-Item Read-Only Doctor & Dual Sanitized Reports."""
 
 from __future__ import annotations
 
@@ -1875,7 +1875,7 @@ def main() -> None:
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     actual_port = srv.server_address[1]
     url = f"http://127.0.0.1:{actual_port}/"
-    print(f"ClaudeSOS Lite v0.6 ({SYS_NAME}) running at {url}", flush=True)
+    print(f"ClaudeSOS Lite v0.7 ({SYS_NAME}) running at {url}", flush=True)
     if "--no-browser" not in sys.argv:
         threading.Thread(target=open_app_window, args=(url,), daemon=True).start()
     try:

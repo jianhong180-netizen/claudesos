@@ -87,11 +87,11 @@ mkdir -p ~/.claude/skills/claudesos && curl -sL https://raw.githubusercontent.co
 
 *(同时需要在本地跑 `diagnose.py` 的用户，可在 [claudesos.com](https://claudesos.com) 下载完整压缩包 `downloads/claudesos-skill.zip`。)*
 
-### 方式 3：ClaudeSOS Lite 轻量隔离工作台（0 虚拟机 · Win / macOS / Linux）
-专为需要 **独立 Cookie 沙盒 + Fail-Closed 代理端口 + 多号防串环境**、但不想装数百 MB Linux 虚拟机的用户准备（[详细说明与源码见 `lite/`](lite/README.md)）：
-- **Windows 免装 `.exe` 版**：前往 [GitHub Releases](https://github.com/jianhong180-netizen/claudesos/releases) 下载 `ClaudeSOS_Lite_v0.6_OSS_win64.zip`（目录约 19.6 MB，含无黑框独立启动器）；
+### 方式 3：ClaudeSOS Lite v0.7 轻量隔离工作台（0 虚拟机 · Win / macOS / Linux）
+专为需要 **独立 Cookie 沙盒 + Fail-Closed 代理端口 + 12 项三态本机检查与 AI/群聊双报告导出**、但不想装数百 MB Linux 虚拟机的用户准备（[详细说明与源码见 `lite/`](lite/README.md)）：
+- **Windows 免装 `.exe` 版**：前往 [GitHub Releases](https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.7.0) 下载 `ClaudeSOS_Lite_v0.7_OSS_win64.zip`（8.98 MB，解压约 19.25 MB，含无黑框独立启动器）；
 - **macOS / Linux / 源码直跑**（纯 Python 3.10+ 标准库）：`python3 lite/claudesos_lite.py`；
-- **核心防漏机制**：节点不可变快照、独立 `mihomo` 端口（关闭主界面不掐断浏览器）、严格 Fail-Closed（绝不回退裸连）、`--disable-quic` + `--host-resolver-rules`、跨库交叉风控体检（`IPPure` + `ip-api` + `ipinfo` + Cloudflare Edge）与内置隔离浏览器 `/browser_verify` 真实 WebRTC/JS 时区自检页。
+- **核心能力**：节点不可变快照、独立 `mihomo` 端口（关闭主界面不掐断浏览器）、严格 Fail-Closed（绝不回退裸连）、`--disable-quic` + `--host-resolver-rules`、12 项三态只读环境检查、AI/群聊脱敏报告预览与内置浏览器 `/browser_verify` 实测。
 
 ### 3. 免登录接入远程 MCP 知识库
 实时按标题检索全站 22 篇最新攻略，无需注册或申请 Key（详见 [claudesos.com/mcp/](https://claudesos.com/mcp/)）：

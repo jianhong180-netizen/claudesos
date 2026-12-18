@@ -1,30 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ClaudeSOS">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0d1021"/>
-      <stop offset="100%" stop-color="#04050a"/>
-    </linearGradient>
-    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="50%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#a855f7"/>
-    </linearGradient>
-    <linearGradient id="prism" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#a5b4fc"/>
-    </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2.5" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <mask id="ring-mask">
+      <rect width="64" height="64" fill="#000"/>
+      <circle cx="32" cy="32" r="29" fill="#fff"/>
+      <circle cx="32" cy="32" r="13.5" fill="#000"/>
+    </mask>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="url(#aurora)" stroke-opacity="0.45" stroke-width="1.5"/>
-  <!-- Outer Aurora Prism Octagon / Diamond Ring -->
-  <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="rgba(99,102,241,0.12)" stroke="url(#aurora)" stroke-width="2" stroke-linejoin="round" filter="url(#glow)"/>
-  <!-- Inner Precision Cross Beacon -->
-  <path d="M32 20 L35 29 L44 32 L35 35 L32 44 L29 35 L20 32 L29 29 Z" fill="url(#prism)"/>
-  <circle cx="32" cy="32" r="3.2" fill="#060812"/>
-  <!-- Cyan Micro Orbit Dot -->
-  <circle cx="48" cy="16" r="3.2" fill="#22d3ee" filter="url(#glow)"/>
+  <g mask="url(#ring-mask)">
+    <circle cx="32" cy="32" r="30" fill="#172B43"/>
+    <g transform="rotate(45 32 32)" fill="#F45D35">
+      <rect x="26" y="0" width="12" height="20"/>
+      <rect x="26" y="44" width="12" height="20"/>
+      <rect x="0" y="26" width="20" height="12"/>
+      <rect x="44" y="26" width="20" height="12"/>
+    </g>
+  </g>
 </svg>

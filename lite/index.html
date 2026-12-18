@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ClaudeSOS Lite v0.6 — 零虚拟机跨平台隔离与防泄漏工作台 | ClaudeSOS</title>
-  <meta name="description" content="ClaudeSOS Lite v0.6 是一款零虚拟机、跨平台（Windows / macOS / Linux）的 Claude 多账号隔离与防泄漏本地工作台：支持独立 mihomo 端口、双跳住宅链路、Fail-Closed 熔断、DNS/QUIC 禁漏与真实浏览器 WebRTC 实测。" />
+  <title>ClaudeSOS Lite v0.7 — 零虚拟机跨平台隔离与 12 项三态诊断工作台 | ClaudeSOS</title>
+  <meta name="description" content="ClaudeSOS Lite v0.7 是一款零虚拟机、跨平台（Windows / macOS / Linux）的 Claude 多账号隔离与环境诊断桌面工作台：内置 12 项三态只读检查、AI/群聊脱敏报告、独立 mihomo 端口、Fail-Closed 熔断与 WebRTC 实测。" />
   <link rel="canonical" href="https://claudesos.com/lite/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ClaudeSOS" />
-  <meta property="og:title" content="ClaudeSOS Lite v0.6 — 零虚拟机轻量防漏隔离工作台" />
-  <meta property="og:description" content="免装 Python（Win 版约 19.6MB / 压缩包 9.12MB），0 虚拟机内存损耗，实现独立浏览器沙盒、节点快照、Fail-Closed 熔断与多库 IP 交叉检测。" />
+  <meta property="og:title" content="ClaudeSOS Lite v0.7 — 零虚拟机轻量防漏隔离工作台" />
+  <meta property="og:description" content="免装 Python（Win 免装版 8.98 MB / 解压 19.25 MB），0 虚拟机内存损耗，内置 12 项三态只读检查、AI/群聊脱敏报告与 Fail-Closed 隔离。" />
   <meta property="og:url" content="https://claudesos.com/lite/" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -44,18 +44,18 @@
   <div class="nav-shell">
     <header class="site-header">
       <a class="brand" href="/">
-        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
-        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 防封急救手册</span>
+        <img class="brand-icon" src="/assets/favicon.svg?v=3.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">环境诊断与急救</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
-        <a class="nav-link" href="/#console">风控诊断</a>
-        <a class="nav-link" href="/#bento">防封架构</a>
-        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="/#stage">环境检测</a>
+        <a class="nav-link" href="/#triage">故障急救</a>
+        <a class="nav-link" href="/mcp/">Skill / MCP</a>
         <a class="nav-link" href="/lite/" style="color:var(--indigo);font-weight:700;">桌面端 Lite</a>
         <a class="nav-link" href="/changes/">更新日志</a>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+        <a class="btn btn-glass btn-sm" href="/#stage">开始检测</a>
         <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
       </div>
     </header>
@@ -67,33 +67,33 @@
     </nav>
 
     <div class="art-meta">
-      <span>CLAUDE_SOS_LITE V0.6.0 · 0 虚拟机 · MIT 开源</span>
+      <span>CLAUDE_SOS_LITE V0.7.0 · 0 虚拟机 · 开源免费</span>
       <span>·</span>
       <span>WINDOWS / MACOS / LINUX</span>
     </div>
 
-    <h1 class="art-h1">零虚拟机轻量隔离，把防泄漏做实。</h1>
+    <h1 class="art-h1">零虚拟机轻量隔离，把环境检查与防漏做实。</h1>
     <p class="art-lead">
-      不想为了隔离 Claude 浏览器和终端去装几百 MB 的 QEMU / Linux 虚拟机？<strong>ClaudeSOS Lite</strong> 在宿主机直接创建独立浏览器沙盒、独立 <code>mihomo</code> 代理端口与隔离 CLI 环境，解压即用、不占虚拟机内存、绝不回退裸连。
+      不想为了隔离 Claude 浏览器和终端去装几百 MB 的虚拟机？<strong>ClaudeSOS Lite v0.7</strong> 内置 12 项三态本机只读检查与 AI/群聊双报告导出，并创建独立浏览器沙盒、独立 <code>mihomo</code> 代理端口与隔离 CLI 环境。
     </p>
 
     <article class="art-body">
       <div class="cli-out">
         <div class="cli-out-title">
-          <strong>获取 ClaudeSOS Lite v0.6.0（开源免费）</strong>
-          <span style="font-family:var(--mono); font-size:11.5px; color:var(--ok); font-weight:700;">Win 免装压缩包 9.12 MB · 解压约 19.6 MB</span>
+          <strong>获取 ClaudeSOS Lite v0.7.0（开源免费）</strong>
+          <span style="font-family:var(--mono); font-size:11.5px; color:var(--ok); font-weight:700;">Win 免装压缩包 8.98 MB · 解压约 19.25 MB</span>
         </div>
         <p class="cli-out-desc">
-          Windows 用户无需安装 Python，下载后解压双击 <code>ClaudeSOS_Lite.exe</code> 即可使用；macOS / Linux 或开发者可通过源码直接运行（纯 Python 标准库，无黑盒后台服务）。
+          Windows 用户无需安装 Python，下载后解压双击 <code>ClaudeSOS_Lite.exe</code> 即可使用；已同步内置 V2.0/V2.1 的 12 项三态环境检查与「复制给 AI / 群聊求助报告」按钮。
         </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a class="btn btn-aurora btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/download/v0.6.0/ClaudeSOS_Lite_v0.6_OSS_win64.zip" target="_blank" rel="noreferrer">下载 Windows 免装版 (.zip / 9.12MB) ↓</a>
-          <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.6.0" target="_blank" rel="noreferrer">GitHub Release 页面 ↗</a>
+          <a class="btn btn-aurora btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/download/v0.7.0/ClaudeSOS_Lite_v0.7_OSS_win64.zip" target="_blank" rel="noreferrer">下载 Windows 免装版 v0.7.0 (.zip / 8.98MB) ↓</a>
+          <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.7.0" target="_blank" rel="noreferrer">GitHub Release 页面 ↗</a>
           <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/tree/main/lite" target="_blank" rel="noreferrer">查看完整源码 (lite/) ↗</a>
         </div>
         <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--glass-border); font-size:12.5px; color:var(--muted); line-height:1.65;">
-          <div><b>SmartScreen 与校验提示</b>：免装版为未购买商业签名证书的开源打包程序。首次运行若弹出 Windows「已保护你的电脑」，点<b>「更多信息 → 仍要运行」</b>即可（介意二进制也可直接跑下方纯源码）。</div>
-          <div style="margin-top:4px;">压缩包 SHA-256：<code>c10107a724eeebaea99906ff7b6a7f445321c7589416a786b21f5b4975c8a568</code>（PowerShell 可用 <code>Get-FileHash ClaudeSOS_Lite_v0.6_OSS_win64.zip</code> 核对）</div>
+          <div><b>SmartScreen 与校验提示</b>：免装版为未购买商业签名证书的开源打包程序。首次运行若弹出 Windows「已保护你的电脑」，点<b>「更多信息 → 仍要运行」</b>即可（旧版 v0.6.0 保留在 <a href="https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.6.0" target="_blank" rel="noreferrer">Releases/v0.6.0</a> 供回滚）。</div>
+          <div style="margin-top:4px;">v0.7.0 压缩包 SHA-256：<code>240fe53222dab7eac0835615d211e76b3217664546a83e465b111984aec9d901</code>（PowerShell 可用 <code>Get-FileHash ClaudeSOS_Lite_v0.7_OSS_win64.zip</code> 核对）</div>
         </div>
       </div>
 
@@ -149,14 +149,14 @@
           <thead>
             <tr>
               <th>对比维度</th>
-              <th>ClaudeSOS Lite v0.6（零虚拟机）</th>
+              <th>ClaudeSOS Lite v0.7（零虚拟机）</th>
               <th>重型 QEMU 虚拟机沙盒</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>目录体积 / 安装负担</strong></td>
-              <td>Win 免装目录约 <code>19.6 MB</code>（压缩包 <code>9.12 MB</code>）</td>
+              <td>Win 免装目录约 <code>19.25 MB</code>（压缩包 <code>8.98 MB</code>）</td>
               <td>约 <code>569 MB</code>（含桌面壳与 Debian QEMU 镜像）</td>
             </tr>
             <tr>
@@ -230,7 +230,7 @@ python3 claudesos_lite.py</pre>
     <div class="wrap">
       <div class="footer-row">
         <a class="brand" href="/">
-          <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" />
+          <img class="brand-icon" src="/assets/favicon.svg?v=3.0" alt="ClaudeSOS" width="24" height="24" />
           <span class="brand-name">ClaudeSOS</span>
         </a>
         <div class="footer-links">
@@ -242,6 +242,6 @@ python3 claudesos_lite.py</pre>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/app.js?v=3.7"></script>
+  <script src="/assets/app.js?v=4.1"></script>
 </body>
 </html>

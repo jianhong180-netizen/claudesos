@@ -1,8 +1,8 @@
-# ClaudeSOS Lite (v0.6)
+# ClaudeSOS Lite (v0.7)
 
-零虚拟机、跨平台（Windows / macOS / Linux）的 Claude 账号环境隔离与防泄漏工作台。
+零虚拟机、跨平台（Windows / macOS / Linux）的 Claude 账号环境隔离与 12 项三态诊断工作台。
 
-与动辄数百 MB 的 QEMU / Linux 虚拟机方案不同，**ClaudeSOS Lite** 仅通过独立浏览器沙盒（`--user-data-dir`）、独立进程级 `mihomo` 端口（Fail-Closed 熔断）、DNS 零本地解析与独立 `CLAUDE_CONFIG_DIR` 实现进程与配置隔离——**不占虚拟机内存，Windows 免装发行版目录仅 ~19.6 MB**。
+与动辄数百 MB 的 QEMU / Linux 虚拟机方案不同，**ClaudeSOS Lite** 仅通过独立浏览器沙盒（`--user-data-dir`）、独立进程级 `mihomo` 端口（Fail-Closed 熔断）、DNS 零本地解析与独立 `CLAUDE_CONFIG_DIR` 实现进程与配置隔离——**不占虚拟机内存，Windows 免装发行版目录仅 ~19.25 MB**，并内置 12 项三态只读检查与 AI/群聊双报告导出。
 
 ---
 
@@ -28,9 +28,9 @@
 ## 快速使用
 
 ### 方式一：Windows 免装可执行版（无需 Python）
-前往 [claudesos.com/lite/](https://claudesos.com/lite/) 或 [GitHub Releases](https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.6.0) 下载 `ClaudeSOS_Lite_v0.6_OSS_win64.zip`，解压后双击 `ClaudeSOS_Lite.exe` 即可。
+前往 [claudesos.com/lite/](https://claudesos.com/lite/) 或 [GitHub Releases](https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.7.0) 下载 `ClaudeSOS_Lite_v0.7_OSS_win64.zip`（8.98 MB），解压后双击 `ClaudeSOS_Lite.exe` 即可。
 
-- **SHA-256 校验码**：`c10107a724eeebaea99906ff7b6a7f445321c7589416a786b21f5b4975c8a568`
+- **SHA-256 校验码**：`240fe53222dab7eac0835615d211e76b3217664546a83e465b111984aec9d901`
 - **SmartScreen 提示**：未购代码签名证书，首次运行若遇 Windows 蓝框拦截点「更多信息 → 仍要运行」即可，也可直接使用下方源码直跑。
 
 ### 方式二：macOS / Linux / 源码直跑（免 `git clone` 整仓，纯 Python 3.10+ 标准库）

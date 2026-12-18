@@ -4,19 +4,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ClaudeSOS — Claude 与 Claude Code 免费环境诊断及故障急救工具</title>
-  <meta name="description" content="Claude 用不了？先查一下问题出在哪里。ClaudeSOS 提供免费的网页在线检测、免安装本机只读诊断命令、一键生成脱敏 AI 排障与群聊求助报告，以及 Claude Code 403 排障、申诉与 Apple 内购退款指南。" />
+  <meta name="description" content="Claude 用不了？先查一下问题出在哪里。免费检测 Claude 与 Claude Code 运行环境，一键生成可交给 AI 或技术群友的脱敏排障报告。" />
   <link rel="canonical" href="https://claudesos.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ClaudeSOS" />
   <meta property="og:title" content="ClaudeSOS — Claude 与 Claude Code 免费环境诊断及故障急救工具" />
-  <meta property="og:description" content="免费 · 开源 · 只读 · 无需注册。先用网页或免安装终端命令查清问题，再一键生成脱敏排障报告发给 AI 或群友。" />
+  <meta property="og:description" content="免费检测 Claude 与 Claude Code 运行环境，一键生成可交给 AI 或技术群友的脱敏排障报告。" />
   <meta property="og:url" content="https://claudesos.com/" />
   <meta name="twitter:card" content="summary" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2.0" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/editorial.css?v=4.0" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3.0" />
+  <link rel="stylesheet" href="assets/v21.css?v=2.1" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -24,26 +21,34 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "注册 Claude 时弹出手机号验证，这个号还能用吗？",
+        "name": "Claude 403 就代表账号被封了吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "注册时要求验证手机号说明当前网络或设备环境不干净，建议直接放弃该账号并更换整套干净家宽环境重开。"
+          "text": "不一定。如果网页版可以正常对话、只有 Claude Code 终端报 403，常见原因是本地环境变量覆盖、代理未接管终端流量或使用了不支持地区的出口。"
         }
       },
       {
         "@type": "Question",
-        "name": "Claude 被封之后，Apple 订阅费怎么退？",
+        "name": "为什么检测正常仍然需要身份验证？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "通过 iPhone App Store 内购订阅的用户，可登录 reportaproblem.apple.com 申请退款。美区 PayPal 付款可原路退回，礼品卡付款退回 Apple ID 余额。"
+          "text": "网页端只能检查当前浏览器连接和公开特征，无法判断你的账号历史、付款方式、邮箱权重或服务端风控策略。任何第三方检测通过都不等于免验证承诺。"
         }
       },
       {
         "@type": "Question",
-        "name": "为什么使用 Claude 必须开启 Tun 模式并关闭 IPv6？",
+        "name": "网页检测和本机检测有什么区别？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "开启 Tun 模式可确保 Claude Code 终端与桌面端流量与浏览器走同一出口；关闭 IPv6 可防止本地公网 IPv6 绕过代理直连触发风控。"
+          "text": "网页检测无需安装，在浏览器内检查官方状态、连通性与基本网络特征；本机检测通过公开只读脚本进一步检查 Claude Code 安装路径、settings.json 配置与终端环境变量。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "工具会读取我的 API Key 吗？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "不会。在线检测与本机脚本默认纯只读，仅检查是否存在冲突变量名或配置键名，绝不读取、打印或上传 API Key、Token、Cookie、密码或邮箱。"
         }
       }
     ]
@@ -51,266 +56,245 @@
   </script>
 </head>
 <body>
-  <!-- Floating Pill Navigation -->
-  <div class="nav-shell">
-    <header class="site-header">
-      <a class="brand" href="#">
-        <img class="brand-icon" src="assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
-        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 环境诊断与急救</span>
+  <!-- Minimal Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="assets/favicon.svg?v=3.0" alt="ClaudeSOS" width="26" height="26" />
+        <span>ClaudeSOS</span>
       </a>
 
-      <nav class="site-nav" aria-label="主导航">
-        <a class="nav-link" href="#console">环境检测</a>
-        <a class="nav-link" href="#knowledge">故障急救</a>
-        <a class="nav-link" href="/lite/">桌面端 Lite</a>
-        <a class="nav-link" href="/mcp/">Skill / MCP</a>
-        <a class="nav-link" href="#status">线路参考</a>
-        <a class="nav-link" href="#contact">联系与支持</a>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-link" href="#triage">故障急救</a>
+        <a class="nav-link" href="#stage" data-switch-tab="local">开源工具</a>
+        <details class="nav-more" id="nav-more">
+          <summary>
+            更多
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="nav-more-menu">
+            <a href="/lite/">ClaudeSOS Lite 桌面端</a>
+            <a href="/mcp/">Skill 与 MCP 接口</a>
+            <a href="/changes/">更新日志</a>
+            <a href="/sources/">检测依据与边界</a>
+            <a href="/start/">套餐与路线参考</a>
+          </div>
+        </details>
       </nav>
 
-      <div class="nav-actions">
-        <button class="cmd-btn" type="button" data-search-open aria-label="搜索全站">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>快速检索</span>
-          <kbd class="kbd">/</kbd>
+      <div class="topbar-actions">
+        <button class="icon-btn" type="button" data-search-open aria-label="搜索排障指南">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="icon-btn-label">搜索</span>
+          <kbd>/</kbd>
         </button>
-        <button class="btn btn-glass btn-sm" type="button" data-jump-tab="diag">开始检测</button>
-        <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+        <a class="icon-btn" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" data-track="github_click">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
+          <span class="icon-btn-label">GitHub</span>
+        </a>
       </div>
-    </header>
-  </div>
+    </div>
+  </header>
 
   <main>
-    <!-- 1. V2.0 Hero + 3 Clear Entry Cards + Unified Doctor Console -->
-    <section class="hero" id="console">
+    <!-- Primary First-Screen Diagnostic Stage -->
+    <section class="hero-stage" id="stage">
       <div class="wrap">
-        <a class="hero-badge" href="/changes/">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span>ClaudeSOS V2.0 · 已取消主观风险评分，统一三态实测与 AI/群聊脱敏求助报告 →</span>
-        </a>
-
-        <h1 class="hero-h1">
-          Claude 用不了？<br />
-          先查一下问题出在哪里。
-        </h1>
-
-        <p class="hero-sub">
-          免费 · 开源 · 只读 · 无需注册。一键检测真实环境，生成可以直接交给 AI 和技术群友的脱敏排障报告。
-        </p>
-
-        <div class="hero-ctas">
-          <button class="btn btn-aurora" type="button" data-jump-tab="diag" data-auto-scan="1">免费在线检测 ↓</button>
-          <button class="btn btn-glass" type="button" data-jump-tab="cli">本机深度检测（免安装命令）</button>
+        <div class="hero-head">
+          <h1>Claude 用不了？<br />先查一下问题出在哪里。</h1>
+          <p class="hero-sub">免费检测 Claude 与 Claude Code 运行环境，生成可以交给 AI 或群友的脱敏排障报告。</p>
+          <div class="status-line" id="live-status-bar" aria-live="polite">
+            <span class="status-dot" id="live-status-dot" aria-hidden="true"></span>
+            <span id="live-status-text">正在确认 Claude 官方服务状态…</span>
+            <a href="https://status.claude.com/" target="_blank" rel="noopener noreferrer">查看详情 ↗</a>
+          </div>
         </div>
 
-        <div class="hero-choices" aria-label="按当前需要选择入口">
-          <button class="choice-card" type="button" data-jump-tab="diag">
-            <div>
-              <span class="choice-tag">01 · 环境检测</span>
-              <h2>🩺 环境检测</h2>
-              <p>检查出口 ASN、WebRTC、IPv6、Tun 网卡，以及 Claude Code 变量与 settings.json 冲突。</p>
-            </div>
-            <span class="choice-go">立即在线检测 ↓</span>
-          </button>
-
-          <button class="choice-card" type="button" data-jump-tab="sos">
-            <div>
-              <span class="choice-tag">02 · 故障急救</span>
-              <h2>🛟 故障急救</h2>
-              <p>403 / 无限登录排查、账号受限申诉模板、Apple 内购退款与本地旧缓存安全清场。</p>
-            </div>
-            <span class="choice-go">查看急救步骤 ↓</span>
-          </button>
-
-          <button class="choice-card choice-card-hi" type="button" data-jump-tab="cli">
-            <div>
-              <span class="choice-tag">03 · 开源工具</span>
-              <h2>🧰 开源工具</h2>
-              <p>免安装公开源码只读命令（doctor.py）、ClaudeSOS Lite 桌面端、Skill 与免登录 MCP。</p>
-            </div>
-            <span class="choice-go">获取终端命令与工具 ↓</span>
-          </button>
-        </div>
-
-        <div class="hero-subbar" aria-label="状态与说明">
-          <a href="https://status.claude.com/" target="_blank" rel="noreferrer">官方服务状态 ↗</a>
-          <span class="hero-subbar-dot" aria-hidden="true">·</span>
-          <a href="/sources/">检测依据与边界</a>
-          <span class="hero-subbar-dot" aria-hidden="true">·</span>
-          <a href="#privacy-note">隐私说明（默认只读）</a>
-          <span class="hero-subbar-dot" aria-hidden="true">·</span>
-          <a href="/start/">订阅与账号方案对比</a>
-        </div>
-
-        <!-- Floating Glass Doctor Console -->
-        <div class="console-frame">
-          <div class="console-bar">
-            <div class="console-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-
-            <div class="console-tabs" role="tablist">
-              <button class="ctab is-active" type="button" role="tab" data-ctab="diag">免费在线检测</button>
-              <button class="ctab" type="button" role="tab" data-ctab="cli">本机深度检测</button>
-              <button class="ctab" type="button" role="tab" data-ctab="sos">故障急救</button>
-            </div>
-
-            <div class="console-meta">只读 · 绝不虚构评分</div>
+        <div class="stage-box" id="diag-stage">
+          <div class="stage-tabs" role="tablist" aria-label="诊断模式">
+            <button class="stage-tab is-active" type="button" role="tab" aria-selected="true" data-ctab="online">在线检测</button>
+            <button class="stage-tab" type="button" role="tab" aria-selected="false" data-ctab="local">本机检测</button>
+            <button class="stage-tab" type="button" role="tab" aria-selected="false" data-ctab="rescue">故障急救</button>
           </div>
 
-          <div class="console-body">
-            <!-- Tab 1: Free Online Browser Check (3-State + Dual Sanitized Reports) -->
-            <div class="cpanel is-active" id="panel-diag">
-              <div class="env-auto-bar" id="env-auto-bar">
-                <div class="env-auto-head">
-                  <div class="env-auto-title">
-                    <span class="env-auto-badge">READ-ONLY</span>
-                    <strong>网页端实时环境体检</strong>
-                    <span class="env-auto-sub">实时核查 status.claude.com 状态、浏览器出口 ASN、WebRTC/IPv6 与时区特征（未知项明确标注）</span>
+          <div class="stage-body">
+            <!-- Panel 1: Online Check (Idle -> Scanning -> 3-Layer Result) -->
+            <div class="stage-panel is-active" id="panel-online" role="tabpanel">
+              <!-- State A: Ready / Speedtest-Style Lifebuoy Launchpad -->
+              <div class="go-wrap" id="view-idle">
+                <div class="go-ring-shell">
+                  <div class="go-ring-halo" aria-hidden="true"></div>
+                  <svg class="go-ring-svg" viewBox="0 0 180 180" aria-hidden="true">
+                    <circle cx="90" cy="90" r="82" fill="none" stroke="#E5E7EB" stroke-width="5" />
+                    <g transform="rotate(45 90 90)" stroke="#F45D35" stroke-width="5" stroke-linecap="butt" fill="none">
+                      <path d="M 90 8 A 82 82 0 0 1 118 13" />
+                      <path d="M 172 90 A 82 82 0 0 1 167 118" />
+                      <path d="M 90 172 A 82 82 0 0 1 62 167" />
+                      <path d="M 8 90 A 82 82 0 0 1 13 62" />
+                    </g>
+                  </svg>
+                  <button class="go-btn" type="button" id="go-start-btn">
+                    <span>开始检测</span>
+                  </button>
+                </div>
+
+                <div class="go-meta">无需注册 · 免费开源 · 只读检测</div>
+
+                <button class="link-action" type="button" id="btn-sample-report">
+                  查看示例报告
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+              </div>
+
+              <!-- State B: Real-Time Scanning Progress -->
+              <div class="scan-wrap" id="view-scanning" hidden aria-live="polite">
+                <div class="scan-head">
+                  <svg class="scan-spinner" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="#E5E7EB" stroke-width="4" />
+                    <circle class="scan-spinner-arc" cx="24" cy="24" r="20" fill="none" stroke="#F45D35" stroke-width="4" stroke-linecap="round" stroke-dasharray="46 80" />
+                  </svg>
+                  <div>
+                    <p class="scan-title" id="scan-current-title">正在检查官方服务状态……</p>
+                    <p class="scan-sub">仅读取当前公开网络特征与官方状态，不保存任何个人数据</p>
                   </div>
-                  <div class="env-auto-actions">
-                    <button class="btn btn-aurora btn-sm" type="button" id="env-scan-btn">开始在线检测</button>
-                  </div>
                 </div>
 
-                <div class="doctor-symptom-row" id="doctor-symptom-group">
-                  <span class="doctor-symptom-lbl">你遇到的情况（用于填入下方求助报告）：</span>
-                  <button class="doctor-sym-pill is-active" type="button" data-symptom="网页正常，Claude Code 报 403 或反复要求登录">Claude Code 403 / 无限登录</button>
-                  <button class="doctor-sym-pill" type="button" data-symptom="网页版打不开、报错或弹出手机/KYC 验证">网页打不开 / 弹验证</button>
-                  <button class="doctor-sym-pill" type="button" data-symptom="账号提示被限制或需要办理 Apple 内购退款">账号受限 / 需退款</button>
-                  <button class="doctor-sym-pill" type="button" data-symptom="日常使用前检查当前网络与代理环境">日常环境排查</button>
-                </div>
+                <ul class="scan-steps" id="scan-steps">
+                  <li class="scan-step" data-step="status">
+                    <span>检查官方服务状态</span>
+                    <span class="scan-step-state">等待中</span>
+                  </li>
+                  <li class="scan-step" data-step="conn">
+                    <span>测试网络连接与延迟</span>
+                    <span class="scan-step-state">等待中</span>
+                  </li>
+                  <li class="scan-step" data-step="browser">
+                    <span>识别浏览器网络环境</span>
+                    <span class="scan-step-state">等待中</span>
+                  </li>
+                  <li class="scan-step" data-step="report">
+                    <span>生成脱敏排障摘要</span>
+                    <span class="scan-step-state">等待中</span>
+                  </li>
+                </ul>
+              </div>
 
-                <div class="doctor-summary-bar" id="doctor-summary-bar" hidden>
-                  <div class="doctor-summary-title">ClaudeSOS 在线环境检查完成</div>
-                  <div class="doctor-summary-counts" id="doctor-summary-counts"></div>
-                </div>
-
-                <div class="env-auto-grid" id="env-scan-results" hidden aria-live="polite"></div>
-
-                <div class="doctor-report-panel" id="doctor-report-panel" hidden>
-                  <div class="doctor-report-head">
+              <!-- State C: 3-Layer Actionable Results -->
+              <div id="view-result" hidden aria-live="polite">
+                <!-- Layer 1: Overall Conclusion -->
+                <div class="result-conclusion" id="result-conclusion">
+                  <div class="result-concl-main">
+                    <span class="result-concl-icon" id="concl-icon" aria-hidden="true"></span>
                     <div>
-                      <strong style="font-size:14px; color:var(--ink);">一键生成脱敏排障报告（先预览、不自动覆盖剪贴板）</strong>
-                    </div>
-                    <div class="doctor-report-actions">
-                      <button class="btn btn-aurora btn-sm" type="button" id="btn-preview-ai">📋 复制给 AI</button>
-                      <button class="btn btn-glass btn-sm" type="button" id="btn-preview-group">💬 生成群聊求助报告</button>
-                      <button class="btn btn-glass btn-sm" type="button" id="doctor-report-confirm-copy" hidden>确认复制到剪贴板</button>
+                      <p class="result-concl-title" id="concl-title"></p>
+                      <p class="result-concl-desc" id="concl-desc"></p>
                     </div>
                   </div>
-                  <pre class="doctor-report-pre" id="doctor-report-pre" hidden></pre>
-                  <p class="doctor-report-note">已过滤完整 IP 地址、账号邮箱、API Key 与 Cookie；群聊求助报告不含任何推广链接或广告文案。</p>
+                  <button class="btn btn-primary btn-sm" type="button" id="concl-action-btn"></button>
                 </div>
 
-                <div class="env-verify-bar" id="env-verify-bar" hidden>
-                  <span class="env-verify-lbl">第三方 IP 库交叉复核（浏览器仅能初筛 ASN）：</span>
-                  <a class="env-verify-link" href="https://ippure.com/" target="_blank" rel="noreferrer">IPPure ↗</a>
-                  <a class="env-verify-link" id="env-link-scam" href="https://scamalytics.com/" target="_blank" rel="noreferrer">Scamalytics ↗</a>
-                  <a class="env-verify-link" href="https://www.ipqualityscore.com/" target="_blank" rel="noreferrer">IPQS ↗</a>
-                  <a class="env-verify-link" href="/ip-check/">9 大工具说明 →</a>
+                <!-- Layer 2: Compact Expandable Checklist -->
+                <div class="result-list-head">
+                  <h2>检测结果</h2>
+                  <button class="rescan-btn" type="button" id="rescan-btn">
+                    重新检测
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  </button>
                 </div>
 
-                <div class="env-next-box" id="env-next-box" hidden aria-live="polite"></div>
+                <div class="result-rows" id="result-rows"></div>
 
-                <p class="env-auto-note">浏览器沙盒无法读取本机终端变量、Tun 网卡与 <code>~/.claude/settings.json</code>。如果你正在排查 <strong>Claude Code</strong> 问题，请点击上方「本机深度检测」。</p>
+                <!-- Layer 3: Report Actions (AI Primary, Group Secondary) -->
+                <div class="report-cta-bar">
+                  <div class="report-cta-btns">
+                    <button class="btn btn-primary" type="button" id="btn-ai-report">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      复制给 AI
+                    </button>
+                    <button class="btn btn-outline" type="button" id="btn-group-report">生成群聊求助报告</button>
+                  </div>
+                  <span class="report-cta-note">先预览再复制，已过滤敏感信息与推广内容</span>
+                </div>
               </div>
             </div>
 
-            <!-- Tab 2: Zero-Install CLI Command + Open-Source Tools -->
-            <div class="cpanel" id="panel-cli">
-              <div class="env-auto-bar">
-                <div class="env-auto-head">
-                  <div class="env-auto-title">
-                    <span class="env-auto-badge">OPEN-SOURCE CLI</span>
-                    <strong>免安装终端只读诊断（ClaudeSOS Doctor）</strong>
-                    <span class="env-auto-sub">100% Python 标准库，公开源码允许先预览再运行；查全 12 项并交互输出 AI / 群聊脱敏报告</span>
-                  </div>
-                  <div class="env-auto-actions">
-                    <a class="btn btn-glass btn-sm" href="/doctor.py" target="_blank" rel="noreferrer">预览 doctor.py 源码 ↗</a>
-                    <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/blob/main/lite/diagnose_core.py" target="_blank" rel="noreferrer">GitHub 源码 ↗</a>
-                  </div>
-                </div>
+            <!-- Panel 2: Local Deep Check (Zero-Mystery Transparent CLI + Lite Fallback) -->
+            <div class="stage-panel" id="panel-local" role="tabpanel">
+              <p class="local-intro">检查网页无法读取的 Claude Code 安装路径、认证冲突及本机配置问题。</p>
 
-                <div style="margin-top:14px;">
-                  <div class="cli-os-tabs" role="tablist">
-                    <button class="cli-os-tab is-active" type="button" data-os-tab="win">Windows (PowerShell)</button>
-                    <button class="cli-os-tab" type="button" data-os-tab="unix">macOS / Linux (终端)</button>
-                  </div>
-
-                  <div class="cli-cmd-panel" data-os-panel="win">
-                    <div class="code-box" style="margin:0;">
-                      <div class="code-box-head">
-                        <span>先下载到临时目录，可随时打开核对源码再执行（纯只读、不改配置）</span>
-                        <button class="btn btn-aurora btn-sm" type="button" data-copy-code>复制命令</button>
-                      </div>
-                      <pre>curl.exe -fsSL https://claudesos.com/doctor.py -o $env:TEMP\claudesos_doctor.py; python $env:TEMP\claudesos_doctor.py</pre>
-                    </div>
-                  </div>
-
-                  <div class="cli-cmd-panel" data-os-panel="unix" hidden>
-                    <div class="code-box" style="margin:0;">
-                      <div class="code-box-head">
-                        <span>先下载到 /tmp，可先用 cat 查看源码再运行（纯只读、不改配置）</span>
-                        <button class="btn btn-aurora btn-sm" type="button" data-copy-code>复制命令</button>
-                      </div>
-                      <pre>curl -fsSL https://claudesos.com/doctor.py -o /tmp/claudesos_doctor.py && python3 /tmp/claudesos_doctor.py</pre>
-                    </div>
-                  </div>
-                </div>
-
-                <p class="env-auto-note">
-                  <strong>检查覆盖：</strong>官方服务状态、<code>claude.ai / api</code> 延迟、IPv4/IPv6、Tun 网卡、<code>HTTP_PROXY / NO_PROXY</code> 本地回调、浏览器/终端代理差异、<code>claude</code> 版本与多路径冲突、<code>settings.json</code> 覆盖、<code>ANTHROPIC_*</code> 变量名（绝不读取密钥值）。跑完后按提示输入 <code>1</code> 或 <code>2</code> 预览对应脱敏报告，或直接加 <code>--format ai</code> / <code>--format group</code>。
-                </p>
+              <div class="os-switch" id="local-os-switch" role="tablist" aria-label="选择操作系统">
+                <button class="os-btn is-active" type="button" data-os="windows">Windows</button>
+                <button class="os-btn" type="button" data-os="macos">macOS</button>
+                <button class="os-btn" type="button" data-os="linux">Linux</button>
               </div>
 
-              <div class="diag-helper-box">
+              <div class="local-steps">
                 <div>
-                  <strong>需要图形界面、电脑没装 Python，或要多账号独立沙盒隔离？</strong>
-                  <p>可使用开源桌面工作台 <b>ClaudeSOS Lite</b>（Win 免装版约 9.1MB，内置三态 Doctor 诊断与独立浏览器防漏隔离）或接入 <b>Skill / MCP</b>。</p>
+                  <div class="local-step-lbl">第一步</div>
+                  <div class="local-step-txt" id="local-step1-text">打开 PowerShell 终端</div>
                 </div>
-                <div class="diag-helper-actions">
-                  <a class="btn btn-aurora btn-sm" href="/lite/">查看 ClaudeSOS Lite →</a>
-                  <a class="btn btn-glass btn-sm" href="/mcp/">安装 Skill / MCP →</a>
-                  <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/download/v0.6.0/ClaudeSOS_Lite_v0.6_OSS_win64.zip" target="_blank" rel="noreferrer">Win 免装版 ↓</a>
+
+                <div>
+                  <div class="local-step-lbl">第二步 · 复制下面的命令并运行</div>
+                  <div class="cmd-box">
+                    <pre id="local-cmd-pre">curl.exe -fsSL https://claudesos.com/doctor.py -o $env:TEMP\claudesos_doctor.py; python $env:TEMP\claudesos_doctor.py</pre>
+                    <button class="cmd-copy" type="button" id="local-cmd-copy">复制命令</button>
+                  </div>
+                  <p class="local-trust-note" id="local-dep-note">
+                    命令会下载公开只读脚本 <code>doctor.py</code> 到系统临时目录并调用本机 <strong>Python 3</strong> 运行（需本机已装 Python 3，无需安装第三方依赖库）。默认纯只读，不会修改配置文件，也不会自动写入剪贴板。
+                  </p>
                 </div>
+
+                <div>
+                  <div class="local-step-lbl">第三步</div>
+                  <div class="local-step-txt">查看终端输出结果，按提示输入 1 或 2 生成脱敏排障报告</div>
+                </div>
+              </div>
+
+              <div class="local-links">
+                <a href="/doctor.py" target="_blank" rel="noopener noreferrer">查看完整源码 (doctor.py) ↗</a>
+                <a href="/mcp/">查看使用说明与 Skill / MCP ↗</a>
+                <a href="https://github.com/jianhong180-netizen/claudesos/blob/main/lite/diagnose_core.py" target="_blank" rel="noopener noreferrer">GitHub 源码审查 ↗</a>
+              </div>
+
+              <div class="local-lite-bar">
+                <span>不习惯使用命令行，或电脑没有安装 Python？</span>
+                <a class="btn btn-outline btn-sm" href="/lite/" data-track="lite_download_click">下载 ClaudeSOS Lite</a>
               </div>
             </div>
 
-            <!-- Tab 3: 4-Step SOS Triage -->
-            <div class="cpanel" id="panel-sos">
-              <div class="sos-grid">
-                <a class="sos-step" href="/claude-code-errors/">
-                  <div class="sos-step-n">STEP 01 · 先排假封号</div>
-                  <h4>网页能用但终端报 403 / 无限登录</h4>
-                  <p>九成是代理没开 Tun、<code>NO_PROXY</code> 缺 localhost 或 <code>ANTHROPIC_*</code> 覆盖变量，先跑本机只读命令核对。</p>
-                  <span>看 Claude Code 排障手册 →</span>
+            <!-- Panel 3: Quick Emergency Triage -->
+            <div class="stage-panel" id="panel-rescue" role="tabpanel">
+              <p class="local-intro">根据当前提示选择对应排障与止损路径：</p>
+              <div class="rescue-mini-list">
+                <a class="rescue-mini-item" href="/claude-code-errors/" data-track="rescue_guide_click">
+                  <div>
+                    <strong>网页能用，终端 Claude Code 报 403 或无限登录</strong>
+                    <span>排查环境变量冲突、localhost 回调与终端代理接管</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </a>
-                <a class="sos-step" href="/appeal/">
-                  <div class="sos-step-n">STEP 02 · 导数据与申诉</div>
-                  <h4>先抢救记录，再按情况申诉</h4>
-                  <p>确认 Disabled 后可先登 <code>claude.ai/restricted</code> 导出数据；干净环境误封可提交一次简明英文复核。</p>
-                  <span>打开英文申诉模板 →</span>
+                <a class="rescue-mini-item" href="/kyc/" data-track="rescue_guide_click">
+                  <div>
+                    <strong>注册或登录弹出手机号验证 / 身份核验</strong>
+                    <span>分清临时拦截与账号停用，避免反复触发二次关联</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </a>
-                <a class="sos-step" href="/apple-refund/">
-                  <div class="sos-step-n">STEP 03 · 申请 Apple 退款</div>
-                  <h4>iPhone 内购订阅及时止损</h4>
-                  <p>通过美区 App Store 订阅的用户，申诉无果可通过 <code>reportaproblem.apple.com</code> 申请退款。</p>
-                  <span>看 Apple 退款流程 →</span>
+                <a class="rescue-mini-item" href="/appeal/" data-track="rescue_guide_click">
+                  <div>
+                    <strong>账号提示已被限制，导出记录与提交英文申诉</strong>
+                    <span>先通过 claude.ai/restricted 导出对话，再按情况提交复核</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </a>
-                <a class="sos-step" href="/cleanup/">
-                  <div class="sos-step-n">STEP 04 · 备份并安全清场</div>
-                  <h4>准备换新号时先隔离残留</h4>
-                  <p>先备份 <code>CLAUDE.md</code>、<code>skills</code> 与配置，再清理旧认证目录、浏览器 Cookie 与系统凭据。</p>
-                  <span>复制清场命令 →</span>
+                <a class="rescue-mini-item" href="/apple-refund/" data-track="rescue_guide_click">
+                  <div>
+                    <strong>订阅费止损与 Apple 内购退款流程</strong>
+                    <span>reportaproblem.apple.com 退款步骤及不同付款方式退路</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </a>
-              </div>
-              <div class="sos-quick-bar">
-                <span>更多急救专题：</span>
-                <div class="sos-quick-links">
-                  <a class="env-verify-link" href="/kyc/">手机号与 Persona KYC 分诊 →</a>
-                  <a class="env-verify-link" href="/ios-subscribe/">美区 Apple 内购指南 →</a>
-                  <a class="env-verify-link" href="/refund-risk/">不同付款方式退路对比 →</a>
-                  <a class="env-verify-link" href="/cases/">5 类正反案例复盘 →</a>
-                </div>
               </div>
             </div>
           </div>
@@ -318,305 +302,231 @@
       </div>
     </section>
 
-    <!-- 2. Open-Source & Self-Help Guides Hub -->
-    <section class="section" id="knowledge" style="padding-top: 24px;">
+    <!-- Section 2: 6 Common Scenarios -->
+    <section class="section" id="triage">
       <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <h2 class="sec-h2">防封与急救知识库</h2>
-            <p class="sec-sub">按场景筛选，点击卡片即刻弹出实战要点、申诉模板与清理命令。</p>
-          </div>
-          <button class="btn btn-glass btn-sm" type="button" data-search-open>按 / 搜索全部内容</button>
-        </div>
+        <h2 class="sec-title">你遇到了什么问题？</h2>
+        <p class="sec-sub">选择最接近的情况，直接进入对应的排障或止损方案。</p>
 
-        <div class="kb-filters" id="kb-filters">
-          <button class="kb-pill is-active" type="button" data-cat="all">全部精选</button>
-          <button class="kb-pill" type="button" data-cat="open">开号与订阅</button>
-          <button class="kb-pill" type="button" data-cat="env">环境与防封</button>
-          <button class="kb-pill" type="button" data-cat="sos">封号自救</button>
-          <button class="kb-pill" type="button" data-cat="faq">高频避坑</button>
-        </div>
-
-        <div class="kb-grid" id="kb-grid">
-          <a class="kb-item" data-cat="open" href="/beginner/">
-            <div><span class="kb-cat">7-STEP CHECKLIST</span><h4>小白照抄版（可打勾自检清单）</h4><p>0 基础照抄 7 步，自动保存勾选进度，开号前排清高危环境变量与漏连隐患。</p></div>
-            <span class="kb-go">开始打勾 →</span>
-          </a>
-          <a class="kb-item" data-cat="open" href="/ios-subscribe/">
-            <div><span class="kb-cat">IOS BILLING</span><h4>iPhone 美区 Apple ID 内购步骤</h4><p>免税州地址、美区 PayPal 绑内购与 72 小时购买限制处理。</p></div>
-            <span class="kb-go">阅读全文 →</span>
-          </a>
-          <a class="kb-item" data-cat="sos" href="/apple-refund/">
-            <div><span class="kb-cat">APPLE REFUND</span><h4>账号被封后 Apple 订阅费退款</h4><p>reportaproblem.apple.com 退款原因选择与 PayPal / 礼品卡到账区别。</p></div>
-            <span class="kb-go">查看教程 →</span>
-          </a>
-          <a class="kb-item" data-cat="open" href="/kyc/">
-            <div><span class="kb-cat">KYC &amp; PHONE</span><h4>弹手机号验证 / Persona KYC 怎么处理</h4><p>4 大高危风控触发节点解析、弃号止损判断与 24 小时静置对策。</p></div>
-            <span class="kb-go">阅读全文 →</span>
-          </a>
-          <a class="kb-item" data-cat="env" href="/ip-check/">
-            <div><span class="kb-cat">IP AUDIT TIER LIST</span><h4>9 大美国 IP 检测工具天梯榜</h4><p>别只信 Ping0！IPQS / Scamalytics / IPPure / TrustIP / BrowserLeaks 实战横评。</p></div>
-            <span class="kb-go">查看红黑榜 →</span>
-          </a>
-          <a class="kb-item" data-cat="faq" href="/claude-code-errors/">
-            <div><span class="kb-cat">DEV GUIDE</span><h4>Claude Code 403 / 429 报错速查</h4><p>解决终端与浏览器出口不一致导致的 403 / 429 与异常封禁问题。</p></div>
-            <span class="kb-go">查看手册 →</span>
-          </a>
-
-          <a class="kb-item is-collapsed" data-cat="open" href="/start/">
-            <div><span class="kb-cat">PLANS &amp; RELAY</span><h4>Pro / Max / Ultra 套餐与中转站避坑</h4><p>官方档位真实额度对比，拆解中转站降智与隐私隐患。</p></div>
-            <span class="kb-go">查看对比 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="open" href="/compare/">
-            <div><span class="kb-cat">MODEL COMPARE</span><h4>Opus 5.5 vs GPT-6.3 vs Gemini 4 工具</h4><p>按编程/研究场景测算三家 $200 档套餐与 DeepSeek V4.1 真实性价比与缓存损耗。</p></div>
-            <span class="kb-go">打开测算工具 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="open" href="/gift-card/">
-            <div><span class="kb-cat">GIFT CARD</span><h4>美区礼品卡哪里买不踩黑卡</h4><p>第三方断货后的替代方案：Apple Store App + Apple Pay 小额实测。</p></div>
-            <span class="kb-go">阅读全文 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="env" href="/ip/">
-            <div><span class="kb-cat">RESIDENTIAL IP</span><h4>家宽 IP 选型与中转配置评测</h4><p>NodeMach vs CliProxy 实测对比，以及 DMIT / 搬瓦工中转搭配方式。</p></div>
-            <span class="kb-go">阅读全文 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="env" href="/tun-ipv6/">
-            <div><span class="kb-cat">TUN &amp; IPV6</span><h4>为什么 Tun 必开、IPv6 必关</h4><p>堵死 Claude Code 终端直连与本地 IPv6 裸奔两大头号泄漏源。</p></div>
-            <span class="kb-go">阅读全文 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="sos" href="/appeal/">
-            <div><span class="kb-cat">APPEAL TEMPLATE</span><h4>官方英文申诉模板（一键复制）</h4><p>内置简洁礼貌的英文申诉信，附误封判断与避坑提醒。</p></div>
-            <span class="kb-go">打开模板 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="sos" href="/cleanup/">
-            <div><span class="kb-cat">CLEANUP CLI</span><h4>换号前彻底清理本地残留命令</h4><p>macOS / Windows 一键清理 Claude Code、桌面端缓存与凭据命令。</p></div>
-            <span class="kb-go">复制命令 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="env" href="/ban-waves/">
-            <div><span class="kb-cat">BAN WAVES</span><h4>2024–2026 历次封号潮复盘档案</h4><p>拆解机场段清洗、黑卡连坐与 Persona 强校验 4 大高频诱因。</p></div>
-            <span class="kb-go">查看复盘 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="env" href="/changes/">
-            <div><span class="kb-cat">CHANGELOG</span><h4>风控变化与更新日志（持续追踪）</h4><p>同步 X / Reddit / GitHub 最新风控策略、403 排查与渠道状态。</p></div>
-            <span class="kb-go">查看日志 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="env" href="/sources/">
-            <div><span class="kb-cat">SOURCES &amp; BOUNDARIES</span><h4>结论依据与样本边界说明</h4><p>集中列出 Anthropic 官方条款、论文实证、AFF 披露与实测前提边界。</p></div>
-            <span class="kb-go">查看出处 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="sos" href="/cases/">
-            <div><span class="kb-cat">CASE PATTERNS</span><h4>正反封号案例模式复盘</h4><p>拆解 5 类典型触发路径：哪些值得申诉恢复，哪些直接退款重开。</p></div>
-            <span class="kb-go">看正反案例 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="open" href="/us-tax-free/">
-            <div><span class="kb-cat">US TAX-FREE TOOL</span><h4>美区 5 大免税州税率与邮编自检</h4><p>对比加州/纽约每年税差，一键配对 OR/DE/NH 标准城市邮编，避开 AK 地方税坑。</p></div>
-            <span class="kb-go">打开自检 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="sos" href="/refund-risk/">
-            <div><span class="kb-cat">REFUND &amp; RISK</span><h4>被封亏损与不同付款退路计算</h4><p>算清虚拟卡、国内卡直付、礼品卡与美区 PayPal 内购被封后各能追回多少钱。</p></div>
-            <span class="kb-go">算算退路 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="faq" href="/antigravity-ineligible/">
-            <div><span class="kb-cat">ANTIGRAVITY FIX</span><h4>Antigravity 提示账号不合格排查</h4><p>挂了美国节点仍报 Not Eligible？查 Google 条款归属地、年龄确认与 Reset Onboarding。</p></div>
-            <span class="kb-go">打开排查 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="faq" href="/gemini-region-error/">
-            <div><span class="kb-cat">GEMINI ULTRA FIX</span><h4>Gemini 地区不支持 / 家庭组失效</h4><p>排查 Google AI Ultra 家庭组子号锁权限、账单地区冲突与强制同步权益技巧。</p></div>
-            <span class="kb-go">打开排查 →</span>
-          </a>
-          <a class="kb-item is-collapsed" data-cat="faq" href="/chatgpt-unusual-activity/">
-            <div><span class="kb-cat">OPENAI FIX</span><h4>ChatGPT Unusual activity / 停用</h4><p>解决机房 IP 拦截、Unable to verify 死循环与 Stripe 年龄停用申诉入口。</p></div>
-            <span class="kb-go">打开排查 →</span>
-          </a>
-          <button class="kb-item is-collapsed" type="button" data-cat="env" data-qa="risk-control">
-            <div><span class="kb-cat">CHECKLIST</span><h4>登录前 7 步环境自检清单</h4><p>WebRTC、DNS、时区、出口一致性逐项核对，登录付费号前必看。</p></div>
-            <span class="kb-go">速览清单 →</span>
-          </button>
-          <button class="kb-item is-collapsed" type="button" data-cat="faq" data-qa="faq-01">
-            <div><span class="kb-cat">FAQ 01</span><h4>注册弹手机号验证，还能用吗？</h4><p>能弹这一步说明环境已被记了一笔，不要强行接码，直接弃号换环境。</p></div>
-            <span class="kb-go">查看结论 →</span>
-          </button>
-          <button class="kb-item is-collapsed" type="button" data-cat="faq" data-qa="faq-13">
-            <div><span class="kb-cat">FAQ 02</span><h4>用指纹浏览器注册 Claude 行不行？</h4><p>误区揭秘：指纹浏览器的底层伪造特征比真实电脑更明显，更容易触发风控。</p></div>
-            <span class="kb-go">查看结论 →</span>
-          </button>
-        </div>
-        <div class="kb-more-wrap" id="kb-more-wrap">
-          <button class="btn btn-glass btn-sm" type="button" id="kb-expand-btn">展开全部 24 篇专题与常见问题 ▾</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Verified Channel & Practice Status Table -->
-    <section class="section" id="status" style="padding-top: 24px;">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <h2 class="sec-h2">最近实测状态表</h2>
-            <p class="sec-sub">渠道、家宽线路与操作做法的最新核对结论，随风控变化更新；部分线路链接含推广返佣，实际风险请自行评估。</p>
-          </div>
-        </div>
-
-        <div class="st-table-wrap">
-          <table class="st-table">
-            <thead>
-              <tr>
-                <th style="width: 112px;">状态</th>
-                <th style="width: 280px;">渠道 / 做法</th>
-                <th>实测说明</th>
-                <th style="width: 120px;">最近核对</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="st-pill st-ok">能用</span></td>
-                <td><span class="st-name"><a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a></span></td>
-                <td>基本很少弹 KYC；预算够直接用它，开号和主力长期使用都稳</td>
-                <td class="st-date">2026-12-10</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-ok">能用</span></td>
-                <td><span class="st-name"><a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> · <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 做中转</span></td>
-                <td>只做加速中转，不当落地出口；先看 DMIT 是否有货，没有再选搬瓦工</td>
-                <td class="st-date">2026-12-10</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-cond">有条件</span></td>
-                <td><span class="st-name"><a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy 家宽 ↗</a></span></td>
-                <td>价格便宜，但仍有一定弹 KYC 概率；预算紧、只用 Pro 可尝试</td>
-                <td class="st-date">2026-12-10</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-ok">能用</span></td>
-                <td><span class="st-name">美区 PayPal 绑美区 Apple ID 内购</span></td>
-                <td>付款最佳实践；账号被封后向 Apple 申请退款，钱可直接退回 PayPal</td>
-                <td class="st-date">2026-12-10</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-ok">能用</span></td>
-                <td><span class="st-name">Apple Store App + Apple Pay 买礼品卡</span></td>
-                <td>近期社区反馈成功率最高，首次充值建议先小额试水</td>
-                <td class="st-date">2026-12-08</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-bad">断货</span></td>
-                <td><span class="st-name">Pockyt Shop、SEAGM、币安礼品卡</span></td>
-                <td>12 月 4 日起第三方礼品卡渠道集中断货</td>
-                <td class="st-date">2026-12-04</td>
-              </tr>
-              <tr>
-                <td><span class="st-pill st-bad">高危</span></td>
-                <td><span class="st-name">机房 IP 直出 / 闲鱼低价礼品卡 / 弹手机还强用</span></td>
-                <td>触发风控与黑卡连坐概率极高，切勿拿主力号与美区 Apple ID 冒险</td>
-                <td class="st-date">2026-12-09</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Privacy & Scope Boundary Note -->
-    <section class="section" id="privacy-note" style="padding-top: 24px;">
-      <div class="wrap">
-        <div class="bento-card">
-          <h2 class="sec-h2" style="margin-bottom:8px;">隐私声明与诊断边界</h2>
-          <p class="sec-sub" style="margin-bottom:12px;">ClaudeSOS 是独立第三方开源技术支持工具，与 Anthropic 无隶属、赞助或授权关系。</p>
-          <ul style="margin:0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.85;">
-            <li><strong>默认纯只读：</strong>网页和免安装命令均不修改代理配置、不自动覆盖剪贴板，绝不读取、索要或存储你的账号、密码、Cookie、API Key 明文与验证码。</li>
-            <li><strong>透明边界：</strong>只展示实际检测到的数据；本机与浏览器无法判断的项目（账号是否被限制、实际账单归属、IP 历史并发数）一律明确标为 <code>⚪ 未检测或无法判断</code>，不做封号概率预测或免验证承诺。</li>
-            <li><strong>商业独立：</strong>下方部分线路/VPS 链接含透明披露的推广返佣，但任何商业合作不参与、不影响诊断结果与排序逻辑（详见 <a href="/sources/" style="color:var(--indigo); text-decoration:underline;">结论依据与边界 →</a>）。</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Aurora Contact & 86ai.net Store Hub -->
-    <section class="section" id="contact" style="padding-top: 20px;">
-      <div class="wrap">
-        <div class="hub-card">
-          <div>
-            <h2 class="hub-h2">维护与交流</h2>
-            <p class="hub-sub">
-              站内指南和自检脚本已经覆盖了大部分基础问题。如果想省去折腾、直接对接稳定可用方案，可以加我微信号 <strong>72627</strong>；自助选购直接去 <strong>86ai.net</strong>。
-            </p>
-            <div class="hub-actions">
-              <button class="btn btn-glass" type="button" data-wechat-open data-wx-src="home_contact">微信号：72627</button>
-              <a class="btn btn-aurora" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=home_contact" target="_blank" rel="noopener">86ai.net 自助选方案 ↗</a>
-              <a class="btn btn-glass" href="https://t.me/+yzhnVUBsHeRlNGIx" target="_blank" rel="noreferrer">TG 交流群 ↗</a>
-              <button class="btn btn-glass" type="button" id="copy-site-btn">复制本站链接</button>
+        <div class="triage-grid">
+          <a class="triage-item" href="/kyc/" data-track="rescue_guide_click">
+            <span class="triage-ic" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <div>
+              <h3>Claude 无法登录</h3>
+              <p>弹出手机号验证、Persona 身份核验或地区不支持提示</p>
             </div>
-          </div>
+          </a>
 
-          <div class="hub-right">
-            <div class="qr-glass">
-              <img src="assets/tg-qr.svg?v=2.0" alt="ClaudeSOS Telegram 交流群二维码" />
-              <div class="qr-cap">Telegram 扫码加入交流群</div>
+          <a class="triage-item" href="/claude-code-errors/" data-track="rescue_guide_click">
+            <span class="triage-ic" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            </span>
+            <div>
+              <h3>Claude Code 403</h3>
+              <p>网页能正常对话，终端命令报 403 或 Request not allowed</p>
             </div>
-          </div>
+          </a>
+
+          <a class="triage-item" href="/claude-code-errors/" data-track="rescue_guide_click">
+            <span class="triage-ic" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </span>
+            <div>
+              <h3>Claude Code 反复要求登录</h3>
+              <p>浏览器授权完成但终端一直回到 /login 或 OAuth 超时</p>
+            </div>
+          </a>
+
+          <a class="triage-item" href="/appeal/" data-track="rescue_guide_click">
+            <span class="triage-ic" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            </span>
+            <div>
+              <h3>Claude 账号受限</h3>
+              <p>导出历史对话记录、判断申诉机会与英文申诉模板</p>
+            </div>
+          </a>
+
+          <a class="triage-item" href="/apple-refund/" data-track="rescue_guide_click">
+            <span class="triage-ic" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            </span>
+            <div>
+              <h3>Claude 订阅与退款</h3>
+              <p>美区 Apple ID 内购退款流程与不同付款方式亏损边界</p>
+            </div>
+          </a>
+
+          <a class="triage-item" href="/cleanup/" data-track="rescue_guide_click">
+            <span class="triage-ic" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <div>
+              <h3>Claude Code 配置异常</h3>
+              <p>检查 settings.json 覆盖、代理变量冲突与安全备份清理</p>
+            </div>
+          </a>
+        </div>
+
+        <div class="all-guides-bar">
+          <button class="link-action" type="button" id="all-guides-toggle" aria-expanded="false" aria-controls="all-guides-drawer">
+            查看全部排障指南
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <a class="link-action" href="/mcp/">Skill 与 MCP 接口 →</a>
+        </div>
+
+        <!-- Preserved full SEO index drawer (all existing valid URLs accessible cleanly) -->
+        <nav class="all-guides-drawer" id="all-guides-drawer" hidden aria-label="全部排障专题索引">
+          <a href="/beginner/">新手 7 步防封自检清单 <span>/beginner/</span></a>
+          <a href="/start/">Pro / Max / Ultra 与中转对比 <span>/start/</span></a>
+          <a href="/compare/">大模型旗舰套餐对比工具 <span>/compare/</span></a>
+          <a href="/lite/">ClaudeSOS Lite 轻量隔离工作台 <span>/lite/</span></a>
+          <a href="/mcp/">本机体检 Skill 与免登录 MCP <span>/mcp/</span></a>
+          <a href="/claude-code-errors/">Claude Code 403 / 429 报错手册 <span>/claude-code-errors/</span></a>
+          <a href="/tun-ipv6/">Tun 模式与关闭 IPv6 配置指南 <span>/tun-ipv6/</span></a>
+          <a href="/ip/">住宅网络与中转链式代理配置 <span>/ip/</span></a>
+          <a href="/ip-check/">9 大美国 IP 检测工具交叉对比 <span>/ip-check/</span></a>
+          <a href="/ios-subscribe/">iPhone 美区 Apple ID 内购指南 <span>/ios-subscribe/</span></a>
+          <a href="/us-tax-free/">美区 5 大免税州账单邮编自检 <span>/us-tax-free/</span></a>
+          <a href="/gift-card/">美区 Apple 礼品卡购买渠道 <span>/gift-card/</span></a>
+          <a href="/kyc/">手机号验证与 Persona KYC 处理 <span>/kyc/</span></a>
+          <a href="/appeal/">Claude 账号受限英文申诉生成器 <span>/appeal/</span></a>
+          <a href="/apple-refund/">Claude 被封后 Apple 内购退款 <span>/apple-refund/</span></a>
+          <a href="/refund-risk/">不同付款方式被封亏损与退路计算 <span>/refund-risk/</span></a>
+          <a href="/cleanup/">换号前安全备份与本地清理命令 <span>/cleanup/</span></a>
+          <a href="/cases/">5 类正反封号案例模式复盘 <span>/cases/</span></a>
+          <a href="/ban-waves/">2024–2026 历次风控变化复盘 <span>/ban-waves/</span></a>
+          <a href="/changes/">风控与工具更新日志 <span>/changes/</span></a>
+          <a href="/sources/">结论依据与样本边界说明 <span>/sources/</span></a>
+          <a href="/faq-fingerprint/">指纹浏览器风险实证拆解 <span>/faq-fingerprint/</span></a>
+          <a href="/faq-phone-verify/">注册弹手机验证处理建议 <span>/faq-phone-verify/</span></a>
+          <a href="/faq-kyc-triage/">弹 KYC 与限制三态快速区分 <span>/faq-kyc-triage/</span></a>
+          <a href="/faq-apple-72h/">苹果 72 小时购买限制处理 <span>/faq-apple-72h/</span></a>
+          <a href="/faq-us-sim/">美国移动流量卡开号特征说明 <span>/faq-us-sim/</span></a>
+          <a href="/faq-pro-pool/">同机多 Pro 号池轮换风险 <span>/faq-pro-pool/</span></a>
+          <a href="/antigravity-ineligible/">Antigravity 地区不合格排查 <span>/antigravity-ineligible/</span></a>
+          <a href="/gemini-region-error/">Gemini 地区限制与家庭组排查 <span>/gemini-region-error/</span></a>
+          <a href="/chatgpt-unusual-activity/">ChatGPT Unusual activity 排查 <span>/chatgpt-unusual-activity/</span></a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Section 3: 4 Core FAQs -->
+    <section class="section" id="faq">
+      <div class="wrap">
+        <h2 class="sec-title">常见问题</h2>
+        <p class="sec-sub">关于检测能力边界与隐私保护的直接说明。</p>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>
+              <span>Claude 403 就代表账号被封了吗？</span>
+              <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-ans">
+              不一定。如果网页版可以正常对话、仅终端 Claude Code 报 403，九成与本地 <code>ANTHROPIC_API_KEY</code> / <code>ANTHROPIC_BASE_URL</code> 环境变量冲突、终端代理未开启 Tun 或 <code>NO_PROXY</code> 缺少本地回环有关。建议先切到上方「本机检测」运行只读检查。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>为什么检测正常仍然需要身份验证？</span>
+              <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-ans">
+              网页和本机工具只能检测当前网络可达性、协议特征与本地配置冲突，无法读取 Anthropic 服务端对你账号历史、付款方式、邮箱信誉或同类 IP 并发人数的判断。任何“检测正常”都不等同于免 KYC 或永不封号承诺。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>网页检测和本机检测有什么区别？</span>
+              <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-ans">
+              浏览器受沙盒保护，网页检测无需安装，负责核对官方服务状态、当前出口网络与浏览器特征；本机检测通过公开只读脚本 <code>doctor.py</code> 检查终端真实走线、<code>claude</code> 多版本路径、<code>settings.json</code> 覆盖和环境变量冲突。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>工具会读取我的 API Key 吗？</span>
+              <svg class="row-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-ans">
+              不会。网页端与本机脚本默认纯只读：只判断变量名或配置键名是否存在冲突，绝不读取、打印或上传 API Key、Token、Cookie、账号邮箱与本地路径用户名。报告先展示由你确认后才复制到剪贴板，详见 <a href="/sources/">检测依据与边界说明</a>。
+            </div>
+          </details>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Minimalist Dark Footer -->
-  <footer class="site-footer">
+  <footer class="footer">
     <div class="wrap">
-      <div class="footer-row">
-        <a class="brand" href="#">
-          <img class="brand-icon" src="assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" />
-          <span class="brand-name">ClaudeSOS</span>
-        </a>
+      <div class="footer-top">
         <div class="footer-links">
-          <a href="#console">环境检测</a>
-          <a href="#knowledge">故障急救</a>
-          <a href="#status">线路参考</a>
-          <a href="#privacy-note">隐私说明</a>
-          <a href="/doctor.py">doctor.py 源码</a>
-          <a href="/lite/">桌面端 Lite</a>
-          <a href="/mcp/">Skill / MCP</a>
-          <a href="/sources/">依据边界</a>
-          <a href="/cases/">正反复盘</a>
+          <a href="/sources/">检测依据</a>
+          <a href="#faq">隐私说明</a>
           <a href="/changes/">更新日志</a>
+          <a href="/lite/" data-track="lite_download_click">ClaudeSOS Lite</a>
+          <a href="/mcp/" data-track="skill_download_click">Skill / MCP</a>
+          <a href="/ip/">线路参考</a>
           <a href="/llms.txt">llms.txt</a>
-          <a href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=home_footer" target="_blank" rel="noopener">稳定成品</a>
-          <a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
+          <a href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" data-track="github_click">GitHub</a>
+          <button type="button" data-wechat-open>联系维护者</button>
         </div>
+        <span>© 2026 ClaudeSOS</span>
       </div>
       <div class="footer-note">
-        ClaudeSOS 为独立第三方环境诊断与急救工具站，与 Anthropic 无隶属或合作关系。Claude 是 Anthropic 的商标。站内资料随策略变化持续更新，不做任何免封或免验证承诺。 © 2026 ClaudeSOS (claudesos.com)
+        ClaudeSOS 是独立第三方开源技术支持工具，与 Anthropic 无隶属、赞助或授权关系。站内部分线路或服务方案链接含推广返佣，但任何商业合作均不参与、不影响诊断结果（详见 <a href="/sources/" style="text-decoration:underline;">结论依据与边界</a>）。
       </div>
     </div>
   </footer>
 
-  <!-- Quick-View Modal (.qa) -->
-  <dialog class="modal" id="qa-dialog" aria-labelledby="qa-title">
-    <div class="modal-center" data-backdrop-close>
-      <div class="qa-card">
-        <div class="qa-head">
-          <span class="qa-cat" id="qa-cat">GUIDE</span>
-          <button class="qa-close" type="button" data-dialog-close aria-label="关闭">×</button>
+  <!-- Compact Report Preview & Confirm Copy Dialog -->
+  <dialog class="dlg" id="report-dialog" aria-labelledby="report-dlg-title">
+    <div class="dlg-center" data-backdrop-close>
+      <div class="dlg-card">
+        <div class="dlg-head">
+          <h3 class="dlg-title" id="report-dlg-title">排障报告预览</h3>
+          <button class="dlg-close" type="button" data-dialog-close aria-label="关闭弹窗">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
         </div>
-        <div class="qa-body" id="qa-body"></div>
-        <div class="qa-foot">
-          <button class="qa-dismiss" type="button" data-dialog-close>先不看了</button>
-          <a class="btn btn-aurora btn-sm" id="qa-cta" href="/beginner/">阅读全文 →</a>
+        <div class="dlg-body">
+          <div id="report-symptom-wrap">
+            <label class="sym-input-lbl" for="report-symptom-input">当前现象说明（选填，已自动屏蔽邮箱 / IP / 密钥等敏感词）</label>
+            <input class="sym-input" id="report-symptom-input" type="text" placeholder="例如：网页正常，终端运行 claude 报 403 或一直要求 /login" />
+          </div>
+          <pre class="preview-pre" id="report-preview-pre"></pre>
+          <p class="dlg-hint" id="report-dlg-hint">确认下方内容无误后再点复制，绝不自动覆盖你的剪贴板。</p>
+        </div>
+        <div class="dlg-foot">
+          <button class="btn btn-outline btn-sm" type="button" data-dialog-close>关闭</button>
+          <button class="btn btn-primary btn-sm" type="button" id="report-confirm-copy">确认复制到剪贴板</button>
+          <button class="btn btn-rescue btn-sm" type="button" id="sample-run-real" hidden>立即为我的电脑检测</button>
         </div>
       </div>
     </div>
   </dialog>
 
-  <!-- Global Search Modal -->
-  <dialog class="modal" id="search-dialog" aria-label="站内搜索">
-    <div class="search-shell" data-backdrop-close>
-      <div class="search-card">
+  <!-- Global Search Dialog -->
+  <dialog class="dlg" id="search-dialog" aria-label="站内搜索">
+    <div class="dlg-center" data-backdrop-close>
+      <div class="dlg-card">
         <div class="search-bar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input class="search-input" id="search-input" type="search" placeholder="输入关键词：KYC、家宽、礼品卡、申诉模板、清理命令…" autocomplete="off" />
-          <kbd class="kbd">ESC</kbd>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="search-input" id="search-input" type="search" placeholder="搜索问题：403、KYC、退款、环境变量、清理命令…" autocomplete="off" />
+          <button class="dlg-close" type="button" data-dialog-close aria-label="关闭搜索">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
         </div>
-        <div class="search-body">
-          <div class="search-hot-label" id="search-label">快速检索推荐：</div>
-          <div class="search-results" id="search-results"></div>
+        <div class="dlg-body">
+          <div class="search-list" id="search-results"></div>
         </div>
       </div>
     </div>
@@ -625,6 +535,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js?v=2.7"></script>
-  <script src="assets/app.js?v=4.0"></script>
+  <script src="assets/app.js?v=4.1"></script>
 </body>
 </html>

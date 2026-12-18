@@ -1,10 +1,36 @@
 (function () {
   'use strict';
 
-  var DATA = window.CLAUDESOS_DATA || { articles: {}, diagIssues: {} };
+  var DATA = window.CLAUDESOS_DATA || { articles: {} };
 
   /* --------------------------------------------------------------------------
-     Toast & Clipboard
+     Privacy-Safe Product Telemetry (strict event allowlist, zero PII)
+  -------------------------------------------------------------------------- */
+  function trackEvent(name) {
+    if (!name) return;
+    try {
+      var body = JSON.stringify({ event: name });
+      if (navigator.sendBeacon) {
+        var blob = new Blob([body], { type: 'application/json' });
+        navigator.sendBeacon('/api/track', blob);
+      } else {
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: body,
+          keepalive: true
+        }).catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('click', function (e) {
+    var tr = e.target.closest('[data-track]');
+    if (tr) trackEvent(tr.getAttribute('data-track'));
+  });
+
+  /* --------------------------------------------------------------------------
+     Toast, Clipboard, Sanitizer & HTML Escape
   -------------------------------------------------------------------------- */
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
@@ -15,18 +41,18 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toastEl.classList.remove('is-show');
-    }, 2200);
+    }, 2400);
   }
 
   function copyText(text, okMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(
+      return navigator.clipboard.writeText(text).then(
         function () { showToast(okMsg); },
         function () { fallbackCopy(text, okMsg); }
       );
-    } else {
-      fallbackCopy(text, okMsg);
     }
+    fallbackCopy(text, okMsg);
+    return Promise.resolve();
   }
 
   function fallbackCopy(text, okMsg) {
@@ -39,8 +65,8 @@
     try {
       document.execCommand('copy');
       showToast(okMsg);
-    } catch (e) {
-      showToast('复制失败，请手动复制');
+    } catch (_) {
+      showToast('复制失败，请手动全选复制');
     }
     document.body.removeChild(ta);
   }
@@ -53,319 +79,18 @@
       .replace(/"/g, '&quot;');
   }
 
-  /* --------------------------------------------------------------------------
-     Console Tabs (Online Check / CLI Deep Check / SOS Triage)
-  -------------------------------------------------------------------------- */
-  var tabBtns = document.querySelectorAll('[data-ctab]');
-  var panels = {
-    diag: document.getElementById('panel-diag'),
-    cli: document.getElementById('panel-cli'),
-    sos: document.getElementById('panel-sos')
-  };
-
-  function switchConsoleTab(name) {
-    tabBtns.forEach(function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-ctab') === name);
-    });
-    Object.keys(panels).forEach(function (k) {
-      if (panels[k]) panels[k].classList.toggle('is-active', k === name);
-    });
-  }
-
-  tabBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      switchConsoleTab(btn.getAttribute('data-ctab'));
-    });
-  });
-
-  document.querySelectorAll('[data-jump-tab]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var targetTab = btn.getAttribute('data-jump-tab');
-      switchConsoleTab(targetTab);
-      var frame = document.querySelector('.console-frame');
-      if (frame) frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (btn.hasAttribute('data-auto-scan') && envScanBtn && !envScanBtn.disabled) {
-        envScanBtn.click();
-      }
-    });
-  });
-
-  document.querySelectorAll('[data-os-tab]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var os = btn.getAttribute('data-os-tab');
-      document.querySelectorAll('[data-os-tab]').forEach(function (b) {
-        b.classList.toggle('is-active', b === btn);
-      });
-      document.querySelectorAll('[data-os-panel]').forEach(function (p) {
-        p.hidden = p.getAttribute('data-os-panel') !== os;
-      });
-    });
-  });
-
-  /* --------------------------------------------------------------------------
-     Bento Mouse-Tracking Spotlight Glow
-  -------------------------------------------------------------------------- */
-  document.querySelectorAll('.bento-card').forEach(function (card) {
-    card.addEventListener('mousemove', function (e) {
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
-  });
-
-  /* --------------------------------------------------------------------------
-     Knowledge Base Category Filter & Expand Toggle
-  -------------------------------------------------------------------------- */
-  var kbFilters = document.getElementById('kb-filters');
-  var kbItems = document.querySelectorAll('#kb-grid .kb-item');
-  var kbMoreWrap = document.getElementById('kb-more-wrap');
-  var kbExpandBtn = document.getElementById('kb-expand-btn');
-  var kbExpanded = false;
-
-  if (kbExpandBtn) {
-    kbExpandBtn.addEventListener('click', function () {
-      kbExpanded = true;
-      kbItems.forEach(function (item) {
-        item.classList.remove('is-collapsed');
-      });
-      if (kbMoreWrap) kbMoreWrap.hidden = true;
-    });
-  }
-
-  if (kbFilters) {
-    kbFilters.addEventListener('click', function (e) {
-      var pill = e.target.closest('[data-cat]');
-      if (!pill) return;
-      var cat = pill.getAttribute('data-cat');
-      kbFilters.querySelectorAll('[data-cat]').forEach(function (p) {
-        p.classList.toggle('is-active', p === pill);
-      });
-      kbItems.forEach(function (item, idx) {
-        if (cat !== 'all' || kbExpanded) {
-          item.classList.remove('is-collapsed');
-        } else if (idx >= 6) {
-          item.classList.add('is-collapsed');
-        }
-        var show = cat === 'all' || item.getAttribute('data-cat') === cat;
-        item.classList.toggle('is-hidden', !show);
-      });
-      if (kbMoreWrap) {
-        kbMoreWrap.hidden = (cat !== 'all') || kbExpanded;
-      }
-    });
-  }
-
-  /* --------------------------------------------------------------------------
-     Quick-View Modal (.qa)
-  -------------------------------------------------------------------------- */
-  var qaDialog = document.getElementById('qa-dialog');
-  var qaCat = document.getElementById('qa-cat');
-  var qaBody = document.getElementById('qa-body');
-  var qaCta = document.getElementById('qa-cta');
-
-  function openQA(key) {
-    var item = DATA.articles[key];
-    if (!item || !qaDialog) return;
-
-    qaCat.textContent = item.cat || 'GUIDE';
-    var html = '<h3 id="qa-title">' + escapeHtml(item.title) + '</h3>';
-    if (item.lead) html += '<p class="qa-lead">' + escapeHtml(item.lead) + '</p>';
-    if (item.paragraphs) {
-      item.paragraphs.forEach(function (p) {
-        html += '<p>' + escapeHtml(p) + '</p>';
-      });
-    }
-    if (item.sections && item.sections.length) {
-      item.sections.forEach(function (sec) {
-        html += '<h4 style="margin:18px 0 8px;font-size:15px;font-weight:700;color:var(--ink);">' + escapeHtml(sec.h) + '</h4>';
-        (sec.body || []).forEach(function (p) {
-          html += '<p style="margin:0 0 10px;">' + escapeHtml(p) + '</p>';
-        });
-      });
-    }
-    if (item.points && item.points.length) {
-      html += '<ul class="qa-points">' + item.points.map(function (pt) {
-        return '<li>' + escapeHtml(pt) + '</li>';
-      }).join('') + '</ul>';
-    }
-    if (item.code) {
-      html += '<pre class="qa-code">' + escapeHtml(item.code) + '</pre>';
-    }
-    qaBody.innerHTML = html;
-    qaBody.scrollTop = 0;
-    if (qaCta) {
-      if (item.url && item.url !== '#console') {
-        qaCta.setAttribute('href', item.url);
-        qaCta.removeAttribute('data-dialog-close');
-        qaCta.textContent = item.ctaText || '阅读全文 →';
-      } else {
-        qaCta.setAttribute('href', '#console');
-        qaCta.setAttribute('data-dialog-close', '');
-        qaCta.textContent = '开始环境检测 →';
-      }
-    }
-    if (!qaDialog.open) qaDialog.showModal();
-  }
-
-  document.addEventListener('click', function (e) {
-    var qaTrigger = e.target.closest('[data-qa]');
-    if (qaTrigger) {
-      e.preventDefault();
-      openQA(qaTrigger.getAttribute('data-qa'));
-      return;
-    }
-
-    var closeBtn = e.target.closest('[data-dialog-close]');
-    if (closeBtn) {
-      var dlg = closeBtn.closest('dialog');
-      if (dlg) dlg.close();
-      return;
-    }
-
-    if (e.target.hasAttribute('data-backdrop-close')) {
-      var parentDlg = e.target.closest('dialog');
-      if (parentDlg) parentDlg.close();
-    }
-  });
-
-  /* --------------------------------------------------------------------------
-     Global Search Modal (`/` shortcut)
-  -------------------------------------------------------------------------- */
-  var searchDialog = document.getElementById('search-dialog');
-  var searchInput = document.getElementById('search-input');
-  var searchResults = document.getElementById('search-results');
-  var searchLabel = document.getElementById('search-label');
-
-  var searchIndex = Object.keys(DATA.articles).map(function (key) {
-    var a = DATA.articles[key];
-    var hay = [a.title, a.cat, a.lead || '', (a.paragraphs || []).join(' '), (a.points || []).join(' ')].join(' ').toLowerCase();
-    return { key: key, title: a.title, sub: a.lead || (a.paragraphs && a.paragraphs[0]) || '', cat: a.cat, hay: hay };
-  });
-
-  function renderSearch(q) {
-    var query = (q || '').trim().toLowerCase();
-    var matches = query
-      ? searchIndex.filter(function (it) { return it.hay.indexOf(query) !== -1; })
-      : searchIndex.slice(0, 7);
-
-    searchLabel.textContent = query ? ('找到 ' + matches.length + ' 条相关内容：') : '快速检索推荐：';
-    if (!matches.length) {
-      searchResults.innerHTML = '<p style="color:var(--muted);font-size:13.5px;padding:12px 4px;margin:0;">未找到匹配内容，试试搜索 KYC、家宽、礼品卡、申诉或退款。</p>';
-      return;
-    }
-
-    searchResults.innerHTML = matches.slice(0, 10).map(function (it) {
-      return (
-        '<button class="search-res-item" type="button" data-search-pick="' + it.key + '">' +
-          '<div>' +
-            '<div class="search-res-title">' + escapeHtml(it.title) + '</div>' +
-            '<div class="search-res-sub">' + escapeHtml(it.sub) + '</div>' +
-          '</div>' +
-          '<span class="search-res-cat">' + escapeHtml(it.cat) + '</span>' +
-        '</button>'
-      );
-    }).join('');
-  }
-
-  function openSearch(prefill) {
-    if (!searchDialog) return;
-    if (!searchDialog.open) searchDialog.showModal();
-    searchInput.value = prefill || '';
-    renderSearch(searchInput.value);
-    setTimeout(function () { searchInput.focus(); }, 20);
-  }
-
-  document.querySelectorAll('[data-search-open]').forEach(function (btn) {
-    btn.addEventListener('click', function () { openSearch(''); });
-  });
-
-  if (searchInput) {
-    searchInput.addEventListener('input', function () { renderSearch(searchInput.value); });
-    searchInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        searchDialog.close();
-      }
-    });
-  }
-
-  if (searchResults) {
-    searchResults.addEventListener('click', function (e) {
-      var pick = e.target.closest('[data-search-pick]');
-      if (!pick) return;
-      var key = pick.getAttribute('data-search-pick');
-      searchDialog.close();
-      openQA(key);
-    });
-  }
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      var tag = (document.activeElement && document.activeElement.tagName) || '';
-      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !searchDialog.open) {
-        e.preventDefault();
-        openSearch('');
-      }
-    }
-  });
-
-  /* --------------------------------------------------------------------------
-     ClaudeSOS Doctor V2.0 Browser Scanner (3-State: 🟢 Normal / 🟡 Warn / ⚪ Unknown)
-     Strictly no invented scores, no ban prediction, no automatic clipboard overwrite.
-  -------------------------------------------------------------------------- */
-  var envScanBtn = document.getElementById('env-scan-btn');
-  var envGrid = document.getElementById('env-scan-results');
-  var envSummaryBar = document.getElementById('doctor-summary-bar');
-  var envSummaryCounts = document.getElementById('doctor-summary-counts');
-  var envVerifyBar = document.getElementById('env-verify-bar');
-  var envNextBox = document.getElementById('env-next-box');
-  var envScamLink = document.getElementById('env-link-scam');
-
-  var reportPanel = document.getElementById('doctor-report-panel');
-  var reportPreviewPre = document.getElementById('doctor-report-pre');
-  var reportConfirmBtn = document.getElementById('doctor-report-confirm-copy');
-  var btnPreviewAi = document.getElementById('btn-preview-ai');
-  var btnPreviewGroup = document.getElementById('btn-preview-group');
-  var symptomGroup = document.getElementById('doctor-symptom-group');
-
-  var selectedSymptom = '网页正常，Claude Code 报 403 或反复要求登录';
-  var lastReports = { ai: '', group: '' };
-  var activeReportKind = 'ai';
-  var lastItemsForReport = null;
-
-  function renderActiveReportPreview() {
-    if (!reportPreviewPre || !lastItemsForReport) return;
-    lastReports = buildDoctorReports(lastItemsForReport, selectedSymptom);
-    reportPreviewPre.textContent = lastReports[activeReportKind] || '';
-    reportPreviewPre.hidden = false;
-    if (reportConfirmBtn) {
-      reportConfirmBtn.hidden = false;
-      reportConfirmBtn.textContent = activeReportKind === 'ai' ? '确认复制给 AI' : '确认复制群聊求助报告';
-    }
-  }
-
-  if (symptomGroup) {
-    symptomGroup.addEventListener('click', function (e) {
-      var pill = e.target.closest('[data-symptom]');
-      if (!pill) return;
-      symptomGroup.querySelectorAll('[data-symptom]').forEach(function (p) {
-        p.classList.toggle('is-active', p === pill);
-      });
-      selectedSymptom = pill.getAttribute('data-symptom') || '';
-      if (lastItemsForReport && reportPreviewPre && !reportPreviewPre.hidden) {
-        renderActiveReportPreview();
-      }
-    });
-  }
-
-  function isPrivateOrLocalIp(ip) {
-    if (!ip) return true;
-    if (ip.indexOf('.local') !== -1) return true;
-    if (ip === '127.0.0.1' || ip === '::1') return true;
-    if (/^10\./.test(ip) || /^192\.168\./.test(ip) || /^169\.254\./.test(ip)) return true;
-    if (/^172\.(1[6-9]|2\d|3[01])\./.test(ip)) return true;
-    if (/^(fe80|fc00|fd[0-9a-f]{2}):/i.test(ip)) return true;
-    return false;
+  function sanitizeUserSymptom(raw) {
+    if (!raw) return '';
+    return String(raw)
+      .replace(/sk-[a-zA-Z0-9_-]{8,}/g, '[已过滤密钥]')
+      .replace(/(?:ghp_|github_pat_|xoxb-|AIza)[a-zA-Z0-9_-]{8,}/g, '[已过滤令牌]')
+      .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [已过滤]')
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[已过滤邮箱]')
+      .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '[已过滤IP]')
+      .replace(/([A-Za-z]:\\Users\\)[^\\/\s]+/g, '$1<user>')
+      .replace(/(\/Users\/|\/home\/)[^/\s]+/g, '$1<user>')
+      .trim()
+      .slice(0, 180);
   }
 
   function maskCandidateIp(ip) {
@@ -375,6 +100,227 @@
     }
     var parts = ip.split('.');
     return parts.length === 4 ? (parts[0] + '.' + parts[1] + '.*.*') : ip;
+  }
+
+  function isPrivateOrLocalIp(ip) {
+    if (!ip) return true;
+    if (ip.indexOf('.local') !== -1 || ip === '127.0.0.1' || ip === '::1') return true;
+    if (/^10\./.test(ip) || /^192\.168\./.test(ip) || /^169\.254\./.test(ip)) return true;
+    if (/^172\.(1[6-9]|2\d|3[01])\./.test(ip)) return true;
+    if (/^(fe80|fc00|fd[0-9a-f]{2}):/i.test(ip)) return true;
+    return false;
+  }
+
+  function fetchWithTimeout(url, timeoutMs) {
+    var ms = timeoutMs || 5000;
+    if (typeof AbortController === 'undefined') {
+      return fetch(url, { cache: 'no-store' });
+    }
+    var ctrl = new AbortController();
+    var tid = setTimeout(function () { ctrl.abort(); }, ms);
+    return fetch(url, { cache: 'no-store', signal: ctrl.signal }).finally(function () {
+      clearTimeout(tid);
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Live Official Status Bar (Non-blocking, graceful fallback)
+  -------------------------------------------------------------------------- */
+  var liveStatusDot = document.getElementById('live-status-dot');
+  var liveStatusText = document.getElementById('live-status-text');
+  var cachedOfficialStatus = null;
+
+  function applyStatusSummary(data) {
+    cachedOfficialStatus = data || null;
+    if (!liveStatusDot || !liveStatusText) return;
+    liveStatusDot.className = 'status-dot';
+    if (!data || !data.status) {
+      liveStatusText.textContent = 'Claude 官方服务状态暂无法读取';
+      return;
+    }
+    var ind = String(data.status.indicator || '').toLowerCase();
+    var degraded = (data.components || []).filter(function (c) {
+      return String(c.status || '').toLowerCase() !== 'operational';
+    });
+    if (ind === 'none' && !degraded.length) {
+      liveStatusDot.classList.add('is-ok');
+      liveStatusText.textContent = 'Claude 官方服务状态正常';
+    } else {
+      liveStatusDot.classList.add('is-warn');
+      liveStatusText.textContent = 'Claude 官方存在服务波动或异常';
+    }
+  }
+
+  if (liveStatusDot && liveStatusText) {
+    fetchWithTimeout('https://status.claude.com/api/v2/summary.json', 4500)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { applyStatusSummary(d); })
+      .catch(function () { applyStatusSummary(null); });
+  }
+
+  /* --------------------------------------------------------------------------
+     Stage Tabs (在线检测 / 本机检测 / 故障急救)
+  -------------------------------------------------------------------------- */
+  var stageTabBtns = document.querySelectorAll('[data-ctab]');
+  var stagePanels = {
+    online: document.getElementById('panel-online'),
+    local: document.getElementById('panel-local'),
+    rescue: document.getElementById('panel-rescue')
+  };
+
+  function switchStageTab(name) {
+    stageTabBtns.forEach(function (b) {
+      var active = b.getAttribute('data-ctab') === name;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    Object.keys(stagePanels).forEach(function (k) {
+      if (stagePanels[k]) stagePanels[k].classList.toggle('is-active', k === name);
+    });
+    if (name === 'local') trackEvent('local_check_view');
+  }
+
+  stageTabBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchStageTab(btn.getAttribute('data-ctab'));
+    });
+  });
+
+  document.querySelectorAll('[data-switch-tab]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var target = el.getAttribute('data-switch-tab');
+      if (target) switchStageTab(target);
+    });
+  });
+
+  // Close <details class="nav-more"> on outside click or link click
+  var navMore = document.getElementById('nav-more');
+  if (navMore) {
+    document.addEventListener('click', function (e) {
+      if (navMore.open && !navMore.contains(e.target)) {
+        navMore.open = false;
+      } else if (navMore.open && e.target.closest('.nav-more-menu a')) {
+        navMore.open = false;
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Local Deep Check: OS Auto-Detection & Transparent Command Switching
+  -------------------------------------------------------------------------- */
+  var OS_CONFIGS = {
+    windows: {
+      step1: '打开 PowerShell 终端',
+      cmd: 'curl.exe -fsSL https://claudesos.com/doctor.py -o $env:TEMP\\claudesos_doctor.py; python $env:TEMP\\claudesos_doctor.py',
+      dep: '命令会下载公开只读脚本 doctor.py 到系统临时目录并调用本机 Python 3 运行（需本机已装 Python 3，无需安装第三方依赖库）。默认纯只读，不会修改配置文件，也不会自动写入剪贴板。'
+    },
+    macos: {
+      step1: '打开系统「终端 (Terminal)」',
+      cmd: 'curl -fsSL https://claudesos.com/doctor.py -o /tmp/claudesos_doctor.py && python3 /tmp/claudesos_doctor.py',
+      dep: '命令会下载公开只读脚本 doctor.py 到 /tmp 目录并调用本机 Python 3 运行（需本机已装 Python 3，无需安装第三方依赖库）。默认纯只读，不会修改配置文件，也不会自动写入剪贴板。'
+    },
+    linux: {
+      step1: '打开终端命令行',
+      cmd: 'curl -fsSL https://claudesos.com/doctor.py -o /tmp/claudesos_doctor.py && python3 /tmp/claudesos_doctor.py',
+      dep: '命令会下载公开只读脚本 doctor.py 到 /tmp 目录并调用本机 Python 3 运行（需本机已装 Python 3，无需安装第三方依赖库）。默认纯只读，不会修改配置文件，也不会自动写入剪贴板。'
+    }
+  };
+
+  var localOsSwitch = document.getElementById('local-os-switch');
+  var localStep1Text = document.getElementById('local-step1-text');
+  var localCmdPre = document.getElementById('local-cmd-pre');
+  var localDepNote = document.getElementById('local-dep-note');
+  var localCmdCopyBtn = document.getElementById('local-cmd-copy');
+
+  function selectOs(os) {
+    var cfg = OS_CONFIGS[os] || OS_CONFIGS.windows;
+    if (localOsSwitch) {
+      localOsSwitch.querySelectorAll('[data-os]').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-os') === os);
+      });
+    }
+    if (localStep1Text) localStep1Text.textContent = cfg.step1;
+    if (localCmdPre) localCmdPre.textContent = cfg.cmd;
+    if (localDepNote) localDepNote.textContent = cfg.dep;
+  }
+
+  function detectClientOs() {
+    var ua = (navigator.userAgent || '').toLowerCase();
+    var plat = (navigator.platform || '').toLowerCase();
+    if (plat.indexOf('mac') !== -1 || ua.indexOf('mac os') !== -1) return 'macos';
+    if (plat.indexOf('linux') !== -1 || (ua.indexOf('linux') !== -1 && ua.indexOf('android') === -1)) return 'linux';
+    return 'windows';
+  }
+
+  if (localOsSwitch) {
+    selectOs(detectClientOs());
+    localOsSwitch.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-os]');
+      if (btn) selectOs(btn.getAttribute('data-os'));
+    });
+  }
+
+  if (localCmdCopyBtn && localCmdPre) {
+    localCmdCopyBtn.addEventListener('click', function () {
+      trackEvent('local_command_copy');
+      copyText(localCmdPre.textContent, '已复制本机只读诊断命令');
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     Speedtest-Style Online Check Engine (Idle -> Live Scanning -> 3-Layer Result)
+  -------------------------------------------------------------------------- */
+  var viewIdle = document.getElementById('view-idle');
+  var viewScanning = document.getElementById('view-scanning');
+  var viewResult = document.getElementById('view-result');
+  var goStartBtn = document.getElementById('go-start-btn');
+  var rescanBtn = document.getElementById('rescan-btn');
+  var scanCurrentTitle = document.getElementById('scan-current-title');
+  var scanStepsList = document.getElementById('scan-steps');
+
+  var conclBox = document.getElementById('result-conclusion');
+  var conclIcon = document.getElementById('concl-icon');
+  var conclTitle = document.getElementById('concl-title');
+  var conclDesc = document.getElementById('concl-desc');
+  var conclActionBtn = document.getElementById('concl-action-btn');
+  var resultRowsEl = document.getElementById('result-rows');
+  var btnAiReport = document.getElementById('btn-ai-report');
+  var btnGroupReport = document.getElementById('btn-group-report');
+  var btnSampleReport = document.getElementById('btn-sample-report');
+
+  var isScanning = false;
+  var latestCheckData = null;
+
+  function setOnlineView(mode) {
+    if (viewIdle) viewIdle.hidden = mode !== 'idle';
+    if (viewScanning) viewScanning.hidden = mode !== 'scanning';
+    if (viewResult) viewResult.hidden = mode !== 'result';
+  }
+
+  function setStepUi(stepKey, mode, text) {
+    if (!scanStepsList) return;
+    var row = scanStepsList.querySelector('[data-step="' + stepKey + '"]');
+    if (!row) return;
+    row.classList.remove('is-active', 'is-done');
+    if (mode === 'active') row.classList.add('is-active');
+    if (mode === 'done' || mode === 'warn') row.classList.add('is-done');
+    var st = row.querySelector('.scan-step-state');
+    if (st) {
+      st.className = 'scan-step-state';
+      if (mode === 'done') st.classList.add('is-ok');
+      if (mode === 'warn') st.classList.add('is-warn');
+      st.textContent = text;
+    }
+  }
+
+  function svgIcon(kind) {
+    if (kind === 'ok') {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    }
+    if (kind === 'warn') {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="7" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>';
+    }
+    return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="18" y1="12" y2="12"/></svg>';
   }
 
   function detectWebRtcLeaks() {
@@ -413,14 +359,14 @@
         pc.createOffer().then(function (offer) {
           return pc.setLocalDescription(offer);
         }).catch(function () { done('blocked'); });
-        setTimeout(function () { done('ok'); }, 1800);
+        setTimeout(function () { done('ok'); }, 1500);
       } catch (_) {
         done('blocked');
       }
     });
   }
 
-  function detectWebGlHint() {
+  function detectBrowserFlags() {
     var webdriver = !!navigator.webdriver;
     var renderer = '';
     try {
@@ -435,306 +381,563 @@
     return { webdriver: webdriver, renderer: renderer, suspicious: suspicious };
   }
 
-  function stateMeta(state) {
-    if (state === 'ok') return { pillClass: 'env-pill-ok', label: '🟢 正常' };
-    if (state === 'warn') return { pillClass: 'env-pill-warn', label: '🟡 需要确认' };
-    return { pillClass: 'env-pill-unknown', label: '⚪ 无法判断' };
-  }
+  function runOnlineDiagnostic() {
+    if (isScanning) return;
+    isScanning = true;
+    trackEvent('online_check_start');
 
-  function buildDoctorReports(items, symptom) {
-    var okCount = items.filter(function (x) { return x.state === 'ok'; }).length;
-    var warnCount = items.filter(function (x) { return x.state === 'warn'; }).length;
-    var unkCount = items.filter(function (x) { return x.state === 'unknown'; }).length;
-    var sym = symptom || '（请补充现象：例如 Claude Code 报 403 / 网页无法登录）';
+    setOnlineView('scanning');
+    setStepUi('status', 'active', '检查中…');
+    setStepUi('conn', 'active', '测速中…');
+    setStepUi('browser', 'active', '检测中…');
+    setStepUi('report', '', '等待前序完成');
+    if (scanCurrentTitle) scanCurrentTitle.textContent = '正在检查官方服务状态与网络连接……';
 
-    var aiLines = [
-      '请根据以下 ClaudeSOS 在线检测结果，帮我排查 Claude 问题：',
-      '',
-      '【运行环境】',
-      '- 检测方式：浏览器在线检测（未运行本机终端脚本）',
-      '- 统计汇总：' + okCount + ' 项正常 / ' + warnCount + ' 项需要确认 / ' + unkCount + ' 项无法判断',
-      '',
-      '【实测结果（敏感信息已脱敏）】'
-    ];
-    items.forEach(function (it) {
-      aiLines.push('- ' + stateMeta(it.state).label + ' ' + it.title + '：' + it.val);
-    });
-    aiLines.push(
-      '',
-      '【用户现象】',
-      '- ' + sym,
-      '',
-      '【排查要求】',
-      '1. 严格基于上述已确认项与待确认项给出最可能原因。',
-      '2. 若涉及终端 Claude Code / 环境变量，请先建议我运行本机只读诊断命令核对。',
-      '3. 修改任何系统/代理/配置前先说明影响和恢复方法。',
-      '4. 禁止索要密码、API Key、Token、Cookie 或验证码。',
-      '5. 给出处理后的验证步骤。',
-      '',
-      '—— 由 ClaudeSOS (https://claudesos.com/) 在线检测生成（已过滤完整 IP）'
-    );
-
-    var warnSummary = items.filter(function (x) { return x.state === 'warn'; }).map(function (x) {
-      return x.title + '（' + x.val + '）';
-    });
-    var groupLines = [
-      '【Claude 求助环境摘要】（浏览器在线检测）',
-      '- 现象：' + sym,
-      '- 结果：' + okCount + ' 项正常 / ' + warnCount + ' 项需确认 / ' + unkCount + ' 项网页端无法判断',
-      '- 官方状态：' + items[0].val,
-      '- 浏览器出口：' + items[1].val + ' | WebRTC/IPv6：' + items[2].val
-    ];
-    if (warnSummary.length) {
-      groupLines.push('- 待确认项：' + warnSummary.join('；'));
-    } else {
-      groupLines.push('- 待确认项：浏览器基础项未见冲突，如需查终端 403/配置冲突建议补跑本机终端命令');
-    }
-    groupLines.push('- 注：已脱敏完整 IP；终端环境变量、账号封禁与账单状态网页端无法直接判断。');
-
-    return { ai: aiLines.join('\n'), group: groupLines.join('\n') };
-  }
-
-  if (envScanBtn && envGrid) {
-    envScanBtn.addEventListener('click', function () {
-      var origLabel = envScanBtn.textContent;
-      envScanBtn.disabled = true;
-      envScanBtn.textContent = '正在检测官方状态、出口与 WebRTC...';
-
-      Promise.all([
-        fetch('https://status.claude.com/api/v2/summary.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
-        fetch('/api/env-check', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
-        detectWebRtcLeaks(),
-        fetch('https://ipinfo.io/json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
-      ]).then(function (res) {
-        var statusData = res[0];
-        var edge = res[1];
-        var rtc = res[2];
-        var ipinfo = res[3];
-        var sysTz = '';
-        try { sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
-        var fp = detectWebGlHint();
-
-        // 1. Official Service Status
-        var statusItem = {
-          code: '01',
-          title: '官方服务状态',
-          state: 'unknown',
-          val: '未能拉取 status.claude.com（请点击上方外链直接核对）',
-          desc: '当前网络环境下浏览器未能直连官方状态接口，无法断定是否全局波动。'
-        };
-        if (statusData && statusData.status) {
-          var ind = String(statusData.status.indicator || '').toLowerCase();
-          var degraded = (statusData.components || []).filter(function (c) {
-            return String(c.status || '').toLowerCase() !== 'operational';
-          }).map(function (c) { return c.name; });
-          if (ind === 'none' && !degraded.length) {
-            statusItem = {
-              code: '01',
-              title: '官方服务状态',
-              state: 'ok',
-              val: 'status.claude.com 未公布正在进行的故障',
-              desc: 'Anthropic 各主要组件运行正常，可排除官网大面积停服。'
-            };
-          } else {
-            statusItem = {
-              code: '01',
-              title: '官方服务状态',
-              state: 'warn',
-              val: '官方状态页提示异常：' + (degraded.slice(0, 3).join('、') || statusData.status.description || ind),
-              desc: '可能正在经历官方服务波动，建议先打开 status.claude.com 查看事故进展。'
-            };
-          }
-        }
-
-        // 2. Browser Edge ASN
-        var edgeItem = {
-          code: '02',
-          title: '浏览器出口网络',
-          state: 'unknown',
-          val: '读取失败（可能本地离线或边缘接口被拦截）',
-          desc: '请确认当前页面通过 claudesos.com 正常打开后重试。'
-        };
-        if (edge && edge.ok) {
-          var loc = [edge.country, edge.city].filter(Boolean).join(' · ');
-          var asnStr = edge.asn + ' · ' + edge.asOrganization + (loc ? ' (' + loc + ')' : '') + '（' + (edge.maskedIp || '-') + '）';
-          if (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region' || edge.networkType === 'datacenter') {
-            edgeItem = {
-              code: '02',
-              title: '浏览器出口网络',
-              state: 'warn',
-              val: asnStr,
-              desc: edge.riskHint
-            };
-          } else if (edge.networkType === 'isp_likely') {
-            edgeItem = {
-              code: '02',
-              title: '浏览器出口网络',
-              state: 'ok',
-              val: asnStr,
-              desc: 'ASN 初筛属于常见宽带运营商；注：网页无法测出历史欺诈分与同 IP 共享人数。'
-            };
-          } else {
-            edgeItem = {
-              code: '02',
-              title: '浏览器出口网络',
-              state: 'warn',
-              val: asnStr,
-              desc: edge.riskHint
-            };
-          }
-        }
-
-        // 3. WebRTC & IPv6
-        var hasIpv6Edge = !!(edge && edge.isIpv6);
-        var edgeUnsupported = !!(edge && (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
-        var maskedRtcIps = rtc.ips.map(maskCandidateIp);
-        var rtcHasV6 = rtc.ips.some(function (ip) { return ip.indexOf(':') !== -1; });
-        var hasPublicRtc = rtc.ips.length > 0;
-        var rtcItem = {
-          code: '03',
-          title: 'WebRTC & IPv6',
-          state: 'ok',
-          val: rtc.status === 'blocked' ? 'WebRTC 已被浏览器阻断，未见 IPv6 旁路' : '未探测到额外公网候选 IP',
-          desc: '当前浏览器未发现通过 STUN 暴露额外真实公网地址。'
-        };
-        if (rtcHasV6 || (hasIpv6Edge && edgeUnsupported)) {
-          rtcItem = {
-            code: '03',
-            title: 'WebRTC & IPv6',
-            state: 'warn',
-            val: (rtcHasV6 ? 'WebRTC 暴露 IPv6 地址' : '非支持地区 IPv6 直连边缘') + (maskedRtcIps.length ? ' (' + maskedRtcIps.join(', ') + ')' : ''),
-            desc: '若代理只接管 IPv4，公网 IPv6 极易绕过代理裸连，建议关闭网卡与代理内核 IPv6。'
-          };
-        } else if (hasIpv6Edge || hasPublicRtc) {
-          rtcItem = {
-            code: '03',
-            title: 'WebRTC & IPv6',
-            state: 'warn',
-            val: hasIpv6Edge ? ('经 IPv6 连入边缘 (' + ((edge && edge.country) || '-') + ')') : ('STUN 返回：' + maskedRtcIps.join(', ')),
-            desc: '请核对返回段与上方浏览器出口 IP 是否同区一致，若只想纯单栈建议关闭 IPv6。'
-          };
-        }
-
-        // 4. Timezone & Browser Env
-        var tzMatch = !!(edge && edge.timezone && sysTz && edge.timezone === sysTz);
-        var envItem = {
-          code: '04',
-          title: '浏览器时区与运行特征',
-          state: fp.suspicious ? 'warn' : ((!edge || !edge.timezone) ? 'unknown' : 'ok'),
-          val: (fp.webdriver ? '检测到 webdriver 自动化标志；' : '') + '出口 ' + ((edge && edge.timezone) || '未知') + ' / 本地 ' + (sysTz || '未知'),
-          desc: fp.suspicious
-            ? '检测到自动化标志或软件虚拟显卡特征，建议使用原生真机浏览器。'
-            : (tzMatch ? '系统时区与出口一致，未见自动化标志。' : '时区有差异（注：正常跨区时区本身通常不是故障主因，保持网络与特征原生更重要）。')
-        };
-
-        // 5 & 6. Explicit Unknowns (Browser Sandbox Boundaries!)
-        var cliUnknownItem = {
-          code: '05',
-          title: '终端 / Claude Code 配置',
-          state: 'unknown',
-          val: '浏览器沙盒无法读取本机终端（需点「本机深度检测」）',
-          desc: '网页测不出 Tun 网卡、ANTHROPIC_* 冲突变量、settings.json 覆盖与 NO_PROXY 本地回调规则。'
-        };
-        var accountUnknownItem = {
-          code: '06',
-          title: '账号风控 / 账单归属状态',
-          state: 'unknown',
-          val: '无法从浏览器网页端直接判断',
-          desc: '账号是否被限制/KYC 需以 claude.ai 提示为准；是否走订阅还是 API 计费请在终端 /status 或官网账单核对。'
-        };
-
-        var items = [statusItem, edgeItem, rtcItem, envItem, cliUnknownItem, accountUnknownItem];
-        lastItemsForReport = items;
-
-        var okCount = items.filter(function (x) { return x.state === 'ok'; }).length;
-        var warnCount = items.filter(function (x) { return x.state === 'warn'; }).length;
-        var unkCount = items.filter(function (x) { return x.state === 'unknown'; }).length;
-
-        if (envSummaryBar && envSummaryCounts) {
-          envSummaryCounts.innerHTML =
-            '<span class="env-pill env-pill-ok">🟢 ' + okCount + ' 项正常</span>' +
-            '<span class="env-pill env-pill-warn">🟡 ' + warnCount + ' 项需要确认</span>' +
-            '<span class="env-pill env-pill-unknown">⚪ ' + unkCount + ' 项未知</span>';
-          envSummaryBar.hidden = false;
-        }
-
-        envGrid.innerHTML = items.map(function (it) {
-          var meta = stateMeta(it.state);
-          return (
-            '<div class="env-card">' +
-              '<div class="env-card-top"><span>' + it.code + ' ' + escapeHtml(it.title) + '</span><span class="env-pill ' + meta.pillClass + '">' + meta.label + '</span></div>' +
-              '<div class="env-card-val">' + escapeHtml(it.val) + '</div>' +
-              '<div class="env-card-desc">' + escapeHtml(it.desc) + '</div>' +
-            '</div>'
-          );
-        }).join('');
-        envGrid.hidden = false;
-
-        if (envVerifyBar) envVerifyBar.hidden = false;
-        if (reportPanel) {
-          reportPanel.hidden = false;
-          renderActiveReportPreview();
-        }
-
-        if (envNextBox) {
-          var isBadExit = edgeItem.state === 'warn';
-          var nextTitle = isBadExit
-            ? '检测到浏览器出口或网络存在需确认项：'
-            : '浏览器基础项已检测完毕；若你是终端 Claude Code 报错，请继续做本机深度检测：';
-          var nextDesc = isBadExit
-            ? '若刚弹验证或连不上，先核对出口地区/IPv6；如果是「网页能用、Claude Code 报 403/无限登录」，问题多半在终端环境变量或 Tun 没接管。'
-            : '浏览器能连通不代表终端 Claude Code 没冲突；点右侧按钮复制一行只读命令跑完就能查清 settings.json 与环境变量。';
-          var nextLinks =
-            '<button class="btn btn-aurora btn-sm" type="button" data-jump-tab="cli">去跑本机只读诊断命令 →</button>' +
-            '<a class="btn btn-glass btn-sm" href="/claude-code-errors/">403 / 登录排障指南 →</a>' +
-            '<a class="btn btn-glass btn-sm" href="/apple-refund/">被封申诉与 Apple 退款 →</a>';
-
-          envNextBox.innerHTML =
-            '<div class="env-next-copy"><strong>' + escapeHtml(nextTitle) + '</strong><span>' + escapeHtml(nextDesc) + '</span></div>' +
-            '<div class="env-next-actions">' + nextLinks + '</div>';
-          envNextBox.hidden = false;
-          envNextBox.querySelectorAll('[data-jump-tab]').forEach(function (b) {
-            b.addEventListener('click', function () {
-              switchConsoleTab(b.getAttribute('data-jump-tab'));
-            });
-          });
-        }
-
-        if (envScamLink && ipinfo && ipinfo.ip) {
-          envScamLink.href = 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip);
-          envScamLink.textContent = 'Scamalytics 直查 (' + maskCandidateIp(ipinfo.ip) + ') ↗';
-        }
-      }).finally(function () {
-        envScanBtn.disabled = false;
-        envScanBtn.textContent = origLabel;
+    var pStatus = fetchWithTimeout('https://status.claude.com/api/v2/summary.json', 5000)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (d) {
+        setStepUi('status', d ? 'done' : 'warn', d ? '完成' : '超时');
+        return d;
       });
+
+    var t0 = performance.now();
+    var pEdge = fetchWithTimeout('/api/env-check', 6000)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (d) {
+        var rtt = Math.round(performance.now() - t0);
+        setStepUi('conn', d && d.ok ? 'done' : 'warn', d && d.ok ? (rtt + 'ms') : '异常');
+        if (scanCurrentTitle) scanCurrentTitle.textContent = '正在识别浏览器网络环境……';
+        return { data: d, rtt: rtt };
+      });
+
+    var pRtc = detectWebRtcLeaks();
+    var pIpinfo = fetchWithTimeout('https://ipinfo.io/json', 4500)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+
+    Promise.all([pStatus, pEdge, pRtc, pIpinfo]).then(function (res) {
+      var statusData = res[0];
+      var edgeWrap = res[1];
+      var edge = edgeWrap && edgeWrap.data;
+      var rtt = edgeWrap ? edgeWrap.rtt : 0;
+      var rtc = res[2];
+      var ipinfo = res[3];
+      var sysTz = '';
+      try { sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+      var flags = detectBrowserFlags();
+
+      setStepUi('browser', 'done', '完成');
+      if (scanCurrentTitle) scanCurrentTitle.textContent = '正在生成诊断报告……';
+
+      applyStatusSummary(statusData);
+
+      var rows = buildResultRows(statusData, edge, rtt, rtc, ipinfo, sysTz, flags);
+      setStepUi('report', 'done', '已生成');
+
+      latestCheckData = { rows: rows, edge: edge, statusData: statusData, ipinfo: ipinfo, rtt: rtt };
+
+      var anyHardError = !edge && !statusData;
+      if (anyHardError) {
+        trackEvent('online_check_error');
+      } else {
+        trackEvent('online_check_complete');
+      }
+
+      renderResultView(rows, anyHardError);
+      setOnlineView('result');
+    }).finally(function () {
+      isScanning = false;
     });
   }
 
-  if (btnPreviewAi) {
-    btnPreviewAi.addEventListener('click', function () {
-      activeReportKind = 'ai';
-      renderActiveReportPreview();
-    });
+  function buildResultRows(statusData, edge, rtt, rtc, ipinfo, sysTz, flags) {
+    // 1. Official Status
+    var statusRow = {
+      key: 'official',
+      title: '官方服务状态',
+      state: 'unknown',
+      badge: '无法获取',
+      what: '查询 Anthropic 官方 status.claude.com 实时服务状态与各组件运行情况。',
+      why: '当前网络未能拉取官方状态接口，无法确认是否处于全局维护或故障期间。',
+      next: '请直接打开 status.claude.com 确认是否有红/黄公告，或稍后点击「重新检测」。',
+      boundary: '仅反映官方公开故障公告，不包含局部地区网络抖动。',
+      tech: 'status.claude.com/api/v2/summary.json: 无响应或超时',
+      links: [{ text: '打开官方状态页 ↗', url: 'https://status.claude.com/', ext: true }]
+    };
+    if (statusData && statusData.status) {
+      var ind = String(statusData.status.indicator || '').toLowerCase();
+      var degraded = (statusData.components || []).filter(function (c) {
+        return String(c.status || '').toLowerCase() !== 'operational';
+      }).map(function (c) { return c.name; });
+      if (ind === 'none' && !degraded.length) {
+        statusRow.state = 'ok';
+        statusRow.badge = '正常';
+        statusRow.why = 'Claude 网页、API 与认证等主要官方组件目前均正常运转。';
+        statusRow.next = '如你仍遇到 403 或无法登录，可基本排除官方大面积停服，请重点排查下方网络或本机配置。';
+        statusRow.tech = 'indicator=none · all reported components operational';
+      } else {
+        statusRow.state = 'warn';
+        statusRow.badge = '存在异常';
+        statusRow.why = '官方状态页正在报告异常或降级（' + (degraded.join('、') || statusData.status.description || ind) + '）。';
+        statusRow.next = '建议先观察官方恢复通知，期间不要频繁退出重登或反复删改本地配置。';
+        statusRow.tech = 'indicator=' + ind + (degraded.length ? ' · degraded=' + degraded.join(',') : '');
+      }
+    }
+
+    // 2. Network Connectivity & Latency
+    var connRow = {
+      key: 'connectivity',
+      title: '网络连接',
+      state: edge && edge.ok ? 'ok' : 'warn',
+      badge: edge && edge.ok ? (rtt + 'ms') : '连接异常',
+      what: '测试当前浏览器与边缘节点之间的 HTTPS 请求可达性与往返耗时。',
+      why: edge && edge.ok
+        ? (rtt > 1800 ? '虽然能够连通，但当前链路往返延迟偏高（' + rtt + 'ms），对话或授权页面加载可能较慢。' : '当前浏览器可以通过 HTTPS 正常建立对外连接，往返延迟 ' + rtt + 'ms。')
+        : '当前未能连接边缘检测接口，可能是本地断网、代理端口失效或安全策略拦截。',
+      next: edge && edge.ok
+        ? '浏览器连得通不代表终端 Claude Code 也通；如终端报 403/超时，请切到「本机检测」核对。'
+        : '检查代理工具是否运行正常后点击「重新检测」，或切换到「本机检测」查看终端连通性。',
+      boundary: '仅测量浏览器到本站边缘节点的 RTT，不等同于到 claude.ai 的端到端延迟。',
+      tech: edge && edge.ok ? ('edge_rtt=' + rtt + 'ms · colo=' + (edge.colo || '-')) : ('fetch /api/env-check failed (' + rtt + 'ms)'),
+      links: []
+    };
+
+    // 3. Browser Environment
+    var tzText = '出口 ' + ((edge && edge.timezone) || '未知') + ' / 本机 ' + (sysTz || '未知');
+    var browserRow = {
+      key: 'browser',
+      title: '浏览器环境',
+      state: flags.suspicious ? 'warn' : 'ok',
+      badge: flags.suspicious ? '需要注意' : '正常',
+      what: '检查当前浏览器是否带自动化控制特征、异常图形渲染或明显环境特征异常。',
+      why: flags.suspicious
+        ? '检测到自动化标识（webdriver）或虚拟渲染器特征，部分站点风控对自动化/指纹篡改浏览器更敏感。'
+        : '当前为常规原生态浏览器运行特征，未检出自动化标识或虚拟渲染异常。',
+      next: flags.suspicious
+        ? '建议改用真机日常原版 Chrome / Edge / Safari 登录，避免在指纹浏览器或自动化窗口中操作主力账号。'
+        : '保持使用原生日常浏览器即可，无需刻意修改系统语言或重装浏览器。',
+      boundary: '仅检查前端 JS 可见属性；不会读取本地扩展列表或浏览器 Cookie。',
+      tech: 'webdriver=' + flags.webdriver + ' · tz(' + tzText + ')' + (flags.renderer ? ' · gl=' + flags.renderer.slice(0, 48) : ''),
+      links: flags.suspicious ? [{ text: '查看指纹浏览器风险分析 →', url: '/faq-fingerprint/', ext: false }] : []
+    };
+
+    // 4. Network Exit & Protocol Config
+    var hasIpv6Edge = !!(edge && edge.isIpv6);
+    var isUnsupported = !!(edge && (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
+    var isDc = !!(edge && edge.networkType === 'datacenter');
+    var isUnknownNet = !edge || edge.networkType === 'unknown';
+    var maskedRtcIps = rtc.ips.map(maskCandidateIp);
+    var rtcHasV6 = rtc.ips.some(function (ip) { return ip.indexOf(':') !== -1; });
+    var hasPublicRtc = rtc.ips.length > 0;
+    var locStr = edge ? [edge.country, edge.city].filter(Boolean).join(' · ') : '';
+
+    var netState = 'ok';
+    var netBadge = '正常';
+    var netWhy = '当前出口地区位于官方支持范围，浏览器网络信息检查未发现明显的 IPv6 绕过风险。';
+    var netNext = '继续保持出口地区稳定，避免登录过程中频繁跨国家切换节点。';
+    if (!edge) {
+      netState = 'unknown';
+      netBadge = '无法判断';
+      netWhy = '因网络连接失败，未能获取当前出口地区、网络归属与协议信息。';
+      netNext = '恢复网络连接后点击「重新检测」。';
+    } else if (isUnsupported || rtcHasV6) {
+      netState = 'warn';
+      netBadge = '需要确认';
+      netWhy = isUnsupported
+        ? '当前网络出口地区（' + (edge.country || '未知') + '）不在 Anthropic 官方支持范围内，直接访问容易遇到地区拦截或验证。'
+        : '浏览器网络信息检查探测到 IPv6 候选地址，若代理未接管 IPv6，流量可能绕过代理直连。';
+      netNext = '请将出口切换至支持地区，并确认在系统和代理软件中关闭 IPv6、开启 Tun 模式后重试。';
+    } else if (isDc || isUnknownNet || hasIpv6Edge || hasPublicRtc) {
+      netState = 'warn';
+      netBadge = '需要确认';
+      if (isDc) {
+        netWhy = '当前网络归属偏向数据中心/云主机类组织（' + edge.asOrganization + '）。老号日常对话可能正常，但注册或付费时较易遇到额外验证。';
+        netNext = '如果当前只是已有老号遇到终端 403，无需急着换网络，建议优先做「本机检测」；若正准备新开号，建议选用可信固定住宅出口。';
+      } else if (hasPublicRtc) {
+        netWhy = '浏览器网络信息检查探测到了公网候选地址（' + maskedRtcIps.join(', ') + '），需确认其是否与你的当前出口（' + (edge.maskedIp || '-') + '）一致。';
+        netNext = '在核验页面对比地址是否一致，确认没有泄漏本地真实网络。';
+      } else {
+        netWhy = '当前网络运营商属性暂无法仅凭边缘库直接归类（' + edge.asOrganization + '），或当前使用了双栈 IPv6 连入。';
+        netNext = '可结合下方专业 IP 库交叉核验，不要只以单一工具分数为准。';
+      }
+    }
+
+    var netTechParts = [];
+    if (edge && edge.ok) {
+      netTechParts.push('归属=' + (locStr || '-') + ' · ' + edge.asn + ' (' + edge.asOrganization + ')');
+      netTechParts.push('掩码IP=' + (edge.maskedIp || '-'));
+      netTechParts.push('edgeIPv6=' + edge.isIpv6);
+    }
+    netTechParts.push('WebRTC=' + (hasPublicRtc ? maskedRtcIps.join(',') : rtc.status));
+
+    var netLinks = [{ text: '查看 Tun 与关 IPv6 教程 →', url: '/tun-ipv6/', ext: false }];
+    if (ipinfo && ipinfo.ip) {
+      netLinks.push({ text: 'Scamalytics 核验 (' + maskCandidateIp(ipinfo.ip) + ') ↗', url: 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip), ext: true });
+    }
+    netLinks.push({ text: 'IPPure 复核 ↗', url: 'https://ippure.com/', ext: true });
+
+    var netRow = {
+      key: 'network',
+      title: '网络配置',
+      state: netState,
+      badge: netBadge,
+      what: '检查当前浏览器网络出口地区、网络归属信息、IPv6 双栈及浏览器网络信息检查结果。',
+      why: netWhy,
+      next: netNext,
+      boundary: '网页仅能做公开网络组织初筛，无法查出该 IP 有多少人同时共用，也不能代表 Anthropic 内部风控评分。',
+      tech: netTechParts.join(' · '),
+      links: netLinks
+    };
+
+    // 5. Claude Code Local Config (Honest Browser Boundary)
+    var localRow = {
+      key: 'claude_code',
+      title: 'Claude Code 配置',
+      state: 'unknown',
+      badge: '需要本机检测',
+      what: '检查 claude 命令安装与多版本路径、settings.json 覆写、ANTHROPIC_* 冲突变量、HTTP_PROXY 与 NO_PROXY 本地回调规则。',
+      why: '出于安全限制，网页无法直接读取你电脑本地的文件系统、环境变量和终端代理接管状态。',
+      next: '如果你正遇到网页能用但终端报 403 或无限 /login，请切换到「本机检测」运行公开只读命令 doctor.py。',
+      boundary: '本机检测同样严格只读，只判断配置键名是否冲突，不读取任何密钥内容。',
+      tech: '需要切换到「本机检测」在终端执行只读检查',
+      links: [{ text: '查看 Claude Code 报错速查 →', url: '/claude-code-errors/', ext: false }]
+    };
+
+    // 6. Account & Billing Status (Honest Boundary)
+    var accountRow = {
+      key: 'account',
+      title: '账号及账单状态',
+      state: 'unknown',
+      badge: '无法判断',
+      what: '你的 Claude 账号是否受限/触发 KYC，以及终端当前消费的是订阅额度还是按量 API 额度。',
+      why: 'ClaudeSOS 不索取你的账号、密码或登录凭据，无法也不应当从外部代查服务端账号状态与账单归属。',
+      next: '账号状态以 claude.ai 登录页或邮件通知为准；终端计费来源可在 Claude Code 中输入 /status 核对。',
+      boundary: '如果账号已显示停用，请先登录 claude.ai/restricted 导出对话资料，再查看申诉或 Apple 退款方案。',
+      tech: 'account_state=unknown · billing_source=unknown',
+      links: [
+        { text: '账号申诉指南 →', url: '/appeal/', ext: false },
+        { text: 'Apple 内购退款 →', url: '/apple-refund/', ext: false }
+      ]
+    };
+
+    return [statusRow, connRow, browserRow, netRow, localRow, accountRow];
   }
-  if (btnPreviewGroup) {
-    btnPreviewGroup.addEventListener('click', function () {
-      activeReportKind = 'group';
-      renderActiveReportPreview();
-    });
-  }
-  if (reportConfirmBtn) {
-    reportConfirmBtn.addEventListener('click', function () {
-      var txt = lastReports[activeReportKind];
-      if (txt) {
-        copyText(
-          txt,
-          activeReportKind === 'ai' ? '已复制给 AI 的结构化排障报告' : '已复制群聊脱敏求助报告（无敏感信息、无广告）'
+
+  function renderResultView(rows, hardError) {
+    var warnRows = rows.filter(function (r) { return r.state === 'warn'; });
+
+    if (conclBox && conclTitle && conclDesc && conclActionBtn && conclIcon) {
+      conclBox.className = 'result-conclusion';
+      if (hardError) {
+        conclBox.classList.add('is-warn');
+        conclIcon.innerHTML = svgIcon('warn');
+        conclTitle.textContent = '当前网络连接检测接口失败';
+        conclDesc.textContent = '浏览器未能连上官方状态和网络检测接口，建议检查代理后重试或改用本机命令排查。';
+        conclActionBtn.textContent = '重试检测';
+        conclActionBtn.onclick = function () { runOnlineDiagnostic(); };
+      } else if (warnRows.length > 0) {
+        conclBox.classList.add('is-warn');
+        conclIcon.innerHTML = svgIcon('warn');
+        conclTitle.textContent = '发现 ' + warnRows.length + ' 项需要进一步确认的问题';
+        conclDesc.textContent = '建议优先展开下方标注项查看具体处理建议，或生成脱敏报告交给 AI 继续排查。';
+        conclActionBtn.textContent = '查看处理建议';
+        conclActionBtn.onclick = function () {
+          var firstWarn = resultRowsEl && resultRowsEl.querySelector('.result-row[data-state="warn"]');
+          if (firstWarn) {
+            firstWarn.open = true;
+            firstWarn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        };
+      } else {
+        conclBox.classList.add('is-ok');
+        conclIcon.innerHTML = svgIcon('ok');
+        conclTitle.textContent = '当前浏览器未发现明显连接异常';
+        conclDesc.textContent = '如果 Claude Code 仍然无法登录或报 403，问题通常在本机配置，建议继续检查本机终端。';
+        conclActionBtn.textContent = '继续本机检测';
+        conclActionBtn.onclick = function () { switchStageTab('local'); };
+      }
+    }
+
+    if (resultRowsEl) {
+      resultRowsEl.innerHTML = rows.map(function (r, idx) {
+        var linksHtml = (r.links || []).map(function (lk) {
+          return '<a href="' + escapeHtml(lk.url) + '"' + (lk.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + escapeHtml(lk.text) + '</a>';
+        }).join('');
+        var openAttr = (r.state === 'warn' && idx === rows.findIndex(function (x) { return x.state === 'warn'; })) ? ' open' : '';
+        return (
+          '<details class="result-row" data-state="' + r.state + '"' + openAttr + '>' +
+            '<summary>' +
+              '<span class="result-row-left">' +
+                '<span class="state-ic is-' + r.state + '" aria-hidden="true">' + svgIcon(r.state) + '</span>' +
+                '<span>' + escapeHtml(r.title) + '</span>' +
+              '</span>' +
+              '<span class="result-row-right">' +
+                '<span class="result-val is-' + r.state + '">' + escapeHtml(r.badge) + '</span>' +
+                '<svg class="row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+              '</span>' +
+            '</summary>' +
+            '<div class="result-detail">' +
+              '<div class="detail-kv"><span class="detail-k">检测了什么</span><span>' + escapeHtml(r.what) + '</span></div>' +
+              '<div class="detail-kv"><span class="detail-k">当前说明</span><span>' + escapeHtml(r.why) + '</span></div>' +
+              '<div class="detail-kv"><span class="detail-k">下一步建议</span><span>' + escapeHtml(r.next) + '</span></div>' +
+              '<div class="detail-kv"><span class="detail-k">检测边界</span><span>' + escapeHtml(r.boundary) + '</span></div>' +
+              '<div class="detail-tech">' + escapeHtml(r.tech) + '</div>' +
+              (linksHtml ? '<div class="detail-links">' + linksHtml + '</div>' : '') +
+            '</div>' +
+          '</details>'
         );
+      }).join('');
+    }
+  }
+
+  if (goStartBtn) goStartBtn.addEventListener('click', runOnlineDiagnostic);
+  if (rescanBtn) rescanBtn.addEventListener('click', runOnlineDiagnostic);
+
+  /* --------------------------------------------------------------------------
+     Report Preview Dialog (Sample / AI / Group — Never Auto-Writes Clipboard)
+  -------------------------------------------------------------------------- */
+  var reportDialog = document.getElementById('report-dialog');
+  var reportDlgTitle = document.getElementById('report-dlg-title');
+  var reportSymptomWrap = document.getElementById('report-symptom-wrap');
+  var reportSymptomInput = document.getElementById('report-symptom-input');
+  var reportPreviewPre = document.getElementById('report-preview-pre');
+  var reportDlgHint = document.getElementById('report-dlg-hint');
+  var reportConfirmCopy = document.getElementById('report-confirm-copy');
+  var sampleRunReal = document.getElementById('sample-run-real');
+
+  var currentDialogMode = 'ai'; // 'ai' | 'group' | 'sample'
+
+  function stateSymbol(state) {
+    if (state === 'ok') return '[正常]';
+    if (state === 'warn') return '[需确认]';
+    return '[未知]';
+  }
+
+  function buildReportText(kind, rows, symptomRaw) {
+    var symptom = sanitizeUserSymptom(symptomRaw) || '（请补充现象：例如网页可用但 Claude Code 报 403）';
+    var okN = rows.filter(function (x) { return x.state === 'ok'; }).length;
+    var warnN = rows.filter(function (x) { return x.state === 'warn'; }).length;
+    var unkN = rows.filter(function (x) { return x.state === 'unknown'; }).length;
+
+    if (kind === 'ai') {
+      var lines = [
+        '请根据以下 ClaudeSOS 在线检测结果，帮我排查 Claude / Claude Code 问题：',
+        '',
+        '【检测汇总】',
+        '- 检测方式：浏览器在线检测（未执行本机终端命令）',
+        '- 检查结果：' + okN + ' 项正常 / ' + warnN + ' 项需确认 / ' + unkN + ' 项无法在网页判断',
+        '',
+        '【分项事实（敏感信息已过滤）】'
+      ];
+      rows.forEach(function (r) {
+        lines.push('- ' + stateSymbol(r.state) + ' ' + r.title + '（' + r.badge + '）：' + r.why);
+      });
+      lines.push(
+        '',
+        '【我的现象】',
+        '- ' + symptom,
+        '',
+        '【排查要求】',
+        '1. 基于上述已确认事实和待确认项分析最可能原因。',
+        '2. 优先给出只读检查步骤（如 /status、查看配置，不要直接删目录）。',
+        '3. 修改任何代理或配置前，先说明影响与恢复方法。',
+        '4. 不要索要我的 API Key、Token、Cookie、密码或验证码。'
+      );
+      return lines.join('\n');
+    }
+
+    var warnSummary = rows.filter(function (x) { return x.state === 'warn'; }).map(function (x) {
+      return x.title + '(' + x.badge + ')';
+    });
+    var glines = [
+      '【Claude 求助环境摘要】（网页在线检测）',
+      '- 现象：' + symptom,
+      '- 结果：' + okN + ' 正常 / ' + warnN + ' 需确认 / ' + unkN + ' 网页端未知',
+      '- 官方状态：' + rows[0].badge + ' | 网络延迟：' + rows[1].badge + ' | 浏览器：' + rows[2].badge,
+      '- 网络配置：' + rows[3].badge + (warnSummary.length ? '（待确认：' + warnSummary.join('、') + '）' : ''),
+      '- 说明：已过滤完整 IP 与账号信息；终端环境变量与账号/账单状态需另外核对。'
+    ];
+    return glines.join('\n');
+  }
+
+  function refreshReportPreview() {
+    if (!reportPreviewPre) return;
+    if (currentDialogMode === 'sample') {
+      reportPreviewPre.textContent = [
+        '【示例报告预览 — 请点击下方「立即为我的电脑检测」获取真实结果】',
+        '',
+        '请根据以下 ClaudeSOS 在线检测结果，帮我排查 Claude / Claude Code 问题：',
+        '',
+        '【检测汇总】',
+        '- 检测方式：浏览器在线检测（未执行本机终端命令）',
+        '- 检查结果：3 项正常 / 1 项需确认 / 2 项无法在网页判断',
+        '',
+        '【分项事实（敏感信息已过滤）】',
+        '- [正常] 官方服务状态（正常）：Claude 网页、API 与认证组件当前均正常运转。',
+        '- [正常] 网络连接（218ms）：HTTPS 请求正常建立，往返延迟 218ms。',
+        '- [正常] 浏览器环境（正常）：原生浏览器运行特征正常。',
+        '- [需确认] 网络配置（需要确认）：网络出口属云主机类组织，新开号较易遇到额外核验。',
+        '- [未知] Claude Code 配置（需要本机检测）：网页无法读取本机终端变量与 settings.json。',
+        '- [未知] 账号及账单状态（无法判断）：需登录 claude.ai 或在终端 /status 亲自核对。'
+      ].join('\n');
+      return;
+    }
+    var rows = latestCheckData ? latestCheckData.rows : [];
+    reportPreviewPre.textContent = buildReportText(currentDialogMode, rows, reportSymptomInput ? reportSymptomInput.value : '');
+  }
+
+  function openReportDialog(mode) {
+    if (!reportDialog) return;
+    currentDialogMode = mode;
+    if (mode === 'sample') {
+      if (reportDlgTitle) reportDlgTitle.textContent = '示例诊断报告';
+      if (reportSymptomWrap) reportSymptomWrap.hidden = true;
+      if (reportConfirmCopy) reportConfirmCopy.hidden = true;
+      if (sampleRunReal) sampleRunReal.hidden = false;
+      if (reportDlgHint) reportDlgHint.textContent = '以上仅为示例结构，实际内容会根据你当前环境的实测结果动态生成。';
+    } else {
+      if (reportDlgTitle) reportDlgTitle.textContent = mode === 'ai' ? '复制给 AI 的排障报告' : '群聊求助脱敏报告';
+      if (reportSymptomWrap) reportSymptomWrap.hidden = false;
+      if (reportConfirmCopy) reportConfirmCopy.hidden = false;
+      if (sampleRunReal) sampleRunReal.hidden = true;
+      if (reportDlgHint) reportDlgHint.textContent = '确认下方内容无误后再点复制，绝不自动覆盖你的剪贴板。';
+      trackEvent(mode === 'ai' ? 'ai_report_preview' : 'group_report_preview');
+    }
+    refreshReportPreview();
+    if (!reportDialog.open) reportDialog.showModal();
+  }
+
+  if (btnAiReport) btnAiReport.addEventListener('click', function () { openReportDialog('ai'); });
+  if (btnGroupReport) btnGroupReport.addEventListener('click', function () { openReportDialog('group'); });
+  if (btnSampleReport) btnSampleReport.addEventListener('click', function () { openReportDialog('sample'); });
+  if (reportSymptomInput) reportSymptomInput.addEventListener('input', refreshReportPreview);
+
+  if (reportConfirmCopy) {
+    reportConfirmCopy.addEventListener('click', function () {
+      if (!reportPreviewPre) return;
+      var text = reportPreviewPre.textContent;
+      if (currentDialogMode === 'ai') trackEvent('ai_report_copy');
+      if (currentDialogMode === 'group') trackEvent('group_report_copy');
+      copyText(text, currentDialogMode === 'ai' ? '已复制 AI 排障报告' : '已复制群聊脱敏求助报告');
+      if (reportDialog && reportDialog.open) reportDialog.close();
+    });
+  }
+
+  if (sampleRunReal) {
+    sampleRunReal.addEventListener('click', function () {
+      if (reportDialog && reportDialog.open) reportDialog.close();
+      switchStageTab('online');
+      runOnlineDiagnostic();
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     All-Guides Drawer Toggle & Global Dialog Close / Escape
+  -------------------------------------------------------------------------- */
+  var allGuidesToggle = document.getElementById('all-guides-toggle');
+  var allGuidesDrawer = document.getElementById('all-guides-drawer');
+  if (allGuidesToggle && allGuidesDrawer) {
+    allGuidesToggle.addEventListener('click', function () {
+      var nextOpen = allGuidesDrawer.hidden;
+      allGuidesDrawer.hidden = !nextOpen;
+      allGuidesToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var closeBtn = e.target.closest('[data-dialog-close]');
+    if (closeBtn) {
+      var dlg = closeBtn.closest('dialog');
+      if (dlg) dlg.close();
+      return;
+    }
+    if (e.target.hasAttribute('data-backdrop-close')) {
+      var bdDlg = e.target.closest('dialog');
+      if (bdDlg) bdDlg.close();
+    }
+  });
+
+  /* --------------------------------------------------------------------------
+     Global Search Modal (`/` shortcut)
+  -------------------------------------------------------------------------- */
+  var searchDialog = document.getElementById('search-dialog');
+  var searchInput = document.getElementById('search-input');
+  var searchResults = document.getElementById('search-results');
+
+  var searchIndex = Object.keys(DATA.articles || {}).map(function (key) {
+    var a = DATA.articles[key];
+    var hay = [a.title, a.cat, a.lead || '', (a.paragraphs || []).join(' '), (a.points || []).join(' ')].join(' ').toLowerCase();
+    return {
+      key: key,
+      title: a.title,
+      sub: a.lead || (a.paragraphs && a.paragraphs[0]) || '',
+      cat: a.cat || '指南',
+      url: a.url || '/#triage',
+      hay: hay
+    };
+  });
+
+  function renderSearch(q) {
+    if (!searchResults) return;
+    var query = (q || '').trim().toLowerCase();
+    var matches = query
+      ? searchIndex.filter(function (it) { return it.hay.indexOf(query) !== -1; })
+      : searchIndex.slice(0, 7);
+
+    if (!matches.length) {
+      searchResults.innerHTML = '<p style="color:#64748B;font-size:13.5px;margin:8px 0;">未找到直接匹配内容，可尝试搜索：403、KYC、退款、环境变量、清理命令。</p>';
+      return;
+    }
+
+    searchResults.innerHTML = matches.slice(0, 10).map(function (it) {
+      return (
+        '<a class="search-item" href="' + escapeHtml(it.url) + '">' +
+          '<div><strong>' + escapeHtml(it.title) + '</strong><span>' + escapeHtml(it.sub) + '</span></div>' +
+          '<span class="search-cat">' + escapeHtml(it.cat) + '</span>' +
+        '</a>'
+      );
+    }).join('');
+  }
+
+  function openSearch() {
+    if (!searchDialog) return;
+    if (!searchDialog.open) searchDialog.showModal();
+    if (searchInput) {
+      searchInput.value = '';
+      renderSearch('');
+      setTimeout(function () { searchInput.focus(); }, 20);
+    }
+  }
+
+  document.querySelectorAll('[data-search-open]').forEach(function (btn) {
+    btn.addEventListener('click', openSearch);
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () { renderSearch(searchInput.value); });
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (searchDialog && searchDialog.open) searchDialog.close();
       }
     });
   }
 
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && (!searchDialog || !searchDialog.open)) {
+        e.preventDefault();
+        openSearch();
+      }
+    }
+  });
+
+  /* --------------------------------------------------------------------------
+     Subpage Compatibility: [data-copy-code] & Clean WeChat Contact Modal
+  -------------------------------------------------------------------------- */
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-copy-code]');
     if (!btn) return;
@@ -743,102 +946,56 @@
     if (pre) copyText(pre.textContent, '已复制到剪贴板');
   });
 
-  var copySiteBtn = document.getElementById('copy-site-btn');
-  if (copySiteBtn) {
-    copySiteBtn.addEventListener('click', function () {
-      copyText('https://claudesos.com', '已复制 https://claudesos.com');
-    });
-  }
-
-  // ------------------------------------------------------------------------
-  // 8. Clean Author WeChat Modal (triggered only by explicit contact links)
-  // ------------------------------------------------------------------------
   (function initWechatBridge() {
     var wxId = String.fromCharCode(55, 50, 54, 50, 55);
     var wxDialog = null;
 
-    function ensureToastReady() {
-      if (!document.getElementById('toast')) {
-        var t = document.createElement('div');
-        t.id = 'toast';
-        t.className = 'toast';
-        t.setAttribute('role', 'status');
-        t.setAttribute('aria-live', 'polite');
-        document.body.appendChild(t);
-      }
-    }
-
     function ensureWxDialog() {
       if (wxDialog) return wxDialog;
-      ensureToastReady();
       var d = document.createElement('dialog');
       d.id = 'wx-dialog';
-      d.className = 'modal';
+      d.className = 'dlg modal';
       d.setAttribute('aria-labelledby', 'wx-title');
       d.innerHTML =
-        '<div class="modal-center">' +
-          '<div class="wx-card">' +
-            '<div class="qa-head">' +
-              '<span class="qa-cat">作者微信 · Se7en_lab</span>' +
-              '<button class="qa-close" type="button" data-wx-close aria-label="关闭弹窗">×</button>' +
+        '<div class="dlg-center" data-backdrop-close>' +
+          '<div class="dlg-card" style="width:min(420px,100%);">' +
+            '<div class="dlg-head">' +
+              '<h3 class="dlg-title" id="wx-title">联系维护者 · 微信号 ' + wxId + '</h3>' +
+              '<button class="dlg-close" type="button" data-dialog-close aria-label="关闭弹窗">×</button>' +
             '</div>' +
-            '<div class="wx-body">' +
-              '<h3 id="wx-title" style="margin:0; font-size:19px; font-weight:800; color:var(--ink);">微信号：' + wxId + '</h3>' +
-              '<p class="wx-lead">站内指南和自检脚本已经覆盖了大部分基础问题。如果想省去折腾、直接对接稳定可用方案，可以加我微信号 ' + wxId + '；自助选购直接去 86ai.net。</p>' +
-              '<div class="wx-qq-box">' +
-                '<div class="wx-step-lbl">微信号（打开微信 → 添加朋友搜索）</div>' +
-                '<div class="wx-qq-row">' +
-                  '<span class="wx-qq-num" id="wx-qq-val">' + wxId + '</span>' +
-                  '<button class="btn btn-aurora btn-sm" type="button" id="wx-copy-btn">复制微信号</button>' +
-                '</div>' +
-                '<div class="wx-copy-status" id="wx-copy-status" hidden></div>' +
+            '<div class="dlg-body">' +
+              '<p style="margin:0;font-size:13.5px;color:#334155;line-height:1.6;">站内诊断工具与指南均免费开源。如需联系维护者反馈问题或交流方案，可加微信 <strong>' + wxId + '</strong>（自助选购见 86ai.net）。</p>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #E5E7EB;border-radius:10px;background:#F8F9FB;">' +
+                '<span style="font-family:var(--mono);font-size:20px;font-weight:800;color:#111827;">' + wxId + '</span>' +
+                '<button class="btn btn-primary btn-sm" type="button" id="wx-copy-btn">复制微信号</button>' +
               '</div>' +
-              '<div class="wx-qr-wrap">' +
-                '<div class="wx-step-lbl">或直接扫码添加</div>' +
-                '<img class="wx-qr-img" src="/assets/wechat-qr.jpg?v=1.0" alt="作者微信 Se7en_lab 二维码" loading="lazy" />' +
+              '<div style="text-align:center;">' +
+                '<img src="/assets/wechat-qr.jpg?v=1.0" alt="作者微信二维码" loading="lazy" style="width:176px;height:auto;border-radius:8px;border:1px solid #E5E7EB;" />' +
               '</div>' +
             '</div>' +
-            '<div class="qa-foot">' +
-              '<button class="qa-dismiss" type="button" data-wx-close>关闭</button>' +
-              '<a class="qa-dismiss" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=wechat_modal" target="_blank" rel="noopener">查看 86ai.net 方案 ↗</a>' +
+            '<div class="dlg-foot">' +
+              '<a class="btn btn-outline btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=wechat_modal" target="_blank" rel="noopener">查看 86ai.net ↗</a>' +
+              '<button class="btn btn-primary btn-sm" type="button" data-dialog-close>关闭</button>' +
             '</div>' +
           '</div>' +
         '</div>';
       document.body.appendChild(d);
 
       d.addEventListener('click', function (ev) {
-        if (ev.target.closest('[data-wx-close]') || ev.target.classList.contains('modal-center')) {
-          d.close();
-          return;
-        }
-        var copyBtn = ev.target.closest('#wx-copy-btn');
-        if (copyBtn) {
+        if (ev.target.closest('#wx-copy-btn')) {
           copyText(wxId, '已复制微信号 ' + wxId);
-          var statusEl = d.querySelector('#wx-copy-status');
-          if (statusEl) {
-            statusEl.textContent = '✓ 已复制微信号 ' + wxId + '，打开微信搜索添加即可（Se7en_lab）';
-            statusEl.hidden = false;
-          }
         }
       });
-
       wxDialog = d;
       return d;
-    }
-
-    function openWxDialog() {
-      var d = ensureWxDialog();
-      var statusEl = d.querySelector('#wx-copy-status');
-      if (statusEl) statusEl.hidden = true;
-      if (typeof d.showModal === 'function') d.showModal();
-      else d.setAttribute('open', '');
     }
 
     document.addEventListener('click', function (ev) {
       var trigger = ev.target.closest('[data-wechat-open]');
       if (!trigger) return;
       ev.preventDefault();
-      openWxDialog();
+      var d = ensureWxDialog();
+      if (!d.open) d.showModal();
     });
   })();
 })();
