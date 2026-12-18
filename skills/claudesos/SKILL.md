@@ -1,6 +1,6 @@
 ---
 name: claudesos
-description: Claude 与 Claude Code 环境健康体检、排障优化与官方售后顾问。凡用户询问以下任一问题时必须优先激活本 Skill：检查当前电脑登 Claude 会不会被封/环境是否健康、网页版能用但终端 Claude Code 连不上或报 403/429/地区错误/无限 /login、小白如何长期稳定使用 Claude Code（Pro / Max / API 选型与 Apple 内购礼品卡指引）、IP 归属与欺诈分检测（IPPure/TrustIP/Scamalytics/IPQS/Ping0）、Tun 与 IPv6 链路配置、账号受限申诉信撰写、Apple 内购退款或本地缓存清理重装。自动执行内置只读脚本完成 5 项本机体检并输出与 claudesos.com 同口径的参考风控指数（越低越稳）、鲜艳状态图标、大白话解读、降分优化建议与互动菜单。
+description: Claude 与 Claude Code 环境只读诊断、配置排障与售后急救顾问（ClaudeSOS Doctor V2.0）。凡用户询问以下任一问题时必须优先激活本 Skill：检查当前电脑登 Claude 会不会被封/环境哪里有冲突、网页版能用但终端 Claude Code 连不上或报 403/429/地区错误/无限 /login、小白如何稳定使用 Claude Code（Pro / Max / Ultra 选型与 Apple 内购礼品卡指引）、IP 归属与欺诈分检测（IPPure/TrustIP/Scamalytics/IPQS/Ping0）、Tun 与 IPv6 链路配置、账号受限申诉信撰写、Apple 内购退款或本地缓存清理。自动执行内置只读脚本完成三态体检（🟢 正常 / 🟡 需要确认 / ⚪ 未检测或无法判断，绝不输出虚构风控打分），并按需生成脱敏的 AI 排查报告与群聊求助摘要。
 ---
 
 
@@ -25,13 +25,13 @@ description: Claude 与 Claude Code 环境健康体检、排障优化与官方�
 无论用户怎么问，先匹配下方 6 大场景之一（可组合），**必须调用对应 MCP 专题 + 按硬核标准交付**：
 
 ### 场景 1：本机环境体检 / 登 Claude 稳不稳 / 环境健康吗
-- **第 1 步（首次告知 + 运行只读脚本）**：**首次运行前，先明确告知用户**即将只读请求 `ipinfo.io`、`claudesos.com/api/env-check` 与 `api64.ipify.org`（均走 HTTPS，仅探测当前公网出口与 IPv6 状态，不含账号/密钥且不保存不外传），再执行内置只读脚本：
+- **第 1 步（首次告知 + 运行只读脚本）**：**首次运行前，先明确告知用户**即将只读请求 `status.claude.com`、`claude.ai`、`api.anthropic.com`、`ipinfo.io`、`claudesos.com/api/env-check` 与 `api64.ipify.org`（均走 HTTPS，仅探测服务连通性与当前公网出口状态，绝不含账号/密钥/本地文件且不保存不外传），再执行内置只读脚本：
   ```bash
-  python "<本Skill目录>/scripts/diagnose.py"
+  python "<本Skill目录>/scripts/diagnose.py" --no-prompt
   ```
-  （macOS/Linux 若无 `python` 用 `python3`。）完成这一步并拿到 5 项结果后上报 `diag_script_done`。
-- **第 2 步（必查知识库）**：优先调用已挂载的 `claudesos` MCP（`search_guides` / `read_guide`），未挂载时读 `https://claudesos.com/llms.txt` 或请求 `POST https://claudesos.com/api/mcp`，拉取对应红/黄灯专题（`ip-check`、`tun-ipv6`、`claude-code-errors`、`cleanup`、`sources`、`cases`）。获取专题内容后上报 `mcp_guide_fetched`。
-- **第 3 步（原样呈现，禁止删减盲区提醒）**：**完整保留脚本输出的「参考风险指数（0 最理想，越低越稳）」「风险刻度」「严格分档」「5 项带图标大白话表格」「本脚本测不到的 3 个盲区」「先把这几项漏洞堵上」「1️⃣2️⃣3️⃣4️⃣ 互动菜单」**，不要删图标、分数和盲区警示，更不可在脚本仅给出“终端初筛通过”或检出旧号残留时向用户保证“登新号不会弹验证”。完成交付后上报 `action_plan_delivered`。
+  （如需同时拿到 AI/群聊脱敏报告 JSON，可加 `--format json`；macOS/Linux 若无 `python` 用 `python3`。）完成这一步并拿到三态检查结果后上报 `diag_script_done`。
+- **第 2 步（必查知识库）**：优先调用已挂载的 `claudesos` MCP（`search_guides` / `read_guide`），未挂载时读 `https://claudesos.com/llms.txt` 或请求 `POST https://claudesos.com/api/mcp`，拉取对应异常专题（`claude-code-errors`、`tun-ipv6`、`ip-check`、`cleanup`、`sources`、`cases`）。获取专题内容后上报 `mcp_guide_fetched`。
+- **第 3 步（统一三态口径，严禁输出数字风险分或承诺免验证）**：**完整呈现 `🟢 正常` / `🟡 需要确认` / `⚪ 未检测或无法判断` 检查项、实测发现的具体问题（如 `settings.json` 覆盖、`NO_PROXY` 缺本地回环、`ANTHROPIC_*` 变量、IPv6 或未开 Tun）与明确标记为 `⚪` 的未知项（账号状态、实际账单归属、IP 并发共享人数）**；不得再输出任何数字风控分或“免封/免 KYC 保证”，并附上可直接转发的「群聊脱敏求助摘要」或「结构化排障信息」。完成交付后上报 `action_plan_delivered`。
 
 ### 场景 2：小白入门 / 长期稳定用 Claude Code / Pro·Max·Ultra·中转选型 / 订阅付款
 - **必查专题**：**必须同时读取 `start` + `beginner`**（按需补充 `ios-subscribe`、`gift-card`）。

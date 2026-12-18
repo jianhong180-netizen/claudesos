@@ -334,9 +334,15 @@
         </div>
 
         <details class="acc">
-          <summary>本机环境预检状态（点击展开查看 IPv6 / TUN / 环境变量 / 宿主机清理）</summary>
+          <summary>本机环境预检状态（ClaudeSOS Doctor 三态检查：🟢 正常 / 🟡 需要确认 / ⚪ 未知）</summary>
           <div id="hostMetaLine" class="sec-desc" style="margin:10px 0 8px;">正在检测系统与环境...</div>
           <div id="hostDiagList" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-sm btn-dark" type="button" onclick="previewDoctorReport('ai')">📋 复制给 AI 排查</button>
+            <button class="btn btn-sm" type="button" onclick="previewDoctorReport('group')">💬 生成群聊求助报告</button>
+            <span style="font-size:11.5px;color:var(--muted);">已过滤密钥/完整 IP，先预览再主动复制</span>
+          </div>
+          <pre id="hostReportPreview" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#F8FAFC;border:1px solid var(--border);font-size:12px;white-space:pre-wrap;line-height:1.55;"></pre>
           <div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:#FFF;border:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div style="font-size:12px;color:var(--text-2);line-height:1.5;">
               <strong>说明：</strong>每个隔离容器默认使用独立目录（不混用宿主机缓存）。若你之前在本机跑过 Claude 报 403/串号，可先点右侧安全备份至桌面后再清理残余缓存与用户级 <code>ANTHROPIC_*</code> 变量。
@@ -716,18 +722,20 @@
     try {
       const res = await fetch('/api/host_diag');
       const d = await res.json();
+      window.__lastHostDiag = d;
       document.getElementById('wBaseDir').value = d.base_dir;
       const meta = document.getElementById('hostMetaLine');
       if (meta) {
         const tz = d.timezone ? d.timezone.label : '未知';
-        const cliStr = d.has_claude_cli ? '✅ 已检测到 claude CLI' : '⚠️ 未检测到 claude CLI（网页版可正常使用）';
-        meta.innerHTML = `系统：<code>${d.os || '-'}</code> ｜ 当前时区：<code>${tz}</code> ｜ ${cliStr}`;
+        const cliStr = d.has_claude_cli ? '✅ 已检测到 claude CLI' : '⚪ 未检测到 claude CLI（网页版可忽略）';
+        const cnt = d.counts ? ` ｜ 🟢 ${d.counts.ok} 正常 · 🟡 ${d.counts.warn} 需确认 · ⚪ ${d.counts.unknown} 未知` : '';
+        meta.innerHTML = `系统：<code>${d.os || '-'}</code> ｜ 当前时区：<code>${tz}</code> ｜ ${cliStr}${cnt}`;
       }
-      const clsMap = (s) => s.includes('🟢') ? 'b-green' : (s.includes('🔴') ? 'b-red' : 'b-amber');
+      const clsMap = (s, st) => (st === 'ok' || s.includes('🟢')) ? 'b-green' : ((st === 'unknown' || s.includes('⚪')) ? 'b-gray' : (s.includes('🔴') ? 'b-red' : 'b-amber'));
       document.getElementById('hostDiagList').innerHTML = d.items.map(it => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:8px;background:#FFF;border:1px solid var(--border);font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:8px;background:#FFF;border:1px solid var(--border);font-size:12.5px;gap:10px;">
           <div><strong>${it.label}：</strong>${cleanMd(it.summary)}</div>
-          <span class="badge ${clsMap(it.status)}">${it.status}</span>
+          <span class="badge ${clsMap(it.status, it.state)}">${it.status}</span>
         </div>
       `).join('');
       if (d.open_ports && d.open_ports.length) {
@@ -736,6 +744,20 @@
         ).join('');
       }
     } catch {}
+  }
+
+  async function previewDoctorReport(kind) {
+    const d = window.__lastHostDiag;
+    if (!d) { showToast('正在加载本机检测结果，请稍候'); return; }
+    const text = kind === 'ai' ? d.ai_report : d.group_report;
+    const pre = document.getElementById('hostReportPreview');
+    if (pre) { pre.textContent = text; pre.style.display = 'block'; }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(kind === 'ai' ? '已预览并复制「给 AI 排查报告」' : '已预览并复制「群聊脱敏求助报告」');
+    } catch {
+      showToast('已在下方展示脱敏报告，请手动全选复制');
+    }
   }
 
   async function runHostCleanup(refreshStep3) {

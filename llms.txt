@@ -1,6 +1,10 @@
 # ClaudeSOS (claudesos.com)
 
-> Claude 防封号与封号急救实战手册：提供 30 秒环境风控自测、住宅家宽选型、Persona KYC 对策、官方英文申诉模板、Apple 内购退款与 Claude Code 报错速查。
+> ClaudeSOS V2.0 — Claude 与 Claude Code 免费环境诊断及故障急救工具：支持网页端在线检测、免安装本机只读诊断命令（统一 🟢 正常 / 🟡 需要确认 / ⚪ 未检测或无法判断 三态结果）、一键生成脱敏「复制给 AI / 群聊求助报告」，以及账号申诉、Apple 内购退款与 Claude Code 排障指南。
+
+## 免安装终端只读诊断（ClaudeSOS Doctor）
+- 源码预览（公开只读，绝不自动覆盖剪贴板）：https://claudesos.com/doctor.py
+- GitHub 源码：https://github.com/jianhong180-netizen/claudesos/blob/main/lite/diagnose_core.py
 
 ## MCP 知识库接入（免登录公开接口）
 - Streamable HTTP Endpoint: https://claudesos.com/api/mcp

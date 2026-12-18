@@ -1,16 +1,27 @@
 #!/usr/bin/env python3
-"""ClaudeSOS Strict Read-Only Environment Diagnostic (Never Auto-Passes Unverified Nodes or Cached Devices)."""
+"""ClaudeSOS Doctor — Strictly Read-Only Environment Diagnostic & Sanitized Report Generator.
+
+Zero writes to user config/clipboard, zero secret reads, zero invented risk scores.
+All checks produce one of three explicit states:
+  - 🟢 正常 (ok)
+  - 🟡 需要确认 (warn)
+  - ⚪ 未检测或无法判断 (unknown)
+"""
 
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
 import ipaddress
 import json
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -126,6 +137,16 @@ RESIDENTIAL_ISP_KEYWORDS = (
     "sk broadband",
 )
 
+AUTH_CONFLICT_KEYS = (
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "CLAUDE_CODE_USE_BEDROCK",
+    "CLAUDE_CODE_USE_VERTEX",
+    "CLAUDE_CODE_USE_FOUNDRY",
+    "CLAUDE_CONFIG_DIR",
+)
+
 
 def _match_keywords(lower_text: str, keywords: tuple[str, ...]) -> bool:
     for kw in keywords:
@@ -178,10 +199,147 @@ def fetch_json(url: str, timeout: int = 5, ipv6_only: bool = False) -> dict | No
 
 
 def mask_ip(ip: str) -> str:
+    if not ip:
+        return ""
+    if ":" in ip:
+        parts = [p for p in ip.split(":") if p]
+        return (":".join(parts[:2]) or "ipv6") + ":*:*"
     parts = ip.split(".")
     if len(parts) == 4:
         return f"{parts[0]}.{parts[1]}.*.*"
     return ip
+
+
+def sanitize_path(raw: str) -> str:
+    if not raw:
+        return raw
+    home_str = str(Path.home())
+    out = raw.replace(home_str, "~")
+    out = re.sub(r"([A-Za-z]:\\Users\\)[^\\/\s]+", r"\1<user>", out)
+    out = re.sub(r"(/Users/|/home/)[^/\s]+", r"\1<user>", out)
+    return out
+
+
+def _describe_proxy_value(val: str) -> str:
+    """Describe proxy target without ever exposing credentials or external IPs/domains."""
+    if not val:
+        return "未设置"
+    low = val.strip().lower()
+    if any(host in low for host in ("127.0.0.1", "localhost", "[::1]")):
+        m = re.search(r":(\d{2,5})(?:/|$)", low)
+        port = f":{m.group(1)}" if m else ""
+        return f"本机回环代理（{port.lstrip(':') or '本地端口'}）"
+    return "非本机回环代理（地址已脱敏）"
+
+
+def _make_item(
+    key: str,
+    label: str,
+    state: str,
+    summary: str,
+    plain: str,
+    extra: dict | None = None,
+) -> dict:
+    status_map = {
+        "ok": "🟢 正常",
+        "warn": "🟡 需要确认",
+        "unknown": "⚪ 未检测或无法判断",
+    }
+    item = {
+        "key": key,
+        "label": label,
+        "state": state,
+        "status": status_map.get(state, "⚪ 未检测或无法判断"),
+        "summary": summary,
+        "plain": plain,
+    }
+    if extra:
+        item.update(extra)
+    return item
+
+
+def check_official_status() -> dict:
+    data = fetch_json("https://status.claude.com/api/v2/summary.json", timeout=5)
+    if not data:
+        return _make_item(
+            "official_status",
+            "官方服务状态",
+            "unknown",
+            "当前终端未能拉取 status.claude.com（超时或 TLS 受阻）",
+            "无法从当前终端确认官方状态，请用浏览器打开 https://status.claude.com/ 核对",
+        )
+    st = data.get("status") or {}
+    indicator = str(st.get("indicator") or "").lower()
+    desc = str(st.get("description") or "未知状态")
+    degraded = [
+        f"{c.get('name')}({c.get('status')})"
+        for c in (data.get("components") or [])
+        if str(c.get("status") or "").lower() not in ("", "operational")
+    ]
+    if indicator == "none" and not degraded:
+        return _make_item(
+            "official_status",
+            "官方服务状态",
+            "ok",
+            "status.claude.com 未公布正在进行的故障",
+            "Anthropic 官方各主要组件当前运行正常，可排除大面积停服",
+        )
+    detail = "；".join(degraded[:3]) if degraded else desc
+    return _make_item(
+        "official_status",
+        "官方服务状态",
+        "warn",
+        f"官方状态页面存在异常提示：{detail}",
+        "官方可能正在出现局部波动或故障，建议先看 https://status.claude.com/ 确认影响范围",
+    )
+
+
+def check_connectivity() -> dict:
+    targets = [
+        ("claude.ai", "https://claude.ai/"),
+        ("api.anthropic.com", "https://api.anthropic.com/"),
+    ]
+    curl_bin = "curl.exe" if platform.system() == "Windows" else "curl"
+    results: list[str] = []
+    ok_count = 0
+    for name, url in targets:
+        t0 = time.monotonic()
+        code, out = run_cmd(
+            [curl_bin, "-4", "-s", "-o", os.devnull, "-w", "%{http_code}", "-m", "6", url],
+            timeout=8,
+        )
+        ms = int((time.monotonic() - t0) * 1000)
+        http_code = out.strip() if code == 0 else "000"
+        if http_code.isdigit() and int(http_code) >= 200:
+            ok_count += 1
+            results.append(f"{name} HTTP {http_code} ({ms}ms)")
+        else:
+            results.append(f"{name} 连接失败/超时 ({ms}ms)")
+
+    summary = " ｜ ".join(results)
+    if ok_count == len(targets):
+        return _make_item(
+            "connectivity",
+            "网络连通性与延迟",
+            "ok",
+            summary,
+            "终端当前可以正常建立到 Claude 网页与 API 域名的 TLS 连接（若延迟 >2000ms 使用会偏慢）",
+        )
+    if ok_count == 0:
+        return _make_item(
+            "connectivity",
+            "网络连通性与延迟",
+            "warn",
+            summary,
+            "终端未能连上 claude.ai 与 api.anthropic.com，通常因未开 Tun、终端代理未配置或节点不可用",
+        )
+    return _make_item(
+        "connectivity",
+        "网络连通性与延迟",
+        "warn",
+        summary,
+        "部分域名可通、部分失败，说明代理分流规则或终端出口可能不一致",
+    )
 
 
 def check_ipv4() -> dict:
@@ -192,96 +350,71 @@ def check_ipv4() -> dict:
         edge = f_edge.result()
 
     if not ipinfo and not edge:
-        return {
-            "status": "🔴 连不上外网（+45）",
-            "risk": 45,
-            "summary": "终端没能连上测速节点（超时或无网络）",
-            "plain": "终端暂时出不去，打开 Claude Code 很可能会直接报错",
-            "is_dc": False,
-            "is_unsupported": False,
-            "is_unverified": True,
-            "org": "",
-            "country": "",
-        }
+        return _make_item(
+            "ipv4",
+            "出口网络 (IPv4)",
+            "warn",
+            "终端未能连上外网探测接口（超时或无网络）",
+            "当前终端出口不可达，启动 Claude Code 会直接报错",
+            {"is_dc": False, "is_unsupported": False, "is_unverified": True, "org": "", "country": ""},
+        )
 
     ip = mask_ip((ipinfo or {}).get("ip") or (edge or {}).get("maskedIp") or "未知")
     country = ((ipinfo or {}).get("country") or (edge or {}).get("country") or "").upper()
     city = (ipinfo or {}).get("city") or (edge or {}).get("city") or ""
 
     org_raw = " | ".join(
-        filter(
-            None,
-            [
-                (ipinfo or {}).get("org", ""),
-                (edge or {}).get("asOrganization", ""),
-            ],
-        )
+        filter(None, [(ipinfo or {}).get("org", ""), (edge or {}).get("asOrganization", "")])
     )
     primary_org = (ipinfo or {}).get("org") or (edge or {}).get("asOrganization") or "未知运营商"
     org_short = re.sub(r"^AS\d+\s*", "", primary_org).strip() or primary_org
     loc = f"{country or '未知'}" + (f" · {city}" if city else "")
 
-    # 1. Hard gate: unsupported countries (CN / HK / MO / RU etc.)
     if not country or country in UNSUPPORTED_COUNTRIES:
-        return {
-            "status": "🔴 非支持地区（+45）",
-            "risk": 45,
-            "summary": f"{loc}（{org_short}，IP `{ip}`）",
-            "plain": "出口不在 Claude 官方支持地区列表中，注册与登录极易被拦或弹人脸核验",
-            "is_dc": True,
-            "is_unsupported": True,
-            "is_unverified": True,
-            "org": org_short,
-            "country": country,
-        }
+        return _make_item(
+            "ipv4",
+            "出口网络 (IPv4)",
+            "warn",
+            f"{loc}（{org_short}，{ip}）— 不在官方支持地区",
+            "当前终端出口地区不在 Anthropic 支持列表内，直接访问高概率返回地区限制或 403",
+            {"is_dc": True, "is_unsupported": True, "is_unverified": True, "org": org_short, "country": country},
+        )
 
-    # 2. Strict Datacenter / Proxy / Hosting detection across both HTTPS feeds
     lower_all = org_raw.lower()
     is_dc_kw = _match_keywords(lower_all, DATACENTER_KEYWORDS)
     is_edge_dc = (edge or {}).get("networkType") == "datacenter"
 
     if is_dc_kw or is_edge_dc:
-        return {
-            "status": "🔴 机房 / 代理 ASN（+32）",
-            "risk": 32,
-            "summary": f"{loc}（{org_short}，IP `{ip}`）",
-            "plain": "判定为数据中心或代理主机线路，开新号和绑卡阶段非常容易弹手机或人脸 KYC",
-            "is_dc": True,
-            "is_unsupported": False,
-            "is_unverified": True,
-            "org": org_short,
-            "country": country,
-        }
+        return _make_item(
+            "ipv4",
+            "出口网络 (IPv4)",
+            "warn",
+            f"{loc}（{org_short}，{ip}）— 识别为机房/云主机 ASN",
+            "日常已有老号可能正常用；新注册或付款阶段较易触发手机/KYC 核验（本机无法确认是否多人共享）",
+            {"is_dc": True, "is_unsupported": False, "is_unverified": True, "org": org_short, "country": country},
+        )
 
-    # 3. Verified residential/mobile ISP whitelist (still capped conservatively at +12, never +0!)
     is_known_isp = _match_keywords(lower_all, RESIDENTIAL_ISP_KEYWORDS) or (
         (edge or {}).get("networkType") == "isp_likely"
     )
     if is_known_isp:
-        return {
-            "status": "🟡 宽带 ASN 初筛（+12）",
-            "risk": 12,
-            "summary": f"{loc}（{org_short}，IP `{ip}`）",
-            "plain": "ASN 属于常见电信/家用宽带库，但本机脚本查不到多人共享度与欺诈分，开新号前务必再用 IPPure/IPQS 核实",
-            "is_dc": False,
-            "is_unsupported": False,
-            "is_unverified": False,
-            "org": org_short,
-            "country": country,
-        }
+        return _make_item(
+            "ipv4",
+            "出口网络 (IPv4)",
+            "ok",
+            f"{loc}（{org_short}，{ip}）— 支持地区且属于宽带 ASN 初筛",
+            "基础 ASN 属于常见运营商家宽库（注：本机脚本无法查出 IP 历史欺诈分与并发共享人数）",
+            {"is_dc": False, "is_unsupported": False, "is_unverified": False, "org": org_short, "country": country},
+        )
 
-    # 4. Strict fallback: Unknown ASN is NOT treated as clean residential!
-    return {
-        "status": "🟡 未确认家宽 ASN（+24）",
-        "risk": 24,
-        "summary": f"{loc}（{org_short}，IP `{ip}`）",
-        "plain": "未能匹配主流家用宽带 ASN，很可能是小众机房、商宽或多人共享落地；未做 IPPure/IPQS 复核前不建议开新号",
-        "is_dc": False,
-        "is_unsupported": False,
-        "is_unverified": True,
-        "org": org_short,
-        "country": country,
-    }
+    return _make_item(
+        "ipv4",
+        "出口网络 (IPv4)",
+        "warn",
+        f"{loc}（{org_short}，{ip}）— 未识别的运营商 ASN",
+        "在官方支持地区内，但未匹配常见宽带库，可能是小众商宽或中转段，需自行确认线路来源",
+        {"is_dc": False, "is_unsupported": False, "is_unverified": True, "org": org_short, "country": country},
+    )
 
 
 def _is_public_unicast_ipv6(raw: str) -> bool:
@@ -302,7 +435,6 @@ def _is_public_unicast_ipv6(raw: str) -> bool:
 
 
 def has_local_global_ipv6() -> bool:
-    """Check whether local physical NICs actually hold a global IPv6 address (excluding Tun/Fake-IP/fe80)."""
     system = platform.system()
     if system == "Windows":
         ps_cmd = (
@@ -365,60 +497,55 @@ def check_ipv6(ipv4: dict) -> dict:
         v6_country = (v6_info.get("country") or "").upper()
         v6_org_raw = v6_info.get("org") or ""
         v6_org_short = re.sub(r"^AS\d+\s*", "", v6_org_raw).strip() or "未知运营商"
-        v6_is_dc = _match_keywords(v6_org_raw.lower(), DATACENTER_KEYWORDS) or v6_info.get("networkType") == "datacenter"
         v4_country = (ipv4.get("country") or "").upper()
 
         if not v6_country or v6_country in UNSUPPORTED_COUNTRIES or (v4_country and v6_country != v4_country):
-            return {
-                "status": "🔴 漏了 IPv6（+30）",
-                "risk": 30,
-                "summary": f"检测到直连/跨区 IPv6（{v6_country or '未知'} · {v6_org_short}，已隐藏完整地址）",
-                "plain": "IPv6 出口与当前代理 IPv4 不一致或归属非支持地区，极易绕过代理暴露真实归属地",
-                "has_ipv6": True,
-            }
+            return _make_item(
+                "ipv6",
+                "IPv6 出口防漏",
+                "warn",
+                f"检测到直连或跨区 IPv6 出口（{v6_country or '未知'} · {v6_org_short}）",
+                "IPv6 与 IPv4 地区不一致或属非支持地区，终端/浏览器可能绕过代理直连",
+                {"has_ipv6": True},
+            )
 
         if local_v6:
-            return {
-                "status": "🟡 本机网卡未关 IPv6（+15）",
-                "risk": 15,
-                "summary": f"当前返回 {v6_country}（{v6_org_short}），但物理网卡仍分配了公网 IPv6",
-                "plain": "这次探测虽经代理返回，但本机网卡留有公网 IPv6，浏览器或系统并发探测时仍可能直连泄漏",
-                "has_ipv6": True,
-            }
+            return _make_item(
+                "ipv6",
+                "IPv6 出口防漏",
+                "warn",
+                f"出口返回 {v6_country}（{v6_org_short}），但物理网卡仍留有公网 IPv6",
+                "当前探测走了代理，但系统网卡留有公网 IPv6，建议关闭物理网卡 IPv6 以防并发直连泄漏",
+                {"has_ipv6": True},
+            )
 
-        if v6_is_dc and not ipv4.get("is_dc"):
-            return {
-                "status": "🟡 IPv6 远端双栈偏机房（+10）",
-                "risk": 10,
-                "summary": f"同区 {v6_country}，但 IPv6 归属机房/云段（{v6_org_short}）",
-                "plain": "本机未直连泄漏，但远端落地节点的 IPv6 出口属机房段，建议关闭节点 IPv6 保持单栈一致",
-                "has_ipv6": True,
-            }
-
-        return {
-            "status": "🟢 远端代理双栈（+0）",
-            "risk": 0,
-            "summary": f"无本地泄漏（IPv6 经代理隧道从同区 {v6_country} · {v6_org_short} 返回）",
-            "plain": "本机物理网卡无公网 IPv6，返回地址为远端落地节点的同区双栈出口，未绕过代理走本地宽带",
-            "has_ipv6": False,
-        }
+        return _make_item(
+            "ipv6",
+            "IPv6 出口防漏",
+            "ok",
+            f"无本地泄漏（IPv6 经代理隧道从同区 {v6_country} · {v6_org_short} 返回）",
+            "本机物理网卡无公网 IPv6，未走本地宽带旁路",
+            {"has_ipv6": False},
+        )
 
     if local_v6:
-        return {
-            "status": "🟡 本机网卡留有公网 IPv6（+12）",
-            "risk": 12,
-            "summary": "IPv6 探测未连通，但物理网卡仍存在公网 IPv6 地址",
-            "plain": "代理侧暂未放通 IPv6，但本机系统网卡建议也关闭 IPv6 或改为仅本地链路以防旁路抢跑",
-            "has_ipv6": True,
-        }
+        return _make_item(
+            "ipv6",
+            "IPv6 出口防漏",
+            "warn",
+            "外网 IPv6 探测未连通，但物理网卡仍留有公网 IPv6 地址",
+            "代理已拦截或未放通 IPv6，建议在网卡设置关闭 IPv6 以免后续双栈抢跑",
+            {"has_ipv6": True},
+        )
 
-    return {
-        "status": "🟢 已堵住（+0）",
-        "risk": 0,
-        "summary": "未检测到公网 IPv6 泄漏",
-        "plain": "本机物理网卡无公网 IPv6，终端 IPv6 旁路风险已排除",
-        "has_ipv6": False,
-    }
+    return _make_item(
+        "ipv6",
+        "IPv6 出口防漏",
+        "ok",
+        "未检测到公网 IPv6 旁路",
+        "本机网卡与出口均未检出本地公网 IPv6 泄漏",
+        {"has_ipv6": False},
+    )
 
 
 def _parse_unix_tun_adapters(text: str) -> list[str]:
@@ -472,49 +599,295 @@ def check_tun() -> dict:
                 adapters = _parse_unix_tun_adapters(out2)
 
     if adapters:
-        names = "、".join(f"`{a}`" for a in adapters[:2])
-        return {
-            "status": "🟢 已开启（+0）",
-            "risk": 0,
-            "summary": f"虚拟网卡运行中（{names}）",
-            "plain": "代理已接管终端流量，不易出现网页能用但命令行走直连的情况",
-            "has_tun": True,
-        }
-    return {
-        "status": "🔴 未开启 Tun（+28）",
-        "risk": 28,
-        "summary": "没检测到 Tun 虚拟网卡",
-        "plain": "只开浏览器代理时，终端命令极易走本地直连导致 403 或触发风控",
-        "has_tun": False,
-    }
+        names = "、".join(adapters[:2])
+        return _make_item(
+            "tun",
+            "代理虚拟网卡 (Tun)",
+            "ok",
+            f"检测到 Tun 虚拟网卡运行中（{names}）",
+            "终端与桌面程序流量可与浏览器走同一接管链路",
+            {"has_tun": True, "adapters": adapters[:3]},
+        )
+    return _make_item(
+        "tun",
+        "代理虚拟网卡 (Tun)",
+        "warn",
+        "未检测到 Tun 虚拟网卡",
+        "若仅开启浏览器系统代理而未给终端配代理变量，Claude Code 极易直连报 403 或卡在登录",
+        {"has_tun": False, "adapters": []},
+    )
+
+
+def _get_os_system_proxy_enabled() -> bool | None:
+    system = platform.system()
+    if system == "Windows":
+        try:
+            import winreg  # type: ignore
+
+            key = winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+            )
+            val, _ = winreg.QueryValueEx(key, "ProxyEnable")
+            winreg.CloseKey(key)
+            return bool(val)
+        except Exception:
+            return None
+    if system == "Darwin":
+        code, out = run_cmd(["scutil", "--proxy"], timeout=4)
+        if code == 0 and out:
+            return bool(re.search(r"(?:HTTPEnable|HTTPSEnable|SOCKSEnable)\s*:\s*1", out))
+    return None
+
+
+def check_proxy_env_and_diff(tun: dict) -> dict:
+    # Strictly inspect variable NAMES and whether target is loopback/local; never print credentials.
+    env_ci = {k.upper(): v for k, v in os.environ.items()}
+    proxy_vars = [k for k in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY") if env_ci.get(k)]
+    no_proxy_val = env_ci.get("NO_PROXY", "")
+    no_proxy_tokens = {t.strip().lower() for t in re.split(r"[,;\s]+", no_proxy_val) if t.strip()}
+    has_loopback_bypass = ("localhost" in no_proxy_tokens) and (
+        "127.0.0.1" in no_proxy_tokens or "::1" in no_proxy_tokens
+    )
+    os_proxy_on = _get_os_system_proxy_enabled()
+
+    if proxy_vars:
+        desc = " / ".join(f"{k}={_describe_proxy_value(env_ci[k])}" for k in proxy_vars)
+        if not has_loopback_bypass:
+            return _make_item(
+                "proxy_env",
+                "终端代理 / NO_PROXY / 浏览器差异",
+                "warn",
+                f"已设 {desc}，但 NO_PROXY 缺少 localhost 与 127.0.0.1",
+                "Claude Code /login 的浏览器 OAuth 本地回调会被送进代理，最容易导致登录卡死或 403",
+                {"proxy_vars": proxy_vars, "has_loopback_bypass": False, "os_proxy_on": os_proxy_on},
+            )
+        return _make_item(
+            "proxy_env",
+            "终端代理 / NO_PROXY / 浏览器差异",
+            "ok",
+            f"已设 {desc}，且 NO_PROXY 已排除 localhost/127.0.0.1",
+            "终端代理与本地 OAuth 回调规则配置正常",
+            {"proxy_vars": proxy_vars, "has_loopback_bypass": True, "os_proxy_on": os_proxy_on},
+        )
+
+    if os_proxy_on is True and not tun.get("has_tun"):
+        return _make_item(
+            "proxy_env",
+            "终端代理 / NO_PROXY / 浏览器差异",
+            "warn",
+            "系统浏览器已开启代理，但终端未开 Tun 且未设置 HTTP_PROXY/HTTPS_PROXY",
+            "这是“网页能正常聊、Claude Code 一直连不上或 403”的最常见环境差异",
+            {"proxy_vars": [], "has_loopback_bypass": True, "os_proxy_on": True},
+        )
+
+    if tun.get("has_tun"):
+        return _make_item(
+            "proxy_env",
+            "终端代理 / NO_PROXY / 浏览器差异",
+            "ok",
+            "未配置 HTTP_PROXY 覆盖，依赖 Tun 虚拟网卡统一接管终端与浏览器流量",
+            "无终端代理变量干扰本地回环回调",
+            {"proxy_vars": [], "has_loopback_bypass": True, "os_proxy_on": os_proxy_on},
+        )
+
+    return _make_item(
+        "proxy_env",
+        "终端代理 / NO_PROXY / 浏览器差异",
+        "unknown" if os_proxy_on is None else "ok",
+        "未设置 HTTP_PROXY/HTTPS_PROXY，系统代理未开启"
+        if os_proxy_on is False
+        else "未设置终端代理变量，当前系统桌面代理状态未能自动读取",
+        "如果你依赖海外梯子上网，请确认终端实际走的是 Tun 或已配置代理变量",
+        {"proxy_vars": [], "has_loopback_bypass": True, "os_proxy_on": os_proxy_on},
+    )
 
 
 def check_env_vars() -> dict:
     # Strictly inspect variable NAMES only. Never read or print any secret/token values.
-    keys = sorted(
-        k
-        for k in os.environ.keys()
-        if re.search(r"(ANTHROPIC|CLAUDE|HTTP_PROXY|HTTPS_PROXY|ALL_PROXY)", k, re.IGNORECASE)
+    keys_upper = {k.upper(): k for k in os.environ.keys()}
+    present_conflicts = [keys_upper[k] for k in AUTH_CONFLICT_KEYS if k in keys_upper]
+    if present_conflicts:
+        listed = "、".join(present_conflicts)
+        return _make_item(
+            "auth_env",
+            "认证环境变量冲突",
+            "warn",
+            f"检测到覆盖环境变量：{listed}（仅检查变量名，未读取密钥值）",
+            "如果你用的是官方 Pro / Max / Ultra 订阅，这些变量会劫持终端走第三方 Key 或网关，常导致 403/余额报错",
+            {"conflict_keys": present_conflicts},
+        )
+    return _make_item(
+        "auth_env",
+        "认证环境变量冲突",
+        "ok",
+        "未检测到 ANTHROPIC_API_KEY / AUTH_TOKEN / BASE_URL 等覆盖变量",
+        "终端不会被环境变量劫持到第三方网关或过期 API Key",
+        {"conflict_keys": []},
     )
-    conflict_keys = [
-        k for k in keys if k.upper() in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL")
+
+
+def check_claude_install() -> dict:
+    is_win = platform.system() == "Windows"
+    found_paths: list[str] = []
+
+    if is_win:
+        code, out = run_cmd(["where.exe", "claude"], timeout=5)
+        if code == 0 and out:
+            found_paths.extend(line.strip() for line in out.splitlines() if line.strip())
+    else:
+        code, out = run_cmd(["which", "-a", "claude"], timeout=5)
+        if code == 0 and out:
+            found_paths.extend(line.strip() for line in out.splitlines() if line.strip())
+
+    extra_candidates = [
+        Path.home() / ".local" / "bin" / ("claude.exe" if is_win else "claude"),
+        Path.home() / ".claude" / "local" / ("claude.exe" if is_win else "claude"),
     ]
-    if conflict_keys:
-        listed = "、".join(f"`{k}`" for k in conflict_keys)
-        return {
-            "status": "🔴 接口变量冲突（+26）",
-            "risk": 26,
-            "summary": f"终端存在第三方覆盖变量（{listed}，已保护密钥）",
-            "plain": "Claude Code 会绕过官方订阅直走第三方 Key/地址，是 403 与认证冲突的头号原因",
-            "conflict_keys": conflict_keys,
-        }
-    return {
-        "status": "🟢 无冲突（+0）",
-        "risk": 0,
-        "summary": "没有第三方 API 覆盖配置",
-        "plain": "终端不会把官方订阅流量走串到第三方网关",
-        "conflict_keys": [],
-    }
+    if is_win:
+        appdata = os.environ.get("APPDATA")
+        localappdata = os.environ.get("LOCALAPPDATA")
+        if appdata:
+            extra_candidates.append(Path(appdata) / "npm" / "claude.cmd")
+        if localappdata:
+            extra_candidates.append(Path(localappdata) / "Programs" / "claude" / "claude.exe")
+    else:
+        extra_candidates.extend([Path("/opt/homebrew/bin/claude"), Path("/usr/local/bin/claude")])
+
+    for p in extra_candidates:
+        if p.exists():
+            found_paths.append(str(p))
+
+    deduped: list[str] = []
+    seen_norm: set[str] = set()
+    for raw in found_paths:
+        try:
+            resolved = str(Path(raw).resolve())
+        except Exception:
+            resolved = raw
+        norm = resolved.lower() if is_win else resolved
+        # Windows npm installs both `claude` (sh) and `claude.cmd` in the same folder — count once per stem.
+        stem_key = str(Path(norm).with_suffix("")) if is_win else norm
+        if stem_key not in seen_norm:
+            seen_norm.add(stem_key)
+            deduped.append(sanitize_path(raw))
+
+    if not deduped:
+        return _make_item(
+            "claude_install",
+            "Claude Code 安装与路径冲突",
+            "unknown",
+            "PATH 及常见目录未找到 claude 命令（若仅用网页版可忽略）",
+            "如已安装但终端报 command not found，说明安装目录尚未加入系统 PATH",
+            {"installed": False, "version": "", "paths": []},
+        )
+
+    cmd_bin = shutil.which("claude") or found_paths[0]
+    v_code, v_out = run_cmd([cmd_bin, "--version"], timeout=5)
+    version = v_out.splitlines()[0].strip() if v_code == 0 and v_out else "版本号读取超时"
+
+    if len(deduped) > 1:
+        return _make_item(
+            "claude_install",
+            "Claude Code 安装与路径冲突",
+            "warn",
+            f"当前版本 {version}，但检测到 {len(deduped)} 处安装路径（{' | '.join(deduped[:3])}）",
+            "npm 全局包与官方原生安装包混装常引发旧版本残留与认证异常，建议只保留一种安装方式",
+            {"installed": True, "version": version, "paths": deduped},
+        )
+
+    return _make_item(
+        "claude_install",
+        "Claude Code 安装与路径冲突",
+        "ok",
+        f"已安装（{version}，单一路径：{deduped[0]}）",
+        "未发现多版本混装冲突",
+        {"installed": True, "version": version, "paths": deduped},
+    )
+
+
+def check_settings_json() -> dict:
+    home = Path.home()
+    candidates = [
+        home / ".claude" / "settings.json",
+        home / ".claude" / "settings.local.json",
+        Path.cwd() / ".claude" / "settings.json",
+        Path.cwd() / ".claude" / "settings.local.json",
+    ]
+    seen: set[Path] = set()
+    existing: list[Path] = []
+    for p in candidates:
+        try:
+            rp = p.resolve()
+        except Exception:
+            rp = p
+        if p.exists() and p.is_file() and rp not in seen:
+            seen.add(rp)
+            existing.append(p)
+
+    if not existing:
+        return _make_item(
+            "settings_json",
+            "settings.json 配置覆盖",
+            "unknown",
+            "未发现 ~/.claude/settings.json 或项目级 .claude/settings.json",
+            "全新未启动过的 Claude Code 尚无此文件属正常现象",
+            {"files": [], "overrides": []},
+        )
+
+    overrides: list[str] = []
+    parse_errors: list[str] = []
+    readable_files: list[str] = []
+
+    for p in existing:
+        label = sanitize_path(str(p))
+        readable_files.append(label)
+        try:
+            data = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            parse_errors.append(f"{label} JSON 解析失败")
+            continue
+        if not isinstance(data, dict):
+            continue
+        if data.get("apiKeyHelper"):
+            overrides.append(f"{label} 设置了 apiKeyHelper")
+        env_block = data.get("env")
+        if isinstance(env_block, dict):
+            suspicious_keys = [
+                str(k)
+                for k in env_block.keys()
+                if str(k).upper() in AUTH_CONFLICT_KEYS
+                or str(k).upper() in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")
+            ]
+            if suspicious_keys:
+                overrides.append(f"{label} -> env 覆盖了 {', '.join(suspicious_keys)}")
+
+    if parse_errors:
+        return _make_item(
+            "settings_json",
+            "settings.json 配置覆盖",
+            "warn",
+            "；".join(parse_errors),
+            "配置文件存在 JSON 语法错误，会导致 Claude Code 读取配置失败",
+            {"files": readable_files, "overrides": overrides},
+        )
+    if overrides:
+        return _make_item(
+            "settings_json",
+            "settings.json 配置覆盖",
+            "warn",
+            "；".join(overrides),
+            "settings.json 中的 env 或 apiKeyHelper 会持续覆盖你的登录/代理通道（仅报告字段名，未读取密钥值）",
+            {"files": readable_files, "overrides": overrides},
+        )
+    return _make_item(
+        "settings_json",
+        "settings.json 配置覆盖",
+        "ok",
+        f"已读取 {', '.join(readable_files)}，未发现代理或认证覆盖字段",
+        "配置文件结构可读，无第三方网关或代理覆写冲突",
+        {"files": readable_files, "overrides": []},
+    )
 
 
 def check_local_cache() -> dict:
@@ -535,128 +908,270 @@ def check_local_cache() -> dict:
 
     found = [str(p) for p in candidates if p.exists()]
     if found:
-        return {
-            "status": "🟡 存在旧号残留（+16）",
-            "risk": 16,
-            "summary": f"本机找到 {len(found)} 处历史缓存/配置目录",
-            "plain": "仅继续用老号可不动；若要登录新号/换号，未清此处及浏览器 Cookie 极易直接触发验证或连坐",
-            "found": found,
-        }
+        sanitized = [sanitize_path(p) for p in found]
+        return _make_item(
+            "local_cache",
+            "本机配置与缓存目录",
+            "ok",
+            f"已有 {len(sanitized)} 处可读目录（{'、'.join(sanitized[:3])}）",
+            "继续使用当前已有账号完全正常；仅在准备“换登新号”时需要先备份再清理",
+            {"found": found},
+        )
+    return _make_item(
+        "local_cache",
+        "本机配置与缓存目录",
+        "ok",
+        "未发现历史客户端或 CLI 缓存目录",
+        "当前本机无旧账号认证缓存残留",
+        {"found": []},
+    )
+
+
+def run_all_checks() -> dict:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+        f_status = pool.submit(check_official_status)
+        f_conn = pool.submit(check_connectivity)
+        f_ipv4 = pool.submit(check_ipv4)
+        f_tun = pool.submit(check_tun)
+        f_claude = pool.submit(check_claude_install)
+
+        official_status = f_status.result()
+        connectivity = f_conn.result()
+        ipv4 = f_ipv4.result()
+        tun = f_tun.result()
+        claude_install = f_claude.result()
+
+    ipv6 = check_ipv6(ipv4)
+    proxy_env = check_proxy_env_and_diff(tun)
+    auth_env = check_env_vars()
+    settings_json = check_settings_json()
+    local_cache = check_local_cache()
+
+    unknown_account = _make_item(
+        "account_state",
+        "账号封禁 / KYC 风控状态",
+        "unknown",
+        "无法从本机直接判断",
+        "本机只读诊断不会也不可能读取你的账号状态，需以 claude.ai 登录页/邮件通知为准",
+    )
+    unknown_billing = _make_item(
+        "billing_source",
+        "实际订阅与 API 计费归属",
+        "unknown",
+        "需要用户自行核对",
+        "可在终端运行 claude 后输入 /status，或在官网/Console 账单页面确认当前走的是订阅还是 API 额度",
+    )
+
+    items = [
+        official_status,
+        connectivity,
+        ipv4,
+        ipv6,
+        tun,
+        proxy_env,
+        claude_install,
+        settings_json,
+        auth_env,
+        local_cache,
+        unknown_account,
+        unknown_billing,
+    ]
+    counts = {
+        "ok": sum(1 for x in items if x["state"] == "ok"),
+        "warn": sum(1 for x in items if x["state"] == "warn"),
+        "unknown": sum(1 for x in items if x["state"] == "unknown"),
+    }
     return {
-        "status": "🟢 无旧号缓存（+0）",
-        "risk": 0,
-        "summary": "未发现旧号客户端缓存目录",
-        "plain": "本地 CLI/桌面端无历史残余（浏览器 Cookie 仍需在网页设置中确认）",
-        "found": [],
+        "os": platform.system(),
+        "os_release": f"{platform.system()} ({platform.machine()})",
+        "counts": counts,
+        "items": items,
     }
 
 
-def make_bar(risk: int) -> str:
-    filled = round(risk / 10)
-    return "█" * filled + "░" * (10 - filled)
-
-
-def main() -> None:
+def _next_step_suggestions(result: dict) -> list[str]:
+    by_key = {it["key"]: it for it in result["items"]}
     is_win = platform.system() == "Windows"
-    ipv4 = check_ipv4()
-    ipv6 = check_ipv6(ipv4)
-    tun = check_tun()
-    env = check_env_vars()
-    cache = check_local_cache()
-
-    risk = min(100, max(0, ipv4["risk"] + ipv6["risk"] + tun["risk"] + env["risk"] + cache["risk"]))
-    bar = make_bar(risk)
-
-    # Strict thresholds: never hand out green pass easily!
-    if risk >= 50:
-        badge = "🔴 高危拦截区（不建议登录或注册主力号，极易 403 / 弹 KYC）"
-    elif risk >= 20:
-        badge = "🟡 存在隐患（不可直接登新号，务必先处理下方红黄项后再复查）"
-    else:
-        badge = "🟢 本机 CLI 初筛通过（仅查命令行链路，不等于新号/浏览器免验证）"
-
-    print(f"## 🛡️ ClaudeSOS 本机环境严格体检 · 参考风险指数：**{risk} / 100**（0 为理想状态，越低越稳）")
-    print(f"> 📊 风险刻度：`{bar} {risk}` ｜ 评级：**{badge}**")
-    if cache["found"]:
-        old_acct_risk = max(0, risk - cache["risk"])
-        print(f"> ℹ️ 若你当前只继续使用本机**原有老号**，扣除「旧号残留 +{cache['risk']}」后链路参考分值为 **{old_acct_risk} / 100**（仅切换或登录新号时必须先清场）")
-    print("> 🎯 严格分档：`<20 🟢 仅终端初筛通过` ｜ `20–49 🟡 存在明显隐患` ｜ `≥50 🔴 高危拦截区`")
-    print("> 🔒 网络披露（纯 HTTPS 只读）：本次仅向 `https://ipinfo.io/json`、`https://claudesos.com/api/env-check`、`https://api64.ipify.org` 发起只读网络探测，仅含当前出口公网 IP（不含任何账号、密钥或本地文件），数据仅在本地即时计算，不保存、不外传。\n")
-
-    print("### 📋 5 项实测一眼看懂")
-    print("| 体检项目 | 风险项 | 测出来的现状 | 大白话说明 |")
-    print("| :--- | :--- | :--- | :--- |")
-    print(f"| 🌐 网络线路 | {ipv4['status']} | {ipv4['summary']} | {ipv4['plain']} |")
-    print(f"| 🛡️ IPv6 防漏 | {ipv6['status']} | {ipv6['summary']} | {ipv6['plain']} |")
-    print(f"| 🚀 代理接管 | {tun['status']} | {tun['summary']} | {tun['plain']} |")
-    print(f"| 🔑 登录通道 | {env['status']} | {env['summary']} | {env['plain']} |")
-    print(f"| 🧹 本地记录 | {cache['status']} | {cache['summary']} | {cache['plain']} |\n")
-
-    print("### ⚠️ 本脚本测不到的 3 个盲区（登新号前必须人工自查）")
-    print("- **节点共享人数与欺诈分**：脚本看不到同一出口 IP 上同时挂着多少人、也不包含 IPQS 历史欺诈分；建议顺手查 `https://ippure.com` 与 `https://scamalytics.com`。")
-    print("- **浏览器残留与 WebRTC 泄漏**：终端过关不等于浏览器没漏！开号或登录网页版前，先清理 `claude.ai` / `anthropic.com` 站点数据，并打开 `https://claudesos.com/` 跑一次浏览器 3 秒 WebRTC 与时区扫描。")
-    print("- **新号邮箱与来路权重**：刚注册的空白 Gmail、接码过的号或二手成品号，哪怕在极干净环境里登录也高概率触发手机或人脸核验。\n")
-
-    print("### 💡 先把这几项漏洞堵上")
-    step_icons = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
     tips: list[str] = []
 
-    if ipv4["is_unsupported"]:
-        tips.append(
-            "**先切到 Anthropic 官方支持地区（可直降 45 分）**：当前出口地区不在 Claude 支持列表内，请立即切换至美国、日本、新加坡等支持地区固定住宅节点后再操作。"
-        )
-    elif ipv4["is_dc"] or ipv4["is_unverified"]:
-        tips.append(
-            f"**不要用当前 `{ipv4['org']}` 出口直接开新号**：检测为机房、代理或未确认住宅库运营商。请按这 3 步做真实纯净度复核，或更换低欺诈分固定住宅宽带：\n"
-            "  - ① 先用 `https://ippure.com` 与 `https://trustip.org` 排掉机房/套壳标记\n"
-            "  - ② 再用 `https://scamalytics.com` 与 `https://ipqualityscore.com` 看欺诈分（勿单看 Ping0）\n"
-            "  - ③ 完整验 IP 天梯榜：`https://claudesos.com/ip-check/`"
-        )
+    if by_key["official_status"]["state"] == "warn":
+        tips.append("官方状态页存在异常提示：先打开 https://status.claude.com/ 确认是否正在全网波动，勿盲目折腾本机配置。")
 
-    if ipv6["has_ipv6"]:
-        if is_win:
-            guide = "打开电脑「控制面板 → 网络连接 → 右键当前网卡属性」，把 **TCP/IPv6** 前面的勾取消掉，并在代理软件里关闭 IPv6。"
+    if by_key["connectivity"]["state"] == "warn" or by_key["ipv4"].get("is_unsupported"):
+        tips.append("终端外网连通或地区未过：确认代理已切换至 Anthropic 官方支持地区（如美国/日本/新加坡），并确保终端流量走通代理。")
+
+    if by_key["proxy_env"]["state"] == "warn":
+        if by_key["proxy_env"].get("proxy_vars") and not by_key["proxy_env"].get("has_loopback_bypass"):
+            cmd = (
+                '$env:NO_PROXY = "localhost,127.0.0.1,::1"'
+                if is_win
+                else 'export NO_PROXY="localhost,127.0.0.1,::1"'
+            )
+            tips.append(f"补齐 NO_PROXY 本地回环绕过，避免 /login OAuth 回调卡死：\n    {cmd}")
         else:
-            guide = "打开系统网络设置，把 IPv6 改成关闭或仅本地链路，并在代理软件里关掉 IPv6。"
-        tips.append(f"**先把 IPv6 隐患处理掉（可立降 {ipv6['risk']} 分）**：{guide}（图文步骤：`https://claudesos.com/tun-ipv6/`）")
+            tips.append("打开代理软件的 Tun 模式，或为终端临时设置与浏览器一致的代理环境变量，解决“网页能用、终端 403/超时”。")
+    elif by_key["tun"]["state"] == "warn":
+        tips.append("未检测到 Tun 虚拟网卡：若终端未单独设代理，请在代理客户端开启 Tun 模式（详见 https://claudesos.com/tun-ipv6/）。")
 
-    if not tun["has_tun"]:
-        tips.append(
-            "**打开代理软件的 Tun 模式（可立降 28 分）**：在 Clash Verge / Mihomo / Surge 里把 `Tun 模式` 开关打开，确保命令行与浏览器走完全一致的出口（图文：`https://claudesos.com/tun-ipv6/`）。"
+    if by_key["auth_env"]["state"] == "warn":
+        cmd = (
+            "Remove-Item Env:ANTHROPIC_BASE_URL, Env:ANTHROPIC_AUTH_TOKEN, Env:ANTHROPIC_API_KEY -ErrorAction SilentlyContinue"
+            if is_win
+            else "unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN ANTHROPIC_API_KEY"
         )
+        tips.append(f"若要使用官方 Pro/Max/Ultra 订阅，先清除当前终端覆盖变量再进 claude 输入 /status：\n    {cmd}")
 
-    if env["conflict_keys"]:
-        if is_win:
-            cmd = "Remove-Item Env:ANTHROPIC_BASE_URL, Env:ANTHROPIC_AUTH_TOKEN, Env:ANTHROPIC_API_KEY -ErrorAction SilentlyContinue"
-        else:
-            cmd = "unset ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN ANTHROPIC_API_KEY"
-        tips.append(
-            "**先清掉冲突的接口变量（可立降 26 分）**：\n"
-            "  - 如果你用官方 Pro / Max / Ultra 订阅，先执行下面这行再开 `claude` 跑 `/status` 核对：\n"
-            f"    ```powershell\n    {cmd}\n    ```\n"
-            "  - 完整 CLI 报错排查手册：`https://claudesos.com/claude-code-errors/`"
-        )
+    if by_key["settings_json"]["state"] == "warn":
+        tips.append("核对 ~/.claude/settings.json（或项目 .claude/settings.json）中的 env / apiKeyHelper 覆盖项，确认是否是你有意配置。")
 
-    if cache["found"]:
-        tips.append(
-            "**准备登录新号 / 换号？先清场再登录（可立降 16 分）**：检测到本机已有历史记录，如果你只是继续用原老号可不动；**如果要登录新账号，必须先备份后删干净旧缓存，并清除浏览器 `claude.ai` / `anthropic.com` 站点数据**（安全清场步骤与提示词：`https://claudesos.com/cleanup/`）。"
-        )
+    if by_key["claude_install"]["state"] == "warn":
+        tips.append("检测到多个 claude 安装路径：建议卸载重复副本（例如保留官方安装或单一 npm 全局安装），以免版本串用。")
+
+    if by_key["ipv6"]["state"] == "warn":
+        tips.append("存在公网 IPv6 或本地未关闭 IPv6 风险：按 https://claudesos.com/tun-ipv6/ 关闭物理网卡 TCP/IPv6 与代理内核 IPv6。")
 
     if not tips:
-        tips.append(
-            "**终端基础项暂未见阻断，但开新号前仍请跑一遍网页自检**：打开 `https://claudesos.com/` 完成 3 秒 WebRTC/时区检查，并确认使用原生 Chrome（勿用指纹浏览器）+ 老 Gmail 注册。"
-        )
+        tips.append("本次本机只读检查未发现阻塞项；如仍报错 403/无限 /login，可在终端执行 claude 后输入 /status 并复制下方报告给 AI 或群友排查。")
+    return tips
 
-    for idx, tip in enumerate(tips):
-        icon = step_icons[idx] if idx < len(step_icons) else "👉"
-        print(f"{icon} {tip}")
 
-    print("\n### 💬 接下来你想先处理哪一步？")
-    print("- **1️⃣** 排查 Claude Code 403 / 无限 `/login` 或切回官方订阅")
-    print("- **2️⃣** 查怎么验真假家宽 IP 与避开套壳节点")
-    print("- **3️⃣** 安全备份并彻底清理本机旧号残留，准备登新号")
-    print("- **4️⃣** 已经弹了人脸 KYC 或被封，看分诊、申诉模板或 Apple 退款")
-    print("\n> 📚 完整 3 秒网页自动检测 + 22 篇实操文档：`https://claudesos.com/`")
+def build_ai_report(result: dict, symptom: str = "") -> str:
+    by_key = {it["key"]: it for it in result["items"]}
+    counts = result["counts"]
+    ci = by_key["claude_install"]
+    ver_line = f"已安装（{ci.get('version')}）" if ci.get("installed") else "未检测到 claude 命令"
+    symptom_text = symptom.strip() or "（请补充你的具体现象，例如：网页可以正常使用，Claude Code 终端报 403 或反复要求登录）"
+
+    lines = [
+        "请根据以下 ClaudeSOS Doctor 本机只读检测结果，帮我排查 Claude / Claude Code 问题：",
+        "",
+        "【运行环境】",
+        f"- 操作系统：{result['os_release']}",
+        f"- Claude Code：{ver_line}",
+        f"- 检查统计：{counts['ok']} 项正常 / {counts['warn']} 项需要确认 / {counts['unknown']} 项无法判断",
+        "",
+        "【实测结果（敏感信息已脱敏）】",
+    ]
+    for it in result["items"]:
+        lines.append(f"- {it['status']} {it['label']}：{it['summary']}")
+
+    lines.extend(
+        [
+            "",
+            "【用户现象】",
+            f"- {symptom_text}",
+            "",
+            "【排查要求】",
+            "1. 严格根据上述已确认的事实与标黄项推断最可能原因。",
+            "2. 优先提供只读排查步骤（例如 /status、查看配置，不要上来就删除文件）。",
+            "3. 如需修改配置，先说明影响范围和恢复方式。",
+            "4. 禁止向我索要任何 API Key、Token、Cookie、密码或验证码。",
+            "5. 给出修改后的具体验证步骤。",
+            "",
+            "—— 由 ClaudeSOS Doctor 本机只读诊断生成（不含完整 IP、密钥、邮箱或本地用户名）",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def build_group_report(result: dict, symptom: str = "") -> str:
+    by_key = {it["key"]: it for it in result["items"]}
+    counts = result["counts"]
+    warns = [f"{it['label']}（{it['summary']}）" for it in result["items"] if it["state"] == "warn"]
+    ci = by_key["claude_install"]
+    ver = ci.get("version") if ci.get("installed") else "未安装CLI"
+    symptom_text = symptom.strip() or "请写明报错码或现象（如 403 / 无限 /login / 网页打不开）"
+
+    lines = [
+        f"【Claude 求助环境摘要】({result['os']} · Claude Code: {ver})",
+        f"- 现象：{symptom_text}",
+        f"- 自检结果：{counts['ok']} 项正常 / {counts['warn']} 项需确认 / {counts['unknown']} 项未知",
+        f"- 官方状态：{by_key['official_status']['status']} | 连通性：{by_key['connectivity']['summary']}",
+        f"- 网络/Tun/IPv6：{by_key['ipv4']['summary']} | Tun={'有' if by_key['tun'].get('adapters') else '无'} | {by_key['ipv6']['status']}",
+    ]
+    if warns:
+        lines.append("- 待确认项：" + "；".join(warns[:4]))
+    else:
+        lines.append("- 待确认项：本机未检出明显配置冲突，请协助判断账号/界面层现象")
+    lines.append("- 注：已过滤密钥、完整 IP 与用户名路径；账号状态与实际账单需人工确认。")
+    return "\n".join(lines)
+
+
+def print_console_report(result: dict) -> None:
+    counts = result["counts"]
+    print("╭────────────────────────────────────────────────────────────╮")
+    print("│  ClaudeSOS Doctor · 本机只读环境诊断完成                   │")
+    print(f"│  🟢 {counts['ok']} 项正常  ·  🟡 {counts['warn']} 项需要确认  ·  ⚪ {counts['unknown']} 项未知       │")
+    print("╰────────────────────────────────────────────────────────────╯")
+    print("🔒 隐私声明：默认纯只读，绝不读取/打印密钥、Cookie、密码或邮箱；共享报告自动脱敏。\n")
+
+    print("| 状态 | 检测项目 | 实测结论 | 说明 |")
+    print("| :--- | :--- | :--- | :--- |")
+    for it in result["items"]:
+        print(f"| {it['status']} | {it['label']} | {it['summary']} | {it['plain']} |")
+
+    print("\n💡 建议优先排查：")
+    for idx, tip in enumerate(_next_step_suggestions(result), 1):
+        print(f"  {idx}. {tip}")
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="ClaudeSOS Doctor — 只读环境排查与脱敏报告工具")
+    parser.add_argument(
+        "--format",
+        choices=("table", "ai", "group", "json"),
+        default="table",
+        help="输出格式：table(默认交互查看) / ai(复制给 AI) / group(群聊求助报告) / json",
+    )
+    parser.add_argument("--symptom", default="", help="可选：当前遇到的具体报错或现象")
+    parser.add_argument("--no-prompt", action="store_true", help="非交互模式：仅输出表格后退出")
+    args = parser.parse_args(argv)
+
+    result = run_all_checks()
+
+    if args.format == "json":
+        payload = {
+            **result,
+            "suggestions": _next_step_suggestions(result),
+            "ai_report": build_ai_report(result, args.symptom),
+            "group_report": build_group_report(result, args.symptom),
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return
+
+    if args.format == "ai":
+        print(build_ai_report(result, args.symptom))
+        return
+
+    if args.format == "group":
+        print(build_group_report(result, args.symptom))
+        return
+
+    print_console_report(result)
+
+    if args.no_prompt or not sys.stdin.isatty():
+        print("\n📋 如需生成可直接转发的脱敏报告（不自动改写你的剪贴板）：")
+        print("   - 复制给 AI：     加参数 --format ai")
+        print("   - 群聊求助报告：  加参数 --format group")
+        return
+
+    print("\n📋 下一步（先展示内容，由你主动选择复制，绝不自动覆盖剪贴板）：")
+    print("  [1] 展示「复制给 AI」结构化排查报告")
+    print("  [2] 展示「群聊脱敏求助报告」（精简无广告）")
+    print("  [Enter] 直接退出")
+    try:
+        choice = input("请选择 (1/2/回车退出): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return
+
+    if choice == "1":
+        print("\n" + "=" * 60)
+        print(build_ai_report(result, args.symptom))
+        print("=" * 60)
+    elif choice == "2":
+        print("\n" + "=" * 60)
+        print(build_group_report(result, args.symptom))
+        print("=" * 60)
 
 
 if __name__ == "__main__":

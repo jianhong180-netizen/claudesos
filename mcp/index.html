@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>让你的 Agent 装上 ClaudeSOS — 本机体检 Skill + 免费免登录 MCP | ClaudeSOS</title>
-  <meta name="description" content="一键安装 ClaudeSOS 本机体检 Skill（3 秒输出同口径参考风控指数），并免费免登录接入 ClaudeSOS MCP 实时知识库（https://claudesos.com/api/mcp），覆盖 Claude Code、Codex、Cursor、Antigravity、OpenClaw 等主流客户端。" />
+  <title>让你的 Agent 装上 ClaudeSOS — 本机只读诊断 Skill + 免费免登录 MCP | ClaudeSOS</title>
+  <meta name="description" content="一键安装 ClaudeSOS 本机只读诊断 Skill（🟢 正常 / 🟡 需要确认 / ⚪ 未知三态检测并支持生成 AI/群聊脱敏报告），并免费免登录接入 ClaudeSOS MCP 实时知识库（https://claudesos.com/api/mcp）。" />
   <link rel="canonical" href="https://claudesos.com/mcp/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ClaudeSOS" />
@@ -40,17 +40,17 @@
     <header class="site-header">
       <a class="brand" href="/">
         <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
-        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 防封急救手册</span>
+        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 环境诊断与急救</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
-        <a class="nav-link" href="/#console">风控诊断</a>
-        <a class="nav-link" href="/#bento">防封架构</a>
-        <a class="nav-link" href="/#knowledge">知识库</a>
-        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="/#console">环境检测</a>
+        <a class="nav-link" href="/#knowledge">故障急救</a>
+        <a class="nav-link" href="/lite/">桌面端 Lite</a>
+        <a class="nav-link" href="/mcp/">Skill / MCP</a>
         <a class="nav-link" href="/changes/">更新日志</a>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+        <a class="btn btn-glass btn-sm" href="/#console">开始诊断</a>
         <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
       </div>
     </header>
@@ -69,18 +69,18 @@
 
     <h1 class="art-h1">让你的 Agent 装上 ClaudeSOS。</h1>
     <p class="art-lead">
-      支持 <strong>本机体检 Skill（推荐）</strong> 与 <strong>免费免登录 MCP 知识库</strong> 双模式接入：Skill 负责 3 秒只读体检并输出同口径参考风控指数，MCP 负责云端实时同步最新防封与排障攻略。
+      支持 <strong>本机只读诊断 Skill（推荐）</strong> 与 <strong>免费免登录 MCP 知识库</strong> 双模式接入：Skill 采用统一三态标准（🟢 正常 / 🟡 需要确认 / ⚪ 未知）只读检查环境与配置冲突，MCP 实时同步最新排障与售后攻略。
     </p>
 
     <article class="art-body">
-      <h2>方式一（推荐）：一键安装 ClaudeSOS 本机体检 Skill</h2>
+      <h2>方式一（推荐）：一键安装 ClaudeSOS 本机只读诊断 Skill</h2>
       <div class="cli-out" style="margin-bottom:28px;">
         <div class="cli-out-title">
-          <strong>ClaudeSOS 本机体检与排障顾问 Skill</strong>
-          <span style="font-family:var(--mono); font-size:11.5px; color:var(--ok); font-weight:700;">只读零泄露 · 3 秒出同口径风控指数</span>
+          <strong>ClaudeSOS 本机只读诊断与排障顾问 Skill</strong>
+          <span style="font-family:var(--mono); font-size:11.5px; color:var(--ok); font-weight:700;">默认只读 · 三态实测 · 脱敏可转发</span>
         </div>
         <p class="cli-out-desc">
-          内置纯只读体检脚本 <code>scripts/diagnose.py</code>（绝不修改代理、绝不打印 API Key 明文），自动检测 IPv4/ASN、IPv6 防漏、Tun 虚拟网卡、环境变量冲突与本地缓存，并自动联网同步 ClaudeSOS 实时知识库。支持 Claude Code、Codex、Cursor、Antigravity、OpenClaw、Grok Bot 等。
+          内置纯只读诊断脚本 <code>scripts/diagnose.py</code>（绝不修改配置、绝不读取 API Key 明文），自动核对官方服务状态、连通性与延迟、IPv4/IPv6、Tun、<code>HTTP_PROXY</code> / <code>NO_PROXY</code> 本地回调、Claude Code 安装与多路径冲突、<code>settings.json</code> 覆盖及环境变量，并生成可复制给 AI 或群友的脱敏报告。支持 Claude Code、Codex、Cursor、Antigravity、OpenClaw 等。
         </p>
         <div class="code-box" style="margin-top:10px;">
           <div class="code-box-head">

@@ -1625,27 +1625,24 @@ def delete_profile_payload(pid: str) -> dict:
 
 
 def run_host_diagnostics() -> dict:
-    ipv4 = dc.check_ipv4()
-    ipv6 = dc.check_ipv6(ipv4)
-    tun = dc.check_tun()
-    env = dc.check_env_vars()
-    cache = dc.check_local_cache()
+    doc = dc.run_all_checks()
+    by_key = {x["key"]: x for x in doc["items"]}
+    env_item = by_key.get("auth_env", {})
+    cache_item = by_key.get("local_cache", {})
+    ci_item = by_key.get("claude_install", {})
     return {
         "os": SYS_NAME,
         "timezone": get_os_timezone(),
         "browsers": {k: True for k in find_browsers().keys()},
         "editors": {k: True for k in find_editors().keys()},
-        "has_claude_cli": bool(shutil.which("claude")),
+        "has_claude_cli": bool(ci_item.get("installed") or shutil.which("claude")),
         "open_ports": probe_local_proxy_ports(),
         "base_dir": str(PROFILES_DIR),
-        "has_cleanup_needed": bool(env["conflict_keys"] or cache["found"]),
-        "items": [
-            {"label": "网络线路", **ipv4},
-            {"label": "IPv6 防漏", **ipv6},
-            {"label": "代理接管", **tun},
-            {"label": "终端变量", **env},
-            {"label": "历史记录", **cache},
-        ],
+        "has_cleanup_needed": bool(env_item.get("conflict_keys") or cache_item.get("found")),
+        "counts": doc["counts"],
+        "items": doc["items"],
+        "ai_report": dc.build_ai_report(doc),
+        "group_report": dc.build_group_report(doc),
     }
 
 

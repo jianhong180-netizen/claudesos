@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ClaudeSOS — Claude 防封号与封号急救控制台 | 开号、家宽、KYC、申诉退款</title>
-  <meta name="description" content="ClaudeSOS（claudesos.com）提供实战验证的 Claude 防封号与封号急救方案：30 秒风控自测、纯净家宽选型、KYC 排查、英文申诉模板与 Apple 内购退款。" />
+  <title>ClaudeSOS — Claude 与 Claude Code 免费环境诊断及故障急救工具</title>
+  <meta name="description" content="Claude 用不了？先查一下问题出在哪里。ClaudeSOS 提供免费的网页在线检测、免安装本机只读诊断命令、一键生成脱敏 AI 排障与群聊求助报告，以及 Claude Code 403 排障、申诉与 Apple 内购退款指南。" />
   <link rel="canonical" href="https://claudesos.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ClaudeSOS" />
-  <meta property="og:title" content="ClaudeSOS — Claude 防封与封号急救控制台" />
-  <meta property="og:description" content="30 秒环境风控自测、4 步封号急救、实测家宽线路与稳定订阅方案。" />
+  <meta property="og:title" content="ClaudeSOS — Claude 与 Claude Code 免费环境诊断及故障急救工具" />
+  <meta property="og:description" content="免费 · 开源 · 只读 · 无需注册。先用网页或免安装终端命令查清问题，再一键生成脱敏排障报告发给 AI 或群友。" />
   <meta property="og:url" content="https://claudesos.com/" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/editorial.css?v=3.5" />
+  <link rel="stylesheet" href="assets/editorial.css?v=4.0" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,16 +56,15 @@
     <header class="site-header">
       <a class="brand" href="#">
         <img class="brand-icon" src="assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
-        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 防封急救手册</span>
+        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 环境诊断与急救</span>
       </a>
 
       <nav class="site-nav" aria-label="主导航">
-        <a class="nav-link" href="#console">控制台</a>
-        <a class="nav-link" href="#bento">防封架构</a>
-        <a class="nav-link" href="#knowledge">知识库</a>
-        <a class="nav-link" href="#status">实测状态</a>
-        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="#console">环境检测</a>
+        <a class="nav-link" href="#knowledge">故障急救</a>
         <a class="nav-link" href="/lite/">桌面端 Lite</a>
+        <a class="nav-link" href="/mcp/">Skill / MCP</a>
+        <a class="nav-link" href="#status">线路参考</a>
         <a class="nav-link" href="#contact">联系与支持</a>
       </nav>
 
@@ -75,289 +74,242 @@
           <span>快速检索</span>
           <kbd class="kbd">/</kbd>
         </button>
-        <a class="btn btn-glass btn-sm" href="#console">风控自测</a>
+        <button class="btn btn-glass btn-sm" type="button" data-jump-tab="diag">开始检测</button>
         <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
       </div>
     </header>
   </div>
 
   <main>
-    <!-- 1. Aurora Beam Hero + Floating Interactive Command Console -->
+    <!-- 1. V2.0 Hero + 3 Clear Entry Cards + Unified Doctor Console -->
     <section class="hero" id="console">
       <div class="wrap">
         <a class="hero-badge" href="/changes/">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>2026-12-14 实测追踪 · 海外高信誉号亦现误杀，先做环境自检并优先选可退款订阅 →</span>
+          <span>ClaudeSOS V2.0 · 已取消主观风险评分，统一三态实测与 AI/群聊脱敏求助报告 →</span>
         </a>
 
         <h1 class="hero-h1">
-          Claude 防封与急救，<br />
-          3 步看懂怎么稳用。
+          Claude 用不了？<br />
+          先查一下问题出在哪里。
         </h1>
 
         <p class="hero-sub">
-          不用背复杂参数。按你现在的处境选下面一张卡：想测环境、刚被封退款，或懒得折腾直接用现成方案，一步到位。
+          免费 · 开源 · 只读 · 无需注册。一键检测真实环境，生成可以直接交给 AI 和技术群友的脱敏排障报告。
         </p>
+
+        <div class="hero-ctas">
+          <button class="btn btn-aurora" type="button" data-jump-tab="diag" data-auto-scan="1">免费在线检测 ↓</button>
+          <button class="btn btn-glass" type="button" data-jump-tab="cli">本机深度检测（免安装命令）</button>
+        </div>
 
         <div class="hero-choices" aria-label="按当前需要选择入口">
           <button class="choice-card" type="button" data-jump-tab="diag">
             <div>
-              <span class="choice-tag">01 · 免费体检</span>
-              <h2>测一测网络干不干净</h2>
-              <p>点一下 3 秒出结论，排查是不是机房出口、有没有漏 IPv6 旁路。</p>
+              <span class="choice-tag">01 · 环境检测</span>
+              <h2>🩺 环境检测</h2>
+              <p>检查出口 ASN、WebRTC、IPv6、Tun 网卡，以及 Claude Code 变量与 settings.json 冲突。</p>
             </div>
-            <span class="choice-go">立即 3 秒自检 ↓</span>
+            <span class="choice-go">立即在线检测 ↓</span>
           </button>
 
-          <a class="choice-card" href="/apple-refund/">
+          <button class="choice-card" type="button" data-jump-tab="sos">
             <div>
-              <span class="choice-tag">02 · 封号急救</span>
-              <h2>刚被封 / 报错 403 怎么救</h2>
-              <p>苹果内购怎么退钱、英文申诉模板，以及 Claude Code 本机 3 秒排错。</p>
+              <span class="choice-tag">02 · 故障急救</span>
+              <h2>🛟 故障急救</h2>
+              <p>403 / 无限登录排查、账号受限申诉模板、Apple 内购退款与本地旧缓存安全清场。</p>
             </div>
-            <span class="choice-go">看退款与急救指南 →</span>
-          </a>
+            <span class="choice-go">查看急救步骤 ↓</span>
+          </button>
 
-          <a class="choice-card choice-card-hi" href="/start/">
+          <button class="choice-card choice-card-hi" type="button" data-jump-tab="cli">
             <div>
-              <span class="choice-tag">03 · 选型与订阅</span>
-              <h2>没外区卡 / 不知选哪档</h2>
-              <p>对比 Pro、Max、Ultra 与各类订阅可行路线，看清中转、代充与成品的真实代价。</p>
+              <span class="choice-tag">03 · 开源工具</span>
+              <h2>🧰 开源工具</h2>
+              <p>免安装公开源码只读命令（doctor.py）、ClaudeSOS Lite 桌面端、Skill 与免登录 MCP。</p>
             </div>
-            <span class="choice-go">看套餐与订阅方案 →</span>
-          </a>
+            <span class="choice-go">获取终端命令与工具 ↓</span>
+          </button>
         </div>
 
-        <!-- Floating Glass Command Console -->
+        <div class="hero-subbar" aria-label="状态与说明">
+          <a href="https://status.claude.com/" target="_blank" rel="noreferrer">官方服务状态 ↗</a>
+          <span class="hero-subbar-dot" aria-hidden="true">·</span>
+          <a href="/sources/">检测依据与边界</a>
+          <span class="hero-subbar-dot" aria-hidden="true">·</span>
+          <a href="#privacy-note">隐私说明（默认只读）</a>
+          <span class="hero-subbar-dot" aria-hidden="true">·</span>
+          <a href="/start/">订阅与账号方案对比</a>
+        </div>
+
+        <!-- Floating Glass Doctor Console -->
         <div class="console-frame">
           <div class="console-bar">
             <div class="console-dots" aria-hidden="true"><span></span><span></span><span></span></div>
 
             <div class="console-tabs" role="tablist">
-              <button class="ctab is-active" type="button" role="tab" data-ctab="diag">30 秒风控诊断</button>
-              <button class="ctab" type="button" role="tab" data-ctab="sos">封号 4 步急救</button>
-              <button class="ctab" type="button" role="tab" data-ctab="radar">实时渠道雷达</button>
+              <button class="ctab is-active" type="button" role="tab" data-ctab="diag">免费在线检测</button>
+              <button class="ctab" type="button" role="tab" data-ctab="cli">本机深度检测</button>
+              <button class="ctab" type="button" role="tab" data-ctab="sos">故障急救</button>
             </div>
 
-            <div class="console-meta">claudesos.com</div>
+            <div class="console-meta">只读 · 绝不虚构评分</div>
           </div>
 
           <div class="console-body">
-            <!-- Tab 1: 30s Risk Diagnostic -->
+            <!-- Tab 1: Free Online Browser Check (3-State + Dual Sanitized Reports) -->
             <div class="cpanel is-active" id="panel-diag">
               <div class="env-auto-bar" id="env-auto-bar">
                 <div class="env-auto-head">
                   <div class="env-auto-title">
-                    <span class="env-auto-badge">EDGE + WEBRTC</span>
-                    <strong>网页 3 秒自动环境体检</strong>
-                    <span class="env-auto-sub">实时检测当前浏览器出口 ASN、WebRTC 公网泄漏、时区与指纹线索</span>
+                    <span class="env-auto-badge">READ-ONLY</span>
+                    <strong>网页端实时环境体检</strong>
+                    <span class="env-auto-sub">实时核查 status.claude.com 状态、浏览器出口 ASN、WebRTC/IPv6 与时区特征（未知项明确标注）</span>
                   </div>
                   <div class="env-auto-actions">
-                    <button class="btn btn-aurora btn-sm" type="button" id="env-scan-btn">立即自动检测当前浏览器</button>
-                    <button class="btn btn-glass btn-sm" type="button" id="env-scan-copy" hidden>复制脱敏体检报告</button>
+                    <button class="btn btn-aurora btn-sm" type="button" id="env-scan-btn">开始在线检测</button>
                   </div>
                 </div>
+
+                <div class="doctor-symptom-row" id="doctor-symptom-group">
+                  <span class="doctor-symptom-lbl">你遇到的情况（用于填入下方求助报告）：</span>
+                  <button class="doctor-sym-pill is-active" type="button" data-symptom="网页正常，Claude Code 报 403 或反复要求登录">Claude Code 403 / 无限登录</button>
+                  <button class="doctor-sym-pill" type="button" data-symptom="网页版打不开、报错或弹出手机/KYC 验证">网页打不开 / 弹验证</button>
+                  <button class="doctor-sym-pill" type="button" data-symptom="账号提示被限制或需要办理 Apple 内购退款">账号受限 / 需退款</button>
+                  <button class="doctor-sym-pill" type="button" data-symptom="日常使用前检查当前网络与代理环境">日常环境排查</button>
+                </div>
+
+                <div class="doctor-summary-bar" id="doctor-summary-bar" hidden>
+                  <div class="doctor-summary-title">ClaudeSOS 在线环境检查完成</div>
+                  <div class="doctor-summary-counts" id="doctor-summary-counts"></div>
+                </div>
+
                 <div class="env-auto-grid" id="env-scan-results" hidden aria-live="polite"></div>
-                <div class="env-verify-bar" id="env-verify-bar" hidden>
-                  <span class="env-verify-lbl">第三方权威复核（新窗直达）：</span>
-                  <a class="env-verify-link" href="https://ippure.com/" target="_blank" rel="noreferrer">IPPure 排套壳 ↗</a>
-                  <a class="env-verify-link" id="env-link-scam" href="https://scamalytics.com/" target="_blank" rel="noreferrer">Scamalytics 查欺诈分 ↗</a>
-                  <a class="env-verify-link" href="https://www.ipqualityscore.com/" target="_blank" rel="noreferrer">IPQS 权威复核 ↗</a>
-                  <a class="env-verify-link" href="/ip-check/">9 大工具天梯榜 →</a>
-                </div>
-                <div class="env-next-box" id="env-next-box" hidden aria-live="polite"></div>
-                <p class="env-auto-note">仅检测当前浏览器出口与本地 WebRTC/时区；如果你在终端跑 Claude Code，请搭配 <a href="/mcp/">本机 3 秒只读体检脚本（/mcp/）</a> 核查环境变量与 Tun。</p>
-              </div>
 
-              <div class="diag-helper-box" id="diag-helper-box">
-                <div>
-                  <strong id="diag-helper-title">不想自己配家宽，或暂时没有美区 PayPal / 礼品卡？</strong>
-                  <p id="diag-helper-desc">可先按 7 步清单逐项自检；也可以对比不同订阅与替代方案的成本与风险边界。</p>
-                </div>
-                <div class="diag-helper-actions">
-                  <a class="btn btn-aurora btn-sm" href="/start/">看套餐与可行方案 →</a>
-                  <a class="btn btn-glass btn-sm" href="/beginner/">7 步自建清单 →</a>
-                </div>
-              </div>
-
-              <div class="diag-helper-box" id="lite-tool-box">
-                <div>
-                  <strong>需要本地多账号隔离，又不想装几百 MB 的 Linux 虚拟机？</strong>
-                  <p>下载开源工具 <b>ClaudeSOS Lite v0.6</b>（0 虚拟机 · 独立 Cookie + 双跳代理 + Fail-Closed 熔断 + 浏览器 WebRTC 实测）。</p>
-                </div>
-                <div class="diag-helper-actions">
-                  <a class="btn btn-glass btn-sm" href="/lite/">查看 Lite 介绍与下载 →</a>
-                  <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/download/v0.6.0/ClaudeSOS_Lite_v0.6_OSS_win64.zip" target="_blank" rel="noreferrer">直下 Win 版 (9.1MB) ↓</a>
-                </div>
-              </div>
-
-              <details class="diag-collapse">
-                <summary class="diag-collapse-summary">
-                  手动打分器：结合你的付款方式、邮箱与设备精细评估风险
-                  <span>点击展开 / 收起 ▾</span>
-                </summary>
-                <div class="diag-collapse-inner">
-                  <div class="diag-layout">
-                    <div class="diag-form" id="diag-form">
-                      <div class="diag-q" data-q="ip">
-                        <div class="diag-q-title"><span class="diag-q-num">01</span>网络出口类型</div>
-                        <div class="diag-opts">
-                          <button class="diag-opt is-selected" type="button" data-val="airport" data-score="34">公共机场 / 多人共享</button>
-                          <button class="diag-opt" type="button" data-val="vps" data-score="20">自建机房 VPS（IDC IP）</button>
-                          <button class="diag-opt" type="button" data-val="res" data-score="2">纯净住宅家宽固定出口</button>
-                        </div>
-                      </div>
-
-                      <div class="diag-q" data-q="leak">
-                        <div class="diag-q-title"><span class="diag-q-num">02</span>防泄漏与 Tun / IPv6 配置</div>
-                        <div class="diag-opts">
-                          <button class="diag-opt is-selected" type="button" data-val="none" data-score="18">没查过 / 未关 IPv6</button>
-                          <button class="diag-opt" type="button" data-val="partial" data-score="9">查过泄漏，未开 Tun</button>
-                          <button class="diag-opt" type="button" data-val="safe" data-score="2">无泄漏 + 开 Tun + 关 IPv6</button>
-                        </div>
-                      </div>
-
-                      <div class="diag-q" data-q="pay">
-                        <div class="diag-q-title"><span class="diag-q-num">03</span>订阅付款方式</div>
-                        <div class="diag-opts">
-                          <button class="diag-opt" type="button" data-val="vcc" data-score="24">虚拟卡 / 低价黑卡代充</button>
-                          <button class="diag-opt is-selected" type="button" data-val="card" data-score="15">国内/外币卡网页直付</button>
-                          <button class="diag-opt" type="button" data-val="ios" data-score="2">iPhone 美区 Apple ID 内购</button>
-                        </div>
-                      </div>
-
-                      <div class="diag-q" data-q="multi">
-                        <div class="diag-q-title"><span class="diag-q-num">04</span>同机多账号切换</div>
-                        <div class="diag-opts">
-                          <button class="diag-opt is-selected" type="button" data-val="single" data-score="0">单机单号</button>
-                          <button class="diag-opt" type="button" data-val="pool" data-score="14">轮换 2 个及以上账号</button>
-                        </div>
-                      </div>
-
-                      <div class="diag-q" data-q="email">
-                        <div class="diag-q-title"><span class="diag-q-num">05</span>登录邮箱权重</div>
-                        <div class="diag-opts">
-                          <button class="diag-opt is-selected" type="button" data-val="fresh" data-score="11">新注册空白号 / 接码邮箱</button>
-                          <button class="diag-opt" type="button" data-val="aged" data-score="1">长期正常使用的老 Google 号</button>
-                        </div>
-                      </div>
-
-                      <div class="diag-q" data-q="client">
-                        <div class="diag-q-title"><span class="diag-q-num">06</span>使用终端一致性</div>
-                        <div class="diag-opts">
-                          <button class="diag-opt is-selected" type="button" data-val="mixed" data-score="7">网页 + Claude Code 混用</button>
-                          <button class="diag-opt" type="button" data-val="unified" data-score="1">全流量确认走同一出口</button>
-                        </div>
-                      </div>
+                <div class="doctor-report-panel" id="doctor-report-panel" hidden>
+                  <div class="doctor-report-head">
+                    <div>
+                      <strong style="font-size:14px; color:var(--ink);">一键生成脱敏排障报告（先预览、不自动覆盖剪贴板）</strong>
                     </div>
-
-                    <aside class="diag-result" aria-live="polite">
-                      <div class="diag-score-head">
-                        <div>
-                          <div class="diag-score-label">参考风控指数（越低越稳）</div>
-                          <div class="diag-score-num" id="diag-score">85</div>
-                        </div>
-                        <span class="diag-level level-high" id="diag-level">高危封号区</span>
-                      </div>
-
-                      <div class="diag-bar-track">
-                        <div class="diag-bar-fill" id="diag-bar" style="width: 85%; background: var(--sos);"></div>
-                      </div>
-
-                      <p class="diag-summary" id="diag-summary"></p>
-                      <div class="diag-issues" id="diag-issues"></div>
-
-                      <button class="btn btn-glass btn-sm" style="width:100%;" type="button" id="diag-copy">复制诊断结果发给朋友</button>
-                      <div style="margin-top:12px; text-align:center; font-family:var(--mono); font-size:12px; color:var(--indigo);">免费在线自测 · claudesos.com</div>
-                    </aside>
+                    <div class="doctor-report-actions">
+                      <button class="btn btn-aurora btn-sm" type="button" id="btn-preview-ai">📋 复制给 AI</button>
+                      <button class="btn btn-glass btn-sm" type="button" id="btn-preview-group">💬 生成群聊求助报告</button>
+                      <button class="btn btn-glass btn-sm" type="button" id="doctor-report-confirm-copy" hidden>确认复制到剪贴板</button>
+                    </div>
                   </div>
+                  <pre class="doctor-report-pre" id="doctor-report-pre" hidden></pre>
+                  <p class="doctor-report-note">已过滤完整 IP 地址、账号邮箱、API Key 与 Cookie；群聊求助报告不含任何推广链接或广告文案。</p>
                 </div>
-              </details>
+
+                <div class="env-verify-bar" id="env-verify-bar" hidden>
+                  <span class="env-verify-lbl">第三方 IP 库交叉复核（浏览器仅能初筛 ASN）：</span>
+                  <a class="env-verify-link" href="https://ippure.com/" target="_blank" rel="noreferrer">IPPure ↗</a>
+                  <a class="env-verify-link" id="env-link-scam" href="https://scamalytics.com/" target="_blank" rel="noreferrer">Scamalytics ↗</a>
+                  <a class="env-verify-link" href="https://www.ipqualityscore.com/" target="_blank" rel="noreferrer">IPQS ↗</a>
+                  <a class="env-verify-link" href="/ip-check/">9 大工具说明 →</a>
+                </div>
+
+                <div class="env-next-box" id="env-next-box" hidden aria-live="polite"></div>
+
+                <p class="env-auto-note">浏览器沙盒无法读取本机终端变量、Tun 网卡与 <code>~/.claude/settings.json</code>。如果你正在排查 <strong>Claude Code</strong> 问题，请点击上方「本机深度检测」。</p>
+              </div>
             </div>
 
-            <!-- Tab 2: 4-Step SOS Triage -->
+            <!-- Tab 2: Zero-Install CLI Command + Open-Source Tools -->
+            <div class="cpanel" id="panel-cli">
+              <div class="env-auto-bar">
+                <div class="env-auto-head">
+                  <div class="env-auto-title">
+                    <span class="env-auto-badge">OPEN-SOURCE CLI</span>
+                    <strong>免安装终端只读诊断（ClaudeSOS Doctor）</strong>
+                    <span class="env-auto-sub">100% Python 标准库，公开源码允许先预览再运行；查全 12 项并交互输出 AI / 群聊脱敏报告</span>
+                  </div>
+                  <div class="env-auto-actions">
+                    <a class="btn btn-glass btn-sm" href="/doctor.py" target="_blank" rel="noreferrer">预览 doctor.py 源码 ↗</a>
+                    <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/blob/main/lite/diagnose_core.py" target="_blank" rel="noreferrer">GitHub 源码 ↗</a>
+                  </div>
+                </div>
+
+                <div style="margin-top:14px;">
+                  <div class="cli-os-tabs" role="tablist">
+                    <button class="cli-os-tab is-active" type="button" data-os-tab="win">Windows (PowerShell)</button>
+                    <button class="cli-os-tab" type="button" data-os-tab="unix">macOS / Linux (终端)</button>
+                  </div>
+
+                  <div class="cli-cmd-panel" data-os-panel="win">
+                    <div class="code-box" style="margin:0;">
+                      <div class="code-box-head">
+                        <span>先下载到临时目录，可随时打开核对源码再执行（纯只读、不改配置）</span>
+                        <button class="btn btn-aurora btn-sm" type="button" data-copy-code>复制命令</button>
+                      </div>
+                      <pre>curl.exe -fsSL https://claudesos.com/doctor.py -o $env:TEMP\claudesos_doctor.py; python $env:TEMP\claudesos_doctor.py</pre>
+                    </div>
+                  </div>
+
+                  <div class="cli-cmd-panel" data-os-panel="unix" hidden>
+                    <div class="code-box" style="margin:0;">
+                      <div class="code-box-head">
+                        <span>先下载到 /tmp，可先用 cat 查看源码再运行（纯只读、不改配置）</span>
+                        <button class="btn btn-aurora btn-sm" type="button" data-copy-code>复制命令</button>
+                      </div>
+                      <pre>curl -fsSL https://claudesos.com/doctor.py -o /tmp/claudesos_doctor.py && python3 /tmp/claudesos_doctor.py</pre>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="env-auto-note">
+                  <strong>检查覆盖：</strong>官方服务状态、<code>claude.ai / api</code> 延迟、IPv4/IPv6、Tun 网卡、<code>HTTP_PROXY / NO_PROXY</code> 本地回调、浏览器/终端代理差异、<code>claude</code> 版本与多路径冲突、<code>settings.json</code> 覆盖、<code>ANTHROPIC_*</code> 变量名（绝不读取密钥值）。跑完后按提示输入 <code>1</code> 或 <code>2</code> 预览对应脱敏报告，或直接加 <code>--format ai</code> / <code>--format group</code>。
+                </p>
+              </div>
+
+              <div class="diag-helper-box">
+                <div>
+                  <strong>需要图形界面、电脑没装 Python，或要多账号独立沙盒隔离？</strong>
+                  <p>可使用开源桌面工作台 <b>ClaudeSOS Lite</b>（Win 免装版约 9.1MB，内置三态 Doctor 诊断与独立浏览器防漏隔离）或接入 <b>Skill / MCP</b>。</p>
+                </div>
+                <div class="diag-helper-actions">
+                  <a class="btn btn-aurora btn-sm" href="/lite/">查看 ClaudeSOS Lite →</a>
+                  <a class="btn btn-glass btn-sm" href="/mcp/">安装 Skill / MCP →</a>
+                  <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/download/v0.6.0/ClaudeSOS_Lite_v0.6_OSS_win64.zip" target="_blank" rel="noreferrer">Win 免装版 ↓</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: 4-Step SOS Triage -->
             <div class="cpanel" id="panel-sos">
               <div class="sos-grid">
-                <button class="sos-step" type="button" data-qa="faq-02">
-                  <div class="sos-step-n">STEP 01</div>
-                  <h4>先判别封禁类型</h4>
-                  <p>分清是临时限流、Persona 身份核验（KYC）还是永久停用，避免盲目操作触发二次关联。</p>
-                  <span>查看判别要点 →</span>
-                </button>
-                <button class="sos-step" type="button" data-qa="appeal">
-                  <div class="sos-step-n">STEP 02</div>
-                  <h4>提交英文申诉信</h4>
-                  <p>干净环境误封可礼貌提交一次简明申诉，内置可直接改邮箱发送的英文申诉模板。</p>
-                  <span>获取英文模板 →</span>
-                </button>
-                <button class="sos-step" type="button" data-qa="apple-refund">
-                  <div class="sos-step-n">STEP 03</div>
-                  <h4>申请 Apple 退款</h4>
-                  <p>通过 iPhone 内购订阅的用户，被封后及时走 reportaproblem.apple.com 止损退款。</p>
-                  <span>查看退款流程 →</span>
-                </button>
-                <button class="sos-step" type="button" data-qa="cleanup">
-                  <div class="sos-step-n">STEP 04</div>
-                  <h4>彻底清场再重开</h4>
-                  <p>一键清理 Claude Code、桌面端缓存、浏览器存储与系统凭据，防止新号被旧指纹连坐。</p>
-                  <span>复制清理命令 →</span>
-                </button>
+                <a class="sos-step" href="/claude-code-errors/">
+                  <div class="sos-step-n">STEP 01 · 先排假封号</div>
+                  <h4>网页能用但终端报 403 / 无限登录</h4>
+                  <p>九成是代理没开 Tun、<code>NO_PROXY</code> 缺 localhost 或 <code>ANTHROPIC_*</code> 覆盖变量，先跑本机只读命令核对。</p>
+                  <span>看 Claude Code 排障手册 →</span>
+                </a>
+                <a class="sos-step" href="/appeal/">
+                  <div class="sos-step-n">STEP 02 · 导数据与申诉</div>
+                  <h4>先抢救记录，再按情况申诉</h4>
+                  <p>确认 Disabled 后可先登 <code>claude.ai/restricted</code> 导出数据；干净环境误封可提交一次简明英文复核。</p>
+                  <span>打开英文申诉模板 →</span>
+                </a>
+                <a class="sos-step" href="/apple-refund/">
+                  <div class="sos-step-n">STEP 03 · 申请 Apple 退款</div>
+                  <h4>iPhone 内购订阅及时止损</h4>
+                  <p>通过美区 App Store 订阅的用户，申诉无果可通过 <code>reportaproblem.apple.com</code> 申请退款。</p>
+                  <span>看 Apple 退款流程 →</span>
+                </a>
+                <a class="sos-step" href="/cleanup/">
+                  <div class="sos-step-n">STEP 04 · 备份并安全清场</div>
+                  <h4>准备换新号时先隔离残留</h4>
+                  <p>先备份 <code>CLAUDE.md</code>、<code>skills</code> 与配置，再清理旧认证目录、浏览器 Cookie 与系统凭据。</p>
+                  <span>复制清场命令 →</span>
+                </a>
               </div>
               <div class="sos-quick-bar">
-                <span>需要完整工具页？直接打开：</span>
+                <span>更多急救专题：</span>
                 <div class="sos-quick-links">
-                  <a class="env-verify-link" href="/appeal/">英文申诉生成器 →</a>
-                  <a class="env-verify-link" href="/apple-refund/">Apple 内购退款教程 →</a>
-                  <a class="env-verify-link" href="/cleanup/">系统清场命令库 →</a>
-                  <a class="env-verify-link" href="/ios-subscribe/">美区重启订阅指南 →</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Tab 3: Live Channel Radar -->
-            <div class="cpanel" id="panel-radar">
-              <div class="radar-grid">
-                <div class="radar-item">
-                  <div>
-                    <strong><a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a></strong>
-                    <small>极少弹 KYC · 开号与长期主力固定出口</small>
-                  </div>
-                  <span class="st-pill st-ok">稳定可用</span>
-                </div>
-                <div class="radar-item">
-                  <div>
-                    <strong><a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a> 中转</strong>
-                    <small>优质中转线路，套在家宽前加速（不当出口）</small>
-                  </div>
-                  <span class="st-pill st-ok">稳定可用</span>
-                </div>
-                <div class="radar-item">
-                  <div>
-                    <strong><a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy 家宽 ↗</a></strong>
-                    <small>性价比高，预算紧且只用 Pro 可备选</small>
-                  </div>
-                  <span class="st-pill st-cond">有条件</span>
-                </div>
-                <div class="radar-item">
-                  <div>
-                    <strong>美区 PayPal + iPhone 内购</strong>
-                    <small>封号后申请退款可原路退回 PayPal</small>
-                  </div>
-                  <span class="st-pill st-ok">最佳实践</span>
-                </div>
-                <div class="radar-item">
-                  <div>
-                    <strong>第三方美区礼品卡渠道</strong>
-                    <small>12 月 4 日起多平台集中断货，建议走 Apple Store</small>
-                  </div>
-                  <span class="st-pill st-bad">断货预警</span>
-                </div>
-                <div class="radar-item">
-                  <div>
-                    <strong><a href="/start/">Pro / Max / Ultra 与替代路线对比 →</a></strong>
-                    <small>官方直购、美区内购、代充成品与中转 API 的风险与成本边界</small>
-                  </div>
-                  <span class="st-pill st-ok">选型指南</span>
+                  <a class="env-verify-link" href="/kyc/">手机号与 Persona KYC 分诊 →</a>
+                  <a class="env-verify-link" href="/ios-subscribe/">美区 Apple 内购指南 →</a>
+                  <a class="env-verify-link" href="/refund-risk/">不同付款方式退路对比 →</a>
+                  <a class="env-verify-link" href="/cases/">5 类正反案例复盘 →</a>
                 </div>
               </div>
             </div>
@@ -366,115 +318,7 @@
       </div>
     </section>
 
-    <!-- 2. Bento Grid: Production Blueprint + Risk Signals + Ways Comparison -->
-    <section class="section" id="bento">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <h2 class="sec-h2">实战验证的防封架构</h2>
-            <p class="sec-sub">拒绝玄学，用清晰的网络拓扑与可复现的环境标准，把封号概率压到最低。</p>
-          </div>
-          <a class="btn btn-glass btn-sm" href="/beginner/">小白 7 步照抄清单 →</a>
-        </div>
-
-        <div class="bento-grid">
-          <!-- Full-width Blueprint Bento -->
-          <article class="bento-card span-12">
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap;">
-              <div>
-                <h3 style="margin:0 0 8px; font-size:22px; font-weight:800;">别再迷信“养号两周”和“Ping0 全绿”，先把这 6 步底座对齐</h3>
-                <p style="margin:0; font-size:14px; color:var(--muted); max-width:580px;">封号从来不是玄学。避开伪装家宽、双栈旁路、旧号残留与黑卡拒付这几个硬雷，再选可退款的订阅路径，根本不用靠玄学碰运气。<span style="display:block; margin-top:6px; font-size:12.5px; color:var(--muted-2);">注：独立第三方开源工具站（非官方资料，不承诺 100% 不封）；跨区使用涉及 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">Anthropic 官方地区政策</a> 与服务条款风险，请自行评估。下方服务商链接含推广返佣。</span></p>
-              </div>
-              <div class="kpi-row">
-                <div><div class="kpi-val">0 养号</div><div class="kpi-lbl">初始免 K 号直订即用</div></div>
-                <div><div class="kpi-val">5 根</div><div class="kpi-lbl">Anthropic 核心风控天线</div></div>
-                <div><div class="kpi-val">3 秒</div><div class="kpi-lbl">揪出伪家宽与漏连</div></div>
-              </div>
-            </div>
-
-            <div class="bp-steps">
-              <div class="bp-step">
-                <div class="bp-step-head"><span class="bp-num">1</span>清理旧环境</div>
-                <p>曾登过被封号的设备先清本地残留与凭据，<a href="#knowledge" data-qa="cleanup">复制清理命令</a></p>
-              </div>
-              <div class="bp-step">
-                <div class="bp-step-head"><span class="bp-num">2</span>老号 + 纯家宽开号</div>
-                <p>不弹手机号与 KYC 即为高权重免 K 号，<a href="#knowledge" data-qa="open-account">看两步法详解</a></p>
-              </div>
-              <div class="bp-step">
-                <div class="bp-step-head"><span class="bp-num">3</span>优质中转线路</div>
-                <p>只做中转不当出口：首选 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer">DMIT ↗</a>，备选 <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer">搬瓦工 ↗</a></p>
-              </div>
-              <div class="bp-step">
-                <div class="bp-step-head"><span class="bp-num">4</span>固定住宅家宽出口</div>
-                <p>主力推荐 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach ↗</a>，预算敏感可选 <a href="https://share.cliproxy.com/share/hnjxim7ot" target="_blank" rel="noreferrer">CliProxy ↗</a></p>
-              </div>
-              <div class="bp-step">
-                <div class="bp-step-head"><span class="bp-num">5</span>强制关闭 IPv6</div>
-                <p>系统与代理内核均关闭 IPv6，杜绝直连裸奔，<a href="#knowledge" data-qa="tun-ipv6">查看原理</a></p>
-              </div>
-              <div class="bp-step">
-                <div class="bp-step-head"><span class="bp-num">6</span>开启全局 Tun 模式</div>
-                <p>接管 Claude Code 终端与桌面端全流量，确保出口绝对一致</p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Left Bento: Ways Comparison -->
-          <article class="bento-card span-7">
-            <h3 style="margin:0 0 6px; font-size:19px; font-weight:800;">国内用上 Claude 的 4 条路径对比</h3>
-            <p style="margin:0; font-size:13.5px; color:var(--muted);">长期主力推荐自己配环境内购订阅；想省事可直接看现成方案。</p>
-            <div class="way-list">
-              <div class="way-row way-row-hi">
-                <div class="way-row-top">
-                  <strong>① 自己开号 + iPhone 内购（最稳主推）</strong>
-                  <span class="st-pill st-ok">功能完整 · 可退款</span>
-                </div>
-                <p>原版网页、桌面端、Claude Code 全满血；固定家宽 + Tun + 关 IPv6 即可长期稳用。</p>
-              </div>
-              <div class="way-row">
-                <div class="way-row-top">
-                  <strong>② 现成稳定方案 / 合规代订（<a href="/start/" style="color:var(--indigo); text-decoration:underline;">看渠道选型 →</a>）</strong>
-                  <span class="st-pill st-ok">免折腾外区支付</span>
-                </div>
-                <p>没有美区 PayPal / 礼品卡或懒得反复试错开号时的备选路线，重点看清质保与环境隔离说明。</p>
-              </div>
-              <div class="way-row">
-                <div class="way-row-top">
-                  <strong>③ 中转 API / 三方客户端（Factory、Devin 等）</strong>
-                  <span class="st-pill st-cond">有隐性代价</span>
-                </div>
-                <p>中转站可能存在降智或请求经第三方服务器；三方产品额度与版本受对方限制。</p>
-              </div>
-              <div class="way-row">
-                <div class="way-row-top">
-                  <strong>④ 云电脑 / 海外 Mac mini</strong>
-                  <span class="st-pill st-cond">长期成本偏高</span>
-                </div>
-                <p>远程操作不如本地丝滑，按月租赁累计成本高于本地家宽方案。</p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Right Bento: 4 Red-Flag Signals -->
-          <article class="bento-card span-5">
-            <h3 style="margin:0 0 6px; font-size:19px; font-weight:800;">4 大高危风控信号</h3>
-            <p style="margin:0; font-size:13.5px; color:var(--muted);">从注册到付款，走到下面任意一步弹窗，都说明环境已被风控标记。</p>
-            <div class="sig-list">
-              <div class="sig-row"><span>01 · 注册阶段</span><strong>要求验证手机号（直接弃号）</strong></div>
-              <div class="sig-row"><span>02 · 注册完未订阅</span><strong>弹出身份核验（KYC）</strong></div>
-              <div class="sig-row"><span>03 · 订阅付款前</span><strong>要求 Persona 身份核验</strong></div>
-              <div class="sig-row"><span>04 · 订阅付款后</span><strong>二次弹出 KYC 或限流</strong></div>
-            </div>
-            <div style="margin-top:18px;">
-              <button class="btn btn-glass btn-sm" style="width:100%;" type="button" data-qa="signup-risk">出现这些信号怎么处理？查看对策 →</button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Filterable Knowledge Base -->
+    <!-- 2. Open-Source & Self-Help Guides Hub -->
     <section class="section" id="knowledge" style="padding-top: 24px;">
       <div class="wrap">
         <div class="sec-head">
@@ -671,7 +515,22 @@
       </div>
     </section>
 
-    <!-- 5. Aurora Contact & 86ai.net Store Hub -->
+    <!-- 3. Privacy & Scope Boundary Note -->
+    <section class="section" id="privacy-note" style="padding-top: 24px;">
+      <div class="wrap">
+        <div class="bento-card">
+          <h2 class="sec-h2" style="margin-bottom:8px;">隐私声明与诊断边界</h2>
+          <p class="sec-sub" style="margin-bottom:12px;">ClaudeSOS 是独立第三方开源技术支持工具，与 Anthropic 无隶属、赞助或授权关系。</p>
+          <ul style="margin:0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.85;">
+            <li><strong>默认纯只读：</strong>网页和免安装命令均不修改代理配置、不自动覆盖剪贴板，绝不读取、索要或存储你的账号、密码、Cookie、API Key 明文与验证码。</li>
+            <li><strong>透明边界：</strong>只展示实际检测到的数据；本机与浏览器无法判断的项目（账号是否被限制、实际账单归属、IP 历史并发数）一律明确标为 <code>⚪ 未检测或无法判断</code>，不做封号概率预测或免验证承诺。</li>
+            <li><strong>商业独立：</strong>下方部分线路/VPS 链接含透明披露的推广返佣，但任何商业合作不参与、不影响诊断结果与排序逻辑（详见 <a href="/sources/" style="color:var(--indigo); text-decoration:underline;">结论依据与边界 →</a>）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Aurora Contact & 86ai.net Store Hub -->
     <section class="section" id="contact" style="padding-top: 20px;">
       <div class="wrap">
         <div class="hub-card">
@@ -708,11 +567,13 @@
           <span class="brand-name">ClaudeSOS</span>
         </a>
         <div class="footer-links">
-          <a href="#console">风控诊断</a>
-          <a href="#bento">防封架构</a>
-          <a href="#knowledge">知识库</a>
-          <a href="#status">实测状态</a>
-          <a href="/mcp/">MCP 知识库</a>
+          <a href="#console">环境检测</a>
+          <a href="#knowledge">故障急救</a>
+          <a href="#status">线路参考</a>
+          <a href="#privacy-note">隐私说明</a>
+          <a href="/doctor.py">doctor.py 源码</a>
+          <a href="/lite/">桌面端 Lite</a>
+          <a href="/mcp/">Skill / MCP</a>
           <a href="/sources/">依据边界</a>
           <a href="/cases/">正反复盘</a>
           <a href="/changes/">更新日志</a>
@@ -722,7 +583,7 @@
         </div>
       </div>
       <div class="footer-note">
-        ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。Claude 是 Anthropic 的商标。站内方案具有时效性，实际可行性视 Anthropic 实时风控策略而定，不构成永不封号承诺。 © 2026 ClaudeSOS (claudesos.com)
+        ClaudeSOS 为独立第三方环境诊断与急救工具站，与 Anthropic 无隶属或合作关系。Claude 是 Anthropic 的商标。站内资料随策略变化持续更新，不做任何免封或免验证承诺。 © 2026 ClaudeSOS (claudesos.com)
       </div>
     </div>
   </footer>
@@ -764,6 +625,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js?v=2.7"></script>
-  <script src="assets/app.js?v=3.7"></script>
+  <script src="assets/app.js?v=4.0"></script>
 </body>
 </html>

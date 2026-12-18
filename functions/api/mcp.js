@@ -349,7 +349,7 @@ Get-ChildItem Env: | Where-Object { $_.Name -match 'ANTHROPIC' }
 const TOOLS = [
   {
     name: "list_guides",
-    description: "列出 ClaudeSOS（claudesos.com）全部 Claude 防封、开号、家宽、KYC、申诉与 Claude Code 排查专题目录。",
+    description: "列出 ClaudeSOS（claudesos.com）全部 Claude 与 Claude Code 环境诊断、排障、开号、KYC、申诉与退款专题目录。",
     inputSchema: { type: "object", properties: {}, additionalProperties: false }
   },
   {
@@ -475,7 +475,7 @@ export async function onRequestPost(context) {
 
       if (!scored.length) {
         return jsonRpcResult(id, {
-          content: [{ type: "text", text: `未找到与「${args.query}」直接匹配的专题。可调用 list_guides 查看全部 8 篇指南，或访问 https://claudesos.com/` }]
+          content: [{ type: "text", text: `未找到与「${args.query}」直接匹配的专题。可调用 list_guides 查看全部 ${GUIDES.length} 篇指南，或访问 https://claudesos.com/` }]
         });
       }
 

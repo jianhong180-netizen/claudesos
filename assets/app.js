@@ -54,13 +54,13 @@
   }
 
   /* --------------------------------------------------------------------------
-     Console Tabs (30s Diagnostic / 4-Step SOS / Live Radar)
+     Console Tabs (Online Check / CLI Deep Check / SOS Triage)
   -------------------------------------------------------------------------- */
   var tabBtns = document.querySelectorAll('[data-ctab]');
   var panels = {
     diag: document.getElementById('panel-diag'),
-    sos: document.getElementById('panel-sos'),
-    radar: document.getElementById('panel-radar')
+    cli: document.getElementById('panel-cli'),
+    sos: document.getElementById('panel-sos')
   };
 
   function switchConsoleTab(name) {
@@ -80,9 +80,25 @@
 
   document.querySelectorAll('[data-jump-tab]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      switchConsoleTab(btn.getAttribute('data-jump-tab'));
+      var targetTab = btn.getAttribute('data-jump-tab');
+      switchConsoleTab(targetTab);
       var frame = document.querySelector('.console-frame');
       if (frame) frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (btn.hasAttribute('data-auto-scan') && envScanBtn && !envScanBtn.disabled) {
+        envScanBtn.click();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-os-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var os = btn.getAttribute('data-os-tab');
+      document.querySelectorAll('[data-os-tab]').forEach(function (b) {
+        b.classList.toggle('is-active', b === btn);
+      });
+      document.querySelectorAll('[data-os-panel]').forEach(function (p) {
+        p.hidden = p.getAttribute('data-os-panel') !== os;
+      });
     });
   });
 
@@ -185,7 +201,7 @@
       } else {
         qaCta.setAttribute('href', '#console');
         qaCta.setAttribute('data-dialog-close', '');
-        qaCta.textContent = '去测封号风险 →';
+        qaCta.textContent = '开始环境检测 →';
       }
     }
     if (!qaDialog.open) qaDialog.showModal();
@@ -294,129 +310,53 @@
   });
 
   /* --------------------------------------------------------------------------
-     Interactive 30s Risk Diagnostic Calculator
-  -------------------------------------------------------------------------- */
-  var diagForm = document.getElementById('diag-form');
-  var scoreEl = document.getElementById('diag-score');
-  var levelEl = document.getElementById('diag-level');
-  var barEl = document.getElementById('diag-bar');
-  var summaryEl = document.getElementById('diag-summary');
-  var issuesEl = document.getElementById('diag-issues');
-  var copyDiagBtn = document.getElementById('diag-copy');
-  var diagHelperBox = document.getElementById('diag-helper-box');
-  var diagHelperTitle = document.getElementById('diag-helper-title');
-  var diagHelperDesc = document.getElementById('diag-helper-desc');
-
-  var currentScore = 85;
-  var currentLevelText = '高危封号区';
-
-  function updateDiagnostic() {
-    if (!diagForm) return;
-    var total = 0;
-    var issues = [];
-
-    diagForm.querySelectorAll('.diag-q').forEach(function (qEl) {
-      var qKey = qEl.getAttribute('data-q');
-      var sel = qEl.querySelector('.diag-opt.is-selected');
-      if (!sel) return;
-      total += parseInt(sel.getAttribute('data-score') || '0', 10);
-      var val = sel.getAttribute('data-val');
-      var issueCfg = DATA.diagIssues[qKey] && DATA.diagIssues[qKey][val];
-      if (issueCfg) issues.push(issueCfg);
-    });
-
-    total = Math.min(100, Math.max(0, total));
-    currentScore = total;
-    scoreEl.textContent = String(total);
-    barEl.style.width = total + '%';
-
-    levelEl.className = 'diag-level';
-    if (total >= 55) {
-      currentLevelText = '高危封号区';
-      levelEl.classList.add('level-high');
-      barEl.style.background = 'var(--sos)';
-      summaryEl.textContent = '当前组合存在多项高权重风控信号，极易触发 KYC 或直接停号，建议先按下方短板整改。';
-    } else if (total >= 25) {
-      currentLevelText = '中风险区';
-      levelEl.classList.add('level-mid');
-      barEl.style.background = 'var(--warn)';
-      summaryEl.textContent = '基础环境有一定防护，但仍存在明显短板；补齐下面几项后稳定性会显著提升。';
-    } else {
-      currentLevelText = '较稳健';
-      levelEl.classList.add('level-low');
-      barEl.style.background = 'var(--ok)';
-      summaryEl.textContent = '当前环境已覆盖核心防封要点，保持固定出口与单机单号即可长期稳用。';
-    }
-    levelEl.textContent = currentLevelText;
-
-    if (!issues.length) {
-      issuesEl.innerHTML = '<div class="diag-issue"><strong>未发现明显短板：</strong>你当前的配置已经达到生产推荐标准，保持现状即可。</div>';
-    } else {
-      issuesEl.innerHTML = issues.map(function (it) {
-        return (
-          '<div class="diag-issue">' +
-            '<strong>' + escapeHtml(it.strong) + '</strong>' +
-            escapeHtml(it.text) +
-            '<a href="#knowledge" data-qa="' + it.qa + '">' + escapeHtml(it.linkText) + '</a>' +
-          '</div>'
-        );
-      }).join('');
-    }
-
-    if (diagHelperBox) {
-      if (total < 25) {
-        diagHelperBox.hidden = true;
-      } else {
-        diagHelperBox.hidden = false;
-        if (diagHelperTitle && diagHelperDesc) {
-          if (total >= 55) {
-            diagHelperTitle.textContent = '不想自己配家宽，或暂时没有美区 PayPal / 礼品卡？';
-            diagHelperDesc.textContent = '建议先对比站内不同订阅路线的门槛与售后边界，再决定自己开号还是选现成方案。';
-          } else {
-            diagHelperTitle.textContent = '环境还有加固空间；懒得折腾外区支付？';
-            diagHelperDesc.textContent = '如果暂时没有美区 PayPal / 礼品卡，可查看站内套餐与可行订阅路线对比。';
-          }
-        }
-      }
-    }
-  }
-
-  if (diagForm) {
-    diagForm.addEventListener('click', function (e) {
-      var opt = e.target.closest('.diag-opt');
-      if (!opt) return;
-      var group = opt.closest('.diag-q');
-      group.querySelectorAll('.diag-opt').forEach(function (b) { b.classList.remove('is-selected'); });
-      opt.classList.add('is-selected');
-      updateDiagnostic();
-    });
-    updateDiagnostic();
-  }
-
-  if (copyDiagBtn) {
-    copyDiagBtn.addEventListener('click', function () {
-      var msg = '我在 ClaudeSOS（https://claudesos.com）测了一下 Claude 防封环境，参考风控指数：' + currentScore + '（' + currentLevelText + '）。';
-      copyText(msg, '诊断结果已复制到剪贴板');
-    });
-  }
-
-  var copySiteBtn = document.getElementById('copy-site-btn');
-  if (copySiteBtn) {
-    copySiteBtn.addEventListener('click', function () {
-      copyText('https://claudesos.com', '已复制 https://claudesos.com');
-    });
-  }
-
-  /* --------------------------------------------------------------------------
-     3-Second Browser Edge ASN + WebRTC STUN + Timezone Auto Scanner
+     ClaudeSOS Doctor V2.0 Browser Scanner (3-State: 🟢 Normal / 🟡 Warn / ⚪ Unknown)
+     Strictly no invented scores, no ban prediction, no automatic clipboard overwrite.
   -------------------------------------------------------------------------- */
   var envScanBtn = document.getElementById('env-scan-btn');
-  var envCopyBtn = document.getElementById('env-scan-copy');
   var envGrid = document.getElementById('env-scan-results');
+  var envSummaryBar = document.getElementById('doctor-summary-bar');
+  var envSummaryCounts = document.getElementById('doctor-summary-counts');
   var envVerifyBar = document.getElementById('env-verify-bar');
   var envNextBox = document.getElementById('env-next-box');
   var envScamLink = document.getElementById('env-link-scam');
-  var lastEnvReport = '';
+
+  var reportPanel = document.getElementById('doctor-report-panel');
+  var reportPreviewPre = document.getElementById('doctor-report-pre');
+  var reportConfirmBtn = document.getElementById('doctor-report-confirm-copy');
+  var btnPreviewAi = document.getElementById('btn-preview-ai');
+  var btnPreviewGroup = document.getElementById('btn-preview-group');
+  var symptomGroup = document.getElementById('doctor-symptom-group');
+
+  var selectedSymptom = '网页正常，Claude Code 报 403 或反复要求登录';
+  var lastReports = { ai: '', group: '' };
+  var activeReportKind = 'ai';
+  var lastItemsForReport = null;
+
+  function renderActiveReportPreview() {
+    if (!reportPreviewPre || !lastItemsForReport) return;
+    lastReports = buildDoctorReports(lastItemsForReport, selectedSymptom);
+    reportPreviewPre.textContent = lastReports[activeReportKind] || '';
+    reportPreviewPre.hidden = false;
+    if (reportConfirmBtn) {
+      reportConfirmBtn.hidden = false;
+      reportConfirmBtn.textContent = activeReportKind === 'ai' ? '确认复制给 AI' : '确认复制群聊求助报告';
+    }
+  }
+
+  if (symptomGroup) {
+    symptomGroup.addEventListener('click', function (e) {
+      var pill = e.target.closest('[data-symptom]');
+      if (!pill) return;
+      symptomGroup.querySelectorAll('[data-symptom]').forEach(function (p) {
+        p.classList.toggle('is-active', p === pill);
+      });
+      selectedSymptom = pill.getAttribute('data-symptom') || '';
+      if (lastItemsForReport && reportPreviewPre && !reportPreviewPre.hidden) {
+        renderActiveReportPreview();
+      }
+    });
+  }
 
   function isPrivateOrLocalIp(ip) {
     if (!ip) return true;
@@ -464,9 +404,10 @@
             return;
           }
           var cand = evt.candidate.candidate || '';
-          var m = cand.match(/(\d{1,3}(?:\.\d{1,3}){3}|[a-f0-9:]+:[a-f0-9:]+)/i);
-          if (m && m[1] && !isPrivateOrLocalIp(m[1])) {
-            ips[m[1]] = true;
+          var fields = cand.trim().split(/\s+/);
+          var candIp = fields.length >= 5 ? fields[4] : '';
+          if (candIp && /^(?:\d{1,3}(?:\.\d{1,3}){3}|[a-f0-9:]*:[a-f0-9:]*:[a-f0-9:]*)$/i.test(candIp) && !isPrivateOrLocalIp(candIp)) {
+            ips[candIp] = true;
           }
         };
         pc.createOffer().then(function (offer) {
@@ -494,171 +435,275 @@
     return { webdriver: webdriver, renderer: renderer, suspicious: suspicious };
   }
 
-  function selectDiagOpt(qKey, val) {
-    if (!diagForm) return;
-    var group = diagForm.querySelector('.diag-q[data-q="' + qKey + '"]');
-    if (!group) return;
-    var target = group.querySelector('.diag-opt[data-val="' + val + '"]');
-    if (!target) return;
-    group.querySelectorAll('.diag-opt').forEach(function (b) { b.classList.remove('is-selected'); });
-    target.classList.add('is-selected');
+  function stateMeta(state) {
+    if (state === 'ok') return { pillClass: 'env-pill-ok', label: '🟢 正常' };
+    if (state === 'warn') return { pillClass: 'env-pill-warn', label: '🟡 需要确认' };
+    return { pillClass: 'env-pill-unknown', label: '⚪ 无法判断' };
+  }
+
+  function buildDoctorReports(items, symptom) {
+    var okCount = items.filter(function (x) { return x.state === 'ok'; }).length;
+    var warnCount = items.filter(function (x) { return x.state === 'warn'; }).length;
+    var unkCount = items.filter(function (x) { return x.state === 'unknown'; }).length;
+    var sym = symptom || '（请补充现象：例如 Claude Code 报 403 / 网页无法登录）';
+
+    var aiLines = [
+      '请根据以下 ClaudeSOS 在线检测结果，帮我排查 Claude 问题：',
+      '',
+      '【运行环境】',
+      '- 检测方式：浏览器在线检测（未运行本机终端脚本）',
+      '- 统计汇总：' + okCount + ' 项正常 / ' + warnCount + ' 项需要确认 / ' + unkCount + ' 项无法判断',
+      '',
+      '【实测结果（敏感信息已脱敏）】'
+    ];
+    items.forEach(function (it) {
+      aiLines.push('- ' + stateMeta(it.state).label + ' ' + it.title + '：' + it.val);
+    });
+    aiLines.push(
+      '',
+      '【用户现象】',
+      '- ' + sym,
+      '',
+      '【排查要求】',
+      '1. 严格基于上述已确认项与待确认项给出最可能原因。',
+      '2. 若涉及终端 Claude Code / 环境变量，请先建议我运行本机只读诊断命令核对。',
+      '3. 修改任何系统/代理/配置前先说明影响和恢复方法。',
+      '4. 禁止索要密码、API Key、Token、Cookie 或验证码。',
+      '5. 给出处理后的验证步骤。',
+      '',
+      '—— 由 ClaudeSOS (https://claudesos.com/) 在线检测生成（已过滤完整 IP）'
+    );
+
+    var warnSummary = items.filter(function (x) { return x.state === 'warn'; }).map(function (x) {
+      return x.title + '（' + x.val + '）';
+    });
+    var groupLines = [
+      '【Claude 求助环境摘要】（浏览器在线检测）',
+      '- 现象：' + sym,
+      '- 结果：' + okCount + ' 项正常 / ' + warnCount + ' 项需确认 / ' + unkCount + ' 项网页端无法判断',
+      '- 官方状态：' + items[0].val,
+      '- 浏览器出口：' + items[1].val + ' | WebRTC/IPv6：' + items[2].val
+    ];
+    if (warnSummary.length) {
+      groupLines.push('- 待确认项：' + warnSummary.join('；'));
+    } else {
+      groupLines.push('- 待确认项：浏览器基础项未见冲突，如需查终端 403/配置冲突建议补跑本机终端命令');
+    }
+    groupLines.push('- 注：已脱敏完整 IP；终端环境变量、账号封禁与账单状态网页端无法直接判断。');
+
+    return { ai: aiLines.join('\n'), group: groupLines.join('\n') };
   }
 
   if (envScanBtn && envGrid) {
     envScanBtn.addEventListener('click', function () {
       var origLabel = envScanBtn.textContent;
       envScanBtn.disabled = true;
-      envScanBtn.textContent = '正在扫描出口与 WebRTC...';
+      envScanBtn.textContent = '正在检测官方状态、出口与 WebRTC...';
 
       Promise.all([
+        fetch('https://status.claude.com/api/v2/summary.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
         fetch('/api/env-check', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
         detectWebRtcLeaks(),
         fetch('https://ipinfo.io/json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
       ]).then(function (res) {
-        var edge = res[0];
-        var rtc = res[1];
-        var ipinfo = res[2];
+        var statusData = res[0];
+        var edge = res[1];
+        var rtc = res[2];
+        var ipinfo = res[3];
         var sysTz = '';
         try { sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
         var fp = detectWebGlHint();
 
-        var asnPill = 'env-pill-warn';
-        var asnPillText = '需复核';
-        var asnVal = '读取失败（可能本地离线或被拦截）';
-        var asnDesc = '请确认当前页面通过 claudesos.com 打开。';
-        if (edge && edge.ok) {
-          var loc = [edge.country, edge.city].filter(Boolean).join(' · ');
-          asnVal = edge.asn + ' · ' + edge.asOrganization + (loc ? ' (' + loc + ')' : '');
-          asnDesc = edge.riskHint;
-          if (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region' || edge.networkType === 'datacenter') {
-            asnPill = 'env-pill-bad';
-            asnPillText = edge.networkType === 'datacenter' ? '疑似机房' : '非支持地区';
-            selectDiagOpt('ip', edge.networkType === 'datacenter' ? 'vps' : 'airport');
-          } else if (edge.networkType === 'isp_likely') {
-            asnPill = 'env-pill-ok';
-            asnPillText = '初筛 ISP';
-            selectDiagOpt('ip', 'res');
+        // 1. Official Service Status
+        var statusItem = {
+          code: '01',
+          title: '官方服务状态',
+          state: 'unknown',
+          val: '未能拉取 status.claude.com（请点击上方外链直接核对）',
+          desc: '当前网络环境下浏览器未能直连官方状态接口，无法断定是否全局波动。'
+        };
+        if (statusData && statusData.status) {
+          var ind = String(statusData.status.indicator || '').toLowerCase();
+          var degraded = (statusData.components || []).filter(function (c) {
+            return String(c.status || '').toLowerCase() !== 'operational';
+          }).map(function (c) { return c.name; });
+          if (ind === 'none' && !degraded.length) {
+            statusItem = {
+              code: '01',
+              title: '官方服务状态',
+              state: 'ok',
+              val: 'status.claude.com 未公布正在进行的故障',
+              desc: 'Anthropic 各主要组件运行正常，可排除官网大面积停服。'
+            };
           } else {
-            asnPill = 'env-pill-warn';
-            asnPillText = '待复核';
+            statusItem = {
+              code: '01',
+              title: '官方服务状态',
+              state: 'warn',
+              val: '官方状态页提示异常：' + (degraded.slice(0, 3).join('、') || statusData.status.description || ind),
+              desc: '可能正在经历官方服务波动，建议先打开 status.claude.com 查看事故进展。'
+            };
           }
         }
 
+        // 2. Browser Edge ASN
+        var edgeItem = {
+          code: '02',
+          title: '浏览器出口网络',
+          state: 'unknown',
+          val: '读取失败（可能本地离线或边缘接口被拦截）',
+          desc: '请确认当前页面通过 claudesos.com 正常打开后重试。'
+        };
+        if (edge && edge.ok) {
+          var loc = [edge.country, edge.city].filter(Boolean).join(' · ');
+          var asnStr = edge.asn + ' · ' + edge.asOrganization + (loc ? ' (' + loc + ')' : '') + '（' + (edge.maskedIp || '-') + '）';
+          if (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region' || edge.networkType === 'datacenter') {
+            edgeItem = {
+              code: '02',
+              title: '浏览器出口网络',
+              state: 'warn',
+              val: asnStr,
+              desc: edge.riskHint
+            };
+          } else if (edge.networkType === 'isp_likely') {
+            edgeItem = {
+              code: '02',
+              title: '浏览器出口网络',
+              state: 'ok',
+              val: asnStr,
+              desc: 'ASN 初筛属于常见宽带运营商；注：网页无法测出历史欺诈分与同 IP 共享人数。'
+            };
+          } else {
+            edgeItem = {
+              code: '02',
+              title: '浏览器出口网络',
+              state: 'warn',
+              val: asnStr,
+              desc: edge.riskHint
+            };
+          }
+        }
+
+        // 3. WebRTC & IPv6
         var hasIpv6Edge = !!(edge && edge.isIpv6);
         var edgeUnsupported = !!(edge && (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
         var maskedRtcIps = rtc.ips.map(maskCandidateIp);
         var rtcHasV6 = rtc.ips.some(function (ip) { return ip.indexOf(':') !== -1; });
         var hasPublicRtc = rtc.ips.length > 0;
-        var rtcPill = 'env-pill-ok';
-        var rtcPillText = '未见泄漏';
-        var rtcVal = rtc.status === 'blocked' ? 'WebRTC 已被浏览器/策略阻断' : '未探测到额外公网候选 IP';
-        var rtcDesc = '未发现额外公网 IPv4/IPv6 通过 STUN 旁路回传。';
-
+        var rtcItem = {
+          code: '03',
+          title: 'WebRTC & IPv6',
+          state: 'ok',
+          val: rtc.status === 'blocked' ? 'WebRTC 已被浏览器阻断，未见 IPv6 旁路' : '未探测到额外公网候选 IP',
+          desc: '当前浏览器未发现通过 STUN 暴露额外真实公网地址。'
+        };
         if (rtcHasV6 || (hasIpv6Edge && edgeUnsupported)) {
-          rtcPill = 'env-pill-bad';
-          rtcPillText = 'IPv6 风险';
-          rtcVal = (rtcHasV6 ? 'WebRTC 暴露 IPv6 候选地址' : '非支持地区 IPv6 直连边缘节点') + (maskedRtcIps.length ? ' (' + maskedRtcIps.join(', ') + ')' : '');
-          rtcDesc = '若代理仅管 IPv4，公网 IPv6 极易绕过代理裸连，请立即关闭系统与内核 IPv6。';
-          selectDiagOpt('leak', 'none');
-        } else if (hasIpv6Edge) {
-          rtcPill = 'env-pill-warn';
-          rtcPillText = '代理双栈 IPv6';
-          rtcVal = '浏览器经 IPv6 连入边缘节点 (' + ((edge && edge.country) || '支持的地区') + ')';
-          rtcDesc = '若本机物理网卡已关闭 IPv6 且此 IPv6 属落地节点同区双栈出口，则未绕过代理；如想纯单栈可关节点 IPv6。';
-          selectDiagOpt('leak', 'partial');
-        } else if (hasPublicRtc) {
-          rtcPill = 'env-pill-warn';
-          rtcPillText = '探测到公网 IP';
-          rtcVal = 'STUN 返回：' + maskedRtcIps.join(', ');
-          rtcDesc = '请核对返回段与上方边缘出口 IP（' + ((edge && edge.maskedIp) || '当前出口') + '）是否完全一致。';
-        } else if (edge && !edgeUnsupported) {
-          selectDiagOpt('leak', 'partial');
+          rtcItem = {
+            code: '03',
+            title: 'WebRTC & IPv6',
+            state: 'warn',
+            val: (rtcHasV6 ? 'WebRTC 暴露 IPv6 地址' : '非支持地区 IPv6 直连边缘') + (maskedRtcIps.length ? ' (' + maskedRtcIps.join(', ') + ')' : ''),
+            desc: '若代理只接管 IPv4，公网 IPv6 极易绕过代理裸连，建议关闭网卡与代理内核 IPv6。'
+          };
+        } else if (hasIpv6Edge || hasPublicRtc) {
+          rtcItem = {
+            code: '03',
+            title: 'WebRTC & IPv6',
+            state: 'warn',
+            val: hasIpv6Edge ? ('经 IPv6 连入边缘 (' + ((edge && edge.country) || '-') + ')') : ('STUN 返回：' + maskedRtcIps.join(', ')),
+            desc: '请核对返回段与上方浏览器出口 IP 是否同区一致，若只想纯单栈建议关闭 IPv6。'
+          };
         }
-        updateDiagnostic();
 
+        // 4. Timezone & Browser Env
         var tzMatch = !!(edge && edge.timezone && sysTz && edge.timezone === sysTz);
-        var tzPill = (!edge || !edge.timezone) ? 'env-pill-warn' : (tzMatch ? 'env-pill-ok' : 'env-pill-warn');
-        var tzPillText = (!edge || !edge.timezone) ? '未知' : (tzMatch ? '一致' : '存在差异');
-        var tzVal = '出口 ' + ((edge && edge.timezone) || '-') + ' / 本地 ' + (sysTz || '-');
-        var tzDesc = tzMatch
-          ? '出口 IP 时区与系统时区一致；注：正常开发者跨时区不是封号主因，仅作参考。'
-          : '出口与系统时区不同；正常真实电脑不会仅因时区被封，保持出口干净更重要。';
+        var envItem = {
+          code: '04',
+          title: '浏览器时区与运行特征',
+          state: fp.suspicious ? 'warn' : ((!edge || !edge.timezone) ? 'unknown' : 'ok'),
+          val: (fp.webdriver ? '检测到 webdriver 自动化标志；' : '') + '出口 ' + ((edge && edge.timezone) || '未知') + ' / 本地 ' + (sysTz || '未知'),
+          desc: fp.suspicious
+            ? '检测到自动化标志或软件虚拟显卡特征，建议使用原生真机浏览器。'
+            : (tzMatch ? '系统时区与出口一致，未见自动化标志。' : '时区有差异（注：正常跨区时区本身通常不是故障主因，保持网络与特征原生更重要）。')
+        };
 
-        var fpPill = fp.suspicious ? 'env-pill-bad' : 'env-pill-ok';
-        var fpPillText = fp.suspicious ? '检测到异常线索' : '原生态正常';
-        var fpVal = fp.webdriver ? 'navigator.webdriver = true' : (fp.renderer ? fp.renderer.slice(0, 42) : '原生浏览器特征正常');
-        var fpDesc = fp.suspicious
-          ? '检测到自动化标志或软件/虚拟显卡渲染线索，请使用真机原版 Chrome。'
-          : '未发现 webdriver 自动化标志或典型软件虚拟显卡痕迹。';
+        // 5 & 6. Explicit Unknowns (Browser Sandbox Boundaries!)
+        var cliUnknownItem = {
+          code: '05',
+          title: '终端 / Claude Code 配置',
+          state: 'unknown',
+          val: '浏览器沙盒无法读取本机终端（需点「本机深度检测」）',
+          desc: '网页测不出 Tun 网卡、ANTHROPIC_* 冲突变量、settings.json 覆盖与 NO_PROXY 本地回调规则。'
+        };
+        var accountUnknownItem = {
+          code: '06',
+          title: '账号风控 / 账单归属状态',
+          state: 'unknown',
+          val: '无法从浏览器网页端直接判断',
+          desc: '账号是否被限制/KYC 需以 claude.ai 提示为准；是否走订阅还是 API 计费请在终端 /status 或官网账单核对。'
+        };
 
-        envGrid.innerHTML =
-          '<div class="env-card">' +
-            '<div class="env-card-top"><span>01 边缘出口 ASN</span><span class="env-pill ' + asnPill + '">' + asnPillText + '</span></div>' +
-            '<div class="env-card-val">' + escapeHtml(asnVal) + '</div>' +
-            '<div class="env-card-desc">' + escapeHtml(asnDesc) + '</div>' +
-          '</div>' +
-          '<div class="env-card">' +
-            '<div class="env-card-top"><span>02 WebRTC &amp; IPv6</span><span class="env-pill ' + rtcPill + '">' + rtcPillText + '</span></div>' +
-            '<div class="env-card-val">' + escapeHtml(rtcVal) + '</div>' +
-            '<div class="env-card-desc">' + escapeHtml(rtcDesc) + '</div>' +
-          '</div>' +
-          '<div class="env-card">' +
-            '<div class="env-card-top"><span>03 时区与协议</span><span class="env-pill ' + tzPill + '">' + tzPillText + '</span></div>' +
-            '<div class="env-card-val">' + escapeHtml(tzVal) + '</div>' +
-            '<div class="env-card-desc">' + escapeHtml(tzDesc) + '</div>' +
-          '</div>' +
-          '<div class="env-card">' +
-            '<div class="env-card-top"><span>04 浏览器指纹</span><span class="env-pill ' + fpPill + '">' + fpPillText + '</span></div>' +
-            '<div class="env-card-val">' + escapeHtml(fpVal) + '</div>' +
-            '<div class="env-card-desc">' + escapeHtml(fpDesc) + '</div>' +
-          '</div>';
+        var items = [statusItem, edgeItem, rtcItem, envItem, cliUnknownItem, accountUnknownItem];
+        lastItemsForReport = items;
 
+        var okCount = items.filter(function (x) { return x.state === 'ok'; }).length;
+        var warnCount = items.filter(function (x) { return x.state === 'warn'; }).length;
+        var unkCount = items.filter(function (x) { return x.state === 'unknown'; }).length;
+
+        if (envSummaryBar && envSummaryCounts) {
+          envSummaryCounts.innerHTML =
+            '<span class="env-pill env-pill-ok">🟢 ' + okCount + ' 项正常</span>' +
+            '<span class="env-pill env-pill-warn">🟡 ' + warnCount + ' 项需要确认</span>' +
+            '<span class="env-pill env-pill-unknown">⚪ ' + unkCount + ' 项未知</span>';
+          envSummaryBar.hidden = false;
+        }
+
+        envGrid.innerHTML = items.map(function (it) {
+          var meta = stateMeta(it.state);
+          return (
+            '<div class="env-card">' +
+              '<div class="env-card-top"><span>' + it.code + ' ' + escapeHtml(it.title) + '</span><span class="env-pill ' + meta.pillClass + '">' + meta.label + '</span></div>' +
+              '<div class="env-card-val">' + escapeHtml(it.val) + '</div>' +
+              '<div class="env-card-desc">' + escapeHtml(it.desc) + '</div>' +
+            '</div>'
+          );
+        }).join('');
         envGrid.hidden = false;
-        if (envCopyBtn) envCopyBtn.hidden = false;
-        if (envVerifyBar) envVerifyBar.hidden = false;
-        if (envNextBox) {
-          var isV6Leak = !!(rtcHasV6 || (hasIpv6Edge && edgeUnsupported));
-          var isBadExit = !!(edge && (edge.networkType === 'datacenter' || edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
-          var nextTitle = '浏览器初筛未见高危泄漏，建议继续完成终检：';
-          var nextDesc = '网页端正常不代表终端 Claude Code 不会漏连；开号或续费前请按 7 步清单逐项核对，并跑一次本机 3 秒脚本。';
-          var nextLinks =
-            '<a class="btn btn-aurora btn-sm" href="/beginner/">7 步防封自检清单 →</a>' +
-            '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒脚本排查 →</a>' +
-            '<a class="btn btn-glass btn-sm" href="/start/">看套餐与订阅方案 →</a>';
 
-          if (isV6Leak) {
-            nextTitle = '检测到 IPv6 旁路裸连风险，暂勿直接登录主力号：';
-            nextDesc = '请先按教程彻底关闭系统与代理内核 IPv6，并开启全局 Tun 模式；若不想折腾网络与外区支付，也可看套餐与替代路线对比。';
-            nextLinks =
-              '<a class="btn btn-aurora btn-sm" href="/tun-ipv6/">30 秒关 IPv6 与开 Tun 教程 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="/mcp/">查本机 Tun 与环境变量 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="/start/">看套餐与订阅方案 →</a>';
-          } else if (isBadExit) {
-            nextTitle = '当前出口属于' + asnPillText + '，直接开号或付款极易触发 KYC：';
-            nextDesc = '建议先换用中转 + 洁净住宅家宽后再测一遍；若不想自己搭环境或没有美区支付工具，可对比站内其他可用路线。';
-            nextLinks =
-              '<a class="btn btn-aurora btn-sm" href="/ip/">看家宽与中转配置指南 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="/mcp/">本机 3 秒深度体检 →</a>' +
-              '<a class="btn btn-glass btn-sm" href="/start/">看套餐与订阅方案 →</a>';
-          }
+        if (envVerifyBar) envVerifyBar.hidden = false;
+        if (reportPanel) {
+          reportPanel.hidden = false;
+          renderActiveReportPreview();
+        }
+
+        if (envNextBox) {
+          var isBadExit = edgeItem.state === 'warn';
+          var nextTitle = isBadExit
+            ? '检测到浏览器出口或网络存在需确认项：'
+            : '浏览器基础项已检测完毕；若你是终端 Claude Code 报错，请继续做本机深度检测：';
+          var nextDesc = isBadExit
+            ? '若刚弹验证或连不上，先核对出口地区/IPv6；如果是「网页能用、Claude Code 报 403/无限登录」，问题多半在终端环境变量或 Tun 没接管。'
+            : '浏览器能连通不代表终端 Claude Code 没冲突；点右侧按钮复制一行只读命令跑完就能查清 settings.json 与环境变量。';
+          var nextLinks =
+            '<button class="btn btn-aurora btn-sm" type="button" data-jump-tab="cli">去跑本机只读诊断命令 →</button>' +
+            '<a class="btn btn-glass btn-sm" href="/claude-code-errors/">403 / 登录排障指南 →</a>' +
+            '<a class="btn btn-glass btn-sm" href="/apple-refund/">被封申诉与 Apple 退款 →</a>';
 
           envNextBox.innerHTML =
             '<div class="env-next-copy"><strong>' + escapeHtml(nextTitle) + '</strong><span>' + escapeHtml(nextDesc) + '</span></div>' +
             '<div class="env-next-actions">' + nextLinks + '</div>';
           envNextBox.hidden = false;
+          envNextBox.querySelectorAll('[data-jump-tab]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              switchConsoleTab(b.getAttribute('data-jump-tab'));
+            });
+          });
         }
+
         if (envScamLink && ipinfo && ipinfo.ip) {
           envScamLink.href = 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip);
           envScamLink.textContent = 'Scamalytics 直查 (' + maskCandidateIp(ipinfo.ip) + ') ↗';
         }
-        lastEnvReport =
-          '【ClaudeSOS 浏览器环境体检报告（已脱敏）】\n' +
-          '• 边缘出口：' + asnVal + ' [' + asnPillText + ']（掩码 IP：' + ((edge && edge.maskedIp) || '-') + '）\n' +
-          '• WebRTC / IPv6：' + rtcVal + ' [' + rtcPillText + ']\n' +
-          '• 时区对比：' + tzVal + ' [' + tzPillText + ']\n' +
-          '• 浏览器特征：' + fpVal + ' [' + fpPillText + ']\n' +
-          '• 当前控制台参考风控指数：' + currentScore + ' / 100（' + currentLevelText + '）\n' +
-          '—— 检测地址：https://claudesos.com/';
       }).finally(function () {
         envScanBtn.disabled = false;
         envScanBtn.textContent = origLabel;
@@ -666,9 +711,27 @@
     });
   }
 
-  if (envCopyBtn) {
-    envCopyBtn.addEventListener('click', function () {
-      if (lastEnvReport) copyText(lastEnvReport, '已复制脱敏体检报告（不含真实 IP）');
+  if (btnPreviewAi) {
+    btnPreviewAi.addEventListener('click', function () {
+      activeReportKind = 'ai';
+      renderActiveReportPreview();
+    });
+  }
+  if (btnPreviewGroup) {
+    btnPreviewGroup.addEventListener('click', function () {
+      activeReportKind = 'group';
+      renderActiveReportPreview();
+    });
+  }
+  if (reportConfirmBtn) {
+    reportConfirmBtn.addEventListener('click', function () {
+      var txt = lastReports[activeReportKind];
+      if (txt) {
+        copyText(
+          txt,
+          activeReportKind === 'ai' ? '已复制给 AI 的结构化排障报告' : '已复制群聊脱敏求助报告（无敏感信息、无广告）'
+        );
+      }
     });
   }
 
@@ -679,6 +742,13 @@
     var pre = box && box.querySelector('pre');
     if (pre) copyText(pre.textContent, '已复制到剪贴板');
   });
+
+  var copySiteBtn = document.getElementById('copy-site-btn');
+  if (copySiteBtn) {
+    copySiteBtn.addEventListener('click', function () {
+      copyText('https://claudesos.com', '已复制 https://claudesos.com');
+    });
+  }
 
   // ------------------------------------------------------------------------
   // 8. Clean Author WeChat Modal (triggered only by explicit contact links)

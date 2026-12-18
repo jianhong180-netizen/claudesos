@@ -4,11 +4,11 @@
 
 # ClaudeSOS
 
-### Claude 稳定订阅防封、3 秒只读体检与封号急救工具站
+### Claude & Claude Code 免费环境诊断与故障急救工具
 
-**先把环境测绿，再碰账号和付款；万一误封或报 403，1 分钟分诊止损。**<br>
-官网 **[claudesos.com](https://claudesos.com)** 的 22 篇实操攻略、正反案例、学术出处与免登录检测工具已全部同步开源。<br>
-你可以直接在 GitHub 阅读文档、跑只读体检脚本，或把仓库装进 Claude Code / Codex / Cursor。
+**Claude 用不了？先查一下问题出在哪里。一键检测真实环境，生成可以直接交给 AI 和技术群友的脱敏排障报告。**<br>
+官网 **[claudesos.com](https://claudesos.com)** 的 22+ 篇实操指南、免安装本机只读诊断命令（ClaudeSOS Doctor）与免登录 MCP 接口已全部同步开源。<br>
+你可以直接在浏览器检测、在终端跑公开只读诊断命令，或把仓库装进 Claude Code / Codex / Cursor。
 
 [![Website](https://img.shields.io/badge/官网-claudesos.com-0891b2)](https://claudesos.com)
 [![Stars](https://img.shields.io/github/stars/jianhong180-netizen/claudesos?style=flat&color=111111)](https://github.com/jianhong180-netizen/claudesos/stargazers)
@@ -23,35 +23,34 @@
 
 ---
 
-## 一、快速上手：3 秒查清当前环境稳不稳
+## 一、快速上手：先查清问题出在哪里（默认只读、绝不自动改写剪贴板）
 
-### 方式 1：浏览器直接打开（无需安装，3 秒自动跑完）
-打开 **[https://claudesos.com/](https://claudesos.com/)**，首页控制台会自动检测：
-- Cloudflare 边缘真实出口 **ASN / 国家 / ISP 属性**（识别是住宅 ISP 还是机房/VPN）；
-- **WebRTC STUN** 是否泄露本地真实 IPv4 / IPv6；
-- 浏览器系统时区与出口 IP 时区是否冲突、`navigator.webdriver` / 虚拟显卡痕迹；
-- 一键复制**不含真实 IP 的脱敏诊断报告**，并可完成 **30 秒 6 项交叉风险打分**。
+### 方式 1：浏览器直接检测（无需安装）
+打开 **[https://claudesos.com/](https://claudesos.com/)**，点击「开始在线检测」：
+- 检查 Cloudflare 边缘出口 **ASN / 地区 / ISP 属性**、**WebRTC STUN**、系统时区与浏览器特征；
+- 统一采用 **🟢 正常 / 🟡 需要确认 / ⚪ 未检测或无法判断** 三态标准呈现，绝不输出虚构风控分或免验证承诺；
+- 一键生成 **`[复制给 AI]`** 结构化排障信息，或 **`[生成群聊求助报告]`**（无广告、已脱敏）。
 
-### 方式 2：本机命令行跑只读体检脚本（100% Python 标准库，纯 HTTPS，零修改）
-专为经常遇到 **Claude Code 报 `403` / 无限 `/login`** 的开发者准备：只读检查本机外网地区与 ASN、IPv6 双栈旁路、Tun 虚拟网卡接管、环境变量冲突（仅检查 `ANTHROPIC_API_KEY` / `BASE_URL` 变量名是否存在，绝不读取或打印密钥值）与旧号本地缓存：
+### 方式 2：免安装终端只读命令（ClaudeSOS Doctor，公开源码）
+专为遇到 **Claude Code 报 `403` / `429` / 无限 `/login` / 配置冲突** 的开发者准备（100% Python 标准库，源码公开在 [`doctor.py`](doctor.py) / [`lite/diagnose_core.py`](lite/diagnose_core.py)，默认只读，先展示结果再由用户主动选择是否复制）：
 
 ```bash
-python skills/claudesos/scripts/diagnose.py
+# 推荐先保存源码预览后再运行（Windows / macOS / Linux 通用）
+curl -fsSL https://claudesos.com/doctor.py -o claudesos_doctor.py
+python claudesos_doctor.py   # macOS/Linux 可用 python3
+
+# 如需直接输出可复制的 AI / 群聊报告：
+python claudesos_doctor.py --format ai
+python claudesos_doctor.py --format group
 ```
 
-**外部只读接口与隐私披露（首次运行前请知悉）：**
-- 本脚本全程仅走 **HTTPS**，会向以下 3 个接口发起标准只读请求（**请求仅包含你当前网络的出口公网 IP，绝不读取、发送或保存任何账号、Cookie、环境变量密钥或本地文件内容；所有数据仅在本地终端内存即时计算，不落盘、不外传**）：
-  1. `https://ipinfo.io/json`（测得 IPv6 出口时按需查询 `https://ipinfo.io/<ipv6>/json`）：查询当前出口国家/城市与 ASN 运营商，区分本地泄漏与远端代理同区双栈；
-  2. `https://claudesos.com/api/env-check`：通过 Cloudflare 边缘核验是否属于常见机房 ASN 或非支持地区（服务端无状态 `no-store`，不保存、不转发用户 IP）；
-  3. `https://api64.ipify.org`：通过 IPv6 探测是否存在公网 IPv6 直连旁路（仅判断是否泄漏即丢弃原文）。
+**三态检查覆盖项（V2.0 统一口径）：**
+- **外部服务与网络**：`status.claude.com` 官方故障状态、`claude.ai` / `api.anthropic.com` 连通性与延迟、IPv4 出口归属、IPv6 旁路防漏、Tun 虚拟网卡接管、`HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` 本地回环与浏览器代理差异；
+- **Claude Code 本机环境**：`claude` 安装与多路径/版本冲突、`~/.claude/settings.json` 与项目级配置覆盖（仅检查字段名，绝不读取密钥值）、`ANTHROPIC_*` 覆盖环境变量、本机配置目录；
+- **明确标为 `⚪ 未检测或无法判断` 的边界**：账号封禁/KYC 状态、实际订阅/API 计费归属、出口 IP 的第三方历史欺诈分与并发共享人数。
 
-**风控指数打分规则说明（0–100 风险累加制，越低越稳，封顶 100）：**
-- **IPv4 出口**：主流支持地区宽带 ASN `+12` ｜ 未知运营商 `+24` ｜ 机房/代理 ASN `+32` ｜ 非支持地区（如 `CN`/`HK`/`MO`）或断网 `+45`
-- **IPv6 防漏**：无公网 IPv6 `+0` ｜ 存在公网 IPv6 旁路 `+30`
-- **Tun 接管**：虚拟网卡运行中 `+0` ｜ 未开启 Tun `+28`
-- **环境变量**：无覆盖变量 `+0` ｜ 存在 `ANTHROPIC_API_KEY`/`AUTH_TOKEN`/`BASE_URL` `+26`
-- **本地记录**：无旧目录 `+0` ｜ 存在历史 `.claude` / Desktop 缓存 `+16`（用原老号可不动，**登新号必须先清场**）
-- **严格分档**：`<20 🟢 仅终端初筛通过`（仍需自行确认节点共享人数、浏览器 Cookie/WebRTC 与新号邮箱权重）｜ `20–49 🟡 存在隐患` ｜ `≥50 🔴 高危拦截区`
+**外部只读接口与隐私披露：**
+- 仅走 **HTTPS** 访问 `status.claude.com`、`claude.ai`、`api.anthropic.com`、`ipinfo.io`、`claudesos.com/api/env-check` 与 `api64.ipify.org`，仅涉及当前出口网络探测，绝不读取、发送或保存任何 API Key、Token、Cookie、密码、邮箱或本地代码；导出报告自动脱敏用户名路径与完整 IP。
 
 ---
 
