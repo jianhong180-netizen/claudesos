@@ -28,8 +28,10 @@
     .lite-step-card h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--ink); font-weight: 700; }
     .lite-step-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
     .lite-warn-box { padding: 16px 18px; border-radius: 12px; background: #fffbeb; border: 1px solid #fde68a; margin: 18px 0 24px; }
-    .lite-warn-box strong { color: #92400e; font-size: 14px; display: block; margin-bottom: 6px; }
-    .lite-warn-box p { margin: 0; font-size: 13px; color: #78350f; line-height: 1.7; }
+    .lite-warn-title { color: #92400e; font-size: 14px; font-weight: 800; display: block; margin-bottom: 8px; }
+    .lite-warn-box p { margin: 0; font-size: 13px; color: #78350f; line-height: 1.75; }
+    .art-body a.btn { text-decoration: none; }
+    .art-body td strong, .lite-warn-box strong { display: inline; font-weight: 700; }
     .cli-out { padding: 20px; border-radius: 14px; background: #fbfaf8; border: 1px solid rgba(79, 70, 229, 0.24); margin-bottom: 24px; }
     .cli-out-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
     .cli-out-title strong { font-size: 16px; color: var(--ink); }
@@ -173,10 +175,10 @@
       </div>
 
       <div class="lite-warn-box">
-        <strong>边界声明（用前必读）</strong>
+        <span class="lite-warn-title">边界声明（用前必读）</span>
         <p>
-          • <strong>零虚拟机不能虚拟化硬件指纹</strong>：ClaudeSOS Lite 只负责隔离浏览器 Cookie/存储、代理出口、DNS/WebRTC、时区辅助与 CLI <code>CLAUDE_CONFIG_DIR</code>，不会改写 WebGL/Canvas/系统字体指纹，也不接管未指定代理的桌面端软件。<br />
-          • <strong>不承诺 100% 不封号</strong>：免费公开 IP 检测库无法覆盖 Anthropic 或 IPQS 私有风控黑名单；如果同一台电脑已反复被封号多次，请优先检查出口 IP 纯净度与支付方式（如美区 Apple ID 内购），或使用独立设备/干净网络。
+          • <b>零虚拟机不能虚拟化硬件指纹</b>：ClaudeSOS Lite 只负责隔离浏览器 Cookie/存储、代理出口、DNS/WebRTC、时区辅助与 CLI <code>CLAUDE_CONFIG_DIR</code>，不会改写 WebGL/Canvas/系统字体指纹，也不接管未指定代理的桌面端软件。<br />
+          • <b>不承诺 100% 不封号</b>：免费公开 IP 检测库无法覆盖 Anthropic 或 IPQS 私有风控黑名单；如果同一台电脑已反复被封号多次，请优先检查出口 IP 纯净度与支付方式（如美区 Apple ID 内购），或使用独立设备/干净网络。
         </p>
       </div>
 
