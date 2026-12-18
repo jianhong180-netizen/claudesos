@@ -11,22 +11,19 @@
   <meta property="og:title" content="让你的 Agent 装上 ClaudeSOS — 本机体检 Skill + 免费免登录 MCP" />
   <meta property="og:description" content="内置 3 秒只读体检脚本 + 12 大主流 AI 客户端免费免登录 MCP 实时知识库，复制一句话即可完成接入。" />
   <meta property="og:url" content="https://claudesos.com/mcp/" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/editorial.css?v=3.5" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3.0" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=4.0" />
   <style>
     .cli-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0 22px; }
     .cli-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; width: 100%; padding: 13px 14px; border-radius: 12px; background: #fbfaf8; border: 1px solid var(--glass-border); text-align: left; transition: all 0.16s var(--ease); }
-    .cli-card:hover { border-color: rgba(79, 70, 229, 0.38); background: #f5f7ff; transform: translateY(-1px); }
-    .cli-card.is-active { border-color: var(--indigo); background: #eef2ff; }
+    .cli-card:hover { border-color: rgba(184, 66, 28, 0.38); background: #fbfaf7; transform: translateY(-1px); }
+    .cli-card.is-active { border-color: var(--indigo); background: #fff0e6; }
     .cli-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
     .cli-ico { width: 26px; height: 26px; border-radius: 7px; background: #ffffff; border: 1px solid var(--glass-border); display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--indigo); flex-shrink: 0; }
     .cli-name { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cli-tag { font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
     .cli-card.is-active .cli-tag { color: var(--indigo); font-weight: 600; }
-    .cli-out { padding: 20px; border-radius: 14px; background: #fbfaf8; border: 1px solid rgba(79, 70, 229, 0.22); }
+    .cli-out { padding: 20px; border-radius: 14px; background: #fbfaf8; border: 1px solid rgba(184, 66, 28, 0.22); }
     .cli-out-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
     .cli-out-title strong { font-size: 15.5px; color: var(--ink); }
     .cli-out-desc { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
@@ -39,19 +36,20 @@
   <div class="nav-shell">
     <header class="site-header">
       <a class="brand" href="/">
-        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
-        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 环境诊断与急救</span>
+        <img class="brand-icon" src="/assets/favicon.svg?v=3.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
-        <a class="nav-link" href="/#console">环境检测</a>
-        <a class="nav-link" href="/#knowledge">故障急救</a>
-        <a class="nav-link" href="/lite/">桌面端 Lite</a>
-        <a class="nav-link" href="/mcp/">Skill / MCP</a>
-        <a class="nav-link" href="/changes/">更新日志</a>
+        <a class="nav-link" href="/#diag-stage">防封检测</a>
+        <a class="nav-link" href="/#triage">封号急救</a>
+        <a class="nav-link" href="/lite/" data-track="lite_download_click">本机工具</a>
+        <a class="nav-link" href="/start/" data-track="solution_subscription_click">套餐与线路</a>
+        <a class="nav-link" href="/ip/" data-track="solution_ip_click">住宅网络</a>
+        <a class="nav-link is-current" href="/mcp/">Skill / MCP</a>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-glass btn-sm" href="/#console">开始诊断</a>
-        <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+        <a class="btn btn-glass btn-sm" href="/#diag-stage">防封体检</a>
+        <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star" data-track="github_click"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
       </div>
     </header>
   </div>
@@ -174,10 +172,10 @@
     <div class="wrap">
       <div class="footer-row">
         <a class="brand" href="/">
-          <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" />
+          <img class="brand-icon" src="/assets/favicon.svg?v=3.0" alt="ClaudeSOS" width="24" height="24" />
           <span class="brand-name">ClaudeSOS</span>
         </a>
-        <div class="footer-links">
+        <div class="footer-links"><button type="button" data-wechat-open data-track="solution_contact_click">加入交流群</button>
           <a href="/">返回首页</a><a href="/llms.txt">llms.txt</a><a href="/appeal/">申诉生成器</a><a href="/ip-check/">IP 检测榜</a><a href="/changes/">更新日志</a><a href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=footer&amp;utm_content=mcp" target="_blank" rel="noopener">86ai.net</a><a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
         </div>
       </div>
@@ -186,7 +184,7 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/app.js?v=3.7"></script>
+  <script src="/assets/app.js?v=4.4"></script>
   <script>
     (function () {
       var CLIENTS = {
