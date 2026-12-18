@@ -307,10 +307,10 @@
   var latestCheckData = null;
 
   var ROW_ICONS = {
-    official: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
-    connectivity: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>',
-    network: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+    ip_exit: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+    leak: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>',
     browser: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    connectivity: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
     claude_code: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
     account: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>'
   };
@@ -427,12 +427,12 @@
     if (conclBox) conclBox.hidden = true;
     if (reportBar) reportBar.hidden = true;
     if (rescanBtn) rescanBtn.hidden = true;
-    setSheetHeaderState('scanning', '正在检查环境…');
+    setSheetHeaderState('scanning', '正在检查防封环境…');
 
-    setRowRunning('official', '查询官方状态…');
-    setRowRunning('connectivity', '测试连接耗时…');
-    setRowRunning('network', '识别网络配置…');
-    setRowRunning('browser', '检查浏览器特征…');
+    setRowRunning('ip_exit', '识别出口与 IP 属性…');
+    setRowRunning('leak', '探测 IPv6 / WebRTC…');
+    setRowRunning('browser', '对比时区与特征…');
+    setRowRunning('connectivity', '核对官方与延迟…');
 
     var pStatus = fetchWithTimeout('https://status.claude.com/api/v2/summary.json', 5000)
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -480,194 +480,249 @@
       isScanning = false;
       if (goStartBtn) {
         goStartBtn.disabled = false;
-        goStartBtn.querySelector('span').textContent = '重新环境检测';
+        goStartBtn.querySelector('span').textContent = '重新防封体检';
       }
       if (heroSvg) heroSvg.classList.remove('is-scanning');
     });
   }
 
   function buildResultRows(statusData, edge, rtt, rtc, ipinfo, sysTz, flags) {
-    // 1. Official Status
-    var statusRow = {
-      key: 'official',
-      title: '官方服务状态',
-      shortMid: '当前网络未能拉取官方状态公告',
-      state: 'unknown',
-      badge: '无法获取',
-      what: '查询 Anthropic 官方 status.claude.com 实时服务状态与各组件运行情况。',
-      why: '当前网络未能拉取官方状态接口，无法确认是否处于全局维护或故障期间。',
-      next: '请直接打开 status.claude.com 确认是否有红/黄公告，或稍后点击「重新检测」。',
-      boundary: '仅反映官方公开故障公告，不包含局部地区网络抖动。',
-      tech: 'status.claude.com/api/v2/summary.json: 无响应或超时',
-      links: [{ text: '打开官方状态页 ↗', url: 'https://status.claude.com/', ext: true }]
-    };
-    if (statusData && statusData.status) {
-      var ind = String(statusData.status.indicator || '').toLowerCase();
-      var degraded = (statusData.components || []).filter(function (c) {
-        return String(c.status || '').toLowerCase() !== 'operational';
-      }).map(function (c) { return c.name; });
-      if (ind === 'none' && !degraded.length) {
-        statusRow.state = 'ok';
-        statusRow.badge = '正常';
-        statusRow.shortMid = '官方主要组件运行正常，未公布故障';
-        statusRow.why = 'Claude 网页、API 与认证等主要官方组件目前均正常运转。';
-        statusRow.next = '如你仍遇到 403 或无法登录，可基本排除官方大面积停服，请重点排查网络或本机配置。';
-        statusRow.tech = 'indicator=none · all reported components operational';
-      } else {
-        statusRow.state = 'warn';
-        statusRow.badge = '存在异常';
-        statusRow.shortMid = '官方状态页正在报告局部异常';
-        statusRow.why = '官方状态页正在报告异常或降级（' + (degraded.join('、') || statusData.status.description || ind) + '）。';
-        statusRow.next = '建议先观察官方恢复通知，期间不要频繁退出重登或反复删改本地配置。';
-        statusRow.tech = 'indicator=' + ind + (degraded.length ? ' · degraded=' + degraded.join(',') : '');
-      }
-    }
-
-    // 2. Connectivity
-    var connRow = {
-      key: 'connectivity',
-      title: '网络连接',
-      shortMid: edge && edge.ok ? ('HTTPS 响应正常，往返延迟 ' + rtt + 'ms') : '未能连接检测接口，请检查代理',
-      state: edge && edge.ok ? 'ok' : 'warn',
-      badge: edge && edge.ok ? (rtt + 'ms') : '连接异常',
-      what: '测试当前浏览器与边缘节点之间的 HTTPS 请求可达性与往返耗时。',
-      why: edge && edge.ok
-        ? (rtt > 1800 ? '虽然能够连通，但当前链路往返延迟偏高（' + rtt + 'ms），对话或授权页面加载可能较慢。' : '当前浏览器可以通过 HTTPS 正常建立对外连接，往返延迟 ' + rtt + 'ms。')
-        : '当前未能连接边缘检测接口，可能是本地断网、代理端口失效或安全策略拦截。',
-      next: edge && edge.ok
-        ? '浏览器连得通不代表终端 Claude Code 也通；如终端报 403/超时，请切到「本机检测」核对。'
-        : '检查代理工具是否运行正常后点击「重新检测」，或切换到「本机检测」查看终端连通性。',
-      boundary: '仅测量浏览器到本站边缘节点的 RTT，不等同于到 claude.ai 的端到端延迟。',
-      tech: edge && edge.ok ? ('edge_rtt=' + rtt + 'ms · colo=' + (edge.colo || '-')) : ('fetch /api/env-check failed (' + rtt + 'ms)'),
-      links: []
-    };
-
-    // 3. Network Exit & Protocol
-    var hasIpv6Edge = !!(edge && edge.isIpv6);
+    var locStr = edge ? [edge.country, edge.city].filter(Boolean).join(' · ') : '';
     var isUnsupported = !!(edge && (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
     var isDc = !!(edge && edge.networkType === 'datacenter');
     var isUnknownNet = !edge || edge.networkType === 'unknown';
+
+    // 1. Network Exit & IP Attributes (Anti-Ban Core)
+    var ipState = 'ok';
+    var ipBadge = '正常';
+    var ipShort = (locStr || '支持地区') + ' · 未见明显地区或机房异常';
+    var ipWhy = '当前出口地区位于 Anthropic 官方支持范围，ASN 归属（' + ((edge && edge.asOrganization) || '-') + '）不属于常见纯云主机/机房段。';
+    var ipNext = '保持出口地区稳定，避免登录过程中频繁切换不同国家节点；新开号前建议点下方 IP 库交叉复核纯净度。';
+    if (!edge) {
+      ipState = 'unknown';
+      ipBadge = '无法判断';
+      ipShort = '连接检测接口失败，未能获取出口地区与 IP 属性';
+      ipWhy = '因未能连上 /api/env-check，暂无法识别当前出口地区、ASN 与归属信息。';
+      ipNext = '检查代理是否开启或网络恢复后点击「重新检测」。';
+    } else if (isUnsupported) {
+      ipState = 'warn';
+      ipBadge = '地区不支持';
+      ipShort = '当前出口地区 (' + (edge.country || '-') + ') 不在官方支持范围';
+      ipWhy = '当前出口地区（' + (edge.country || '未知') + '）不在 Anthropic 官方支持地区列表内，登录或请求极易被直接拦截或触发验证。';
+      ipNext = '请立即将代理节点切换至美国等官方受支持地区后再登录或测试。';
+    } else if (isDc) {
+      ipState = 'warn';
+      ipBadge = '机房 / 云主机';
+      ipShort = (locStr || '-') + ' · 归属云主机/数据中心网络';
+      ipWhy = '当前网络归属偏向数据中心/云主机类组织（' + edge.asOrganization + '）。已有老号日常对话可能正常，但新开号或绑卡付钱时较易触发手机号/KYC 验证。';
+      ipNext = '若已有老号仅终端报 403，无需急着换 IP，优先做「本机检测」；若准备注册主力新号，建议选用可信固定住宅出口。';
+    } else if (isUnknownNet) {
+      ipState = 'warn';
+      ipBadge = '需要确认';
+      ipShort = (locStr || '-') + ' · 运营商属性待交叉核验';
+      ipWhy = '当前网络归属（' + edge.asOrganization + '）暂无法仅凭边缘库直接归类为家宽或机房。';
+      ipNext = '可点下方 Scamalytics / IPPure 交叉核验实际属性，不要只凭单一网站打分下结论。';
+    }
+
+    var ipLinks = [];
+    if (ipinfo && ipinfo.ip) {
+      ipLinks.push({ text: 'Scamalytics 复核 (' + maskCandidateIp(ipinfo.ip) + ') ↗', url: 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip), ext: true });
+    }
+    ipLinks.push({ text: 'IPPure 复核 ↗', url: 'https://ippure.com/', ext: true });
+    ipLinks.push({ text: '查看住宅代理配置指南 →', url: '/ip/', ext: false });
+
+    var ipRow = {
+      key: 'ip_exit',
+      title: '网络出口与 IP 属性',
+      shortMid: ipShort,
+      state: ipState,
+      badge: ipBadge,
+      what: '核对当前出口国家/城市是否在支持范围、ASN 组织归属（宽带 ISP / 机房）及纯净度复核线索。',
+      why: ipWhy,
+      next: ipNext,
+      boundary: '网页仅能基于公开 ASN 库做初筛，无法查出同一出口 IP 被多少人同时共享，也不等于 Anthropic 内部风控分值。',
+      tech: edge && edge.ok
+        ? ('归属=' + (locStr || '-') + ' · ' + edge.asn + ' (' + edge.asOrganization + ') · 掩码IP=' + (edge.maskedIp || '-'))
+        : 'api/env-check unavailable',
+      links: ipLinks
+    };
+
+    // 2. Anti-Leak (IPv6 / WebRTC)
+    var hasIpv6Edge = !!(edge && edge.isIpv6);
     var maskedRtcIps = rtc.ips.map(maskCandidateIp);
     var rtcHasV6 = rtc.ips.some(function (ip) { return ip.indexOf(':') !== -1; });
     var hasPublicRtc = rtc.ips.length > 0;
-    var locStr = edge ? [edge.country, edge.city].filter(Boolean).join(' · ') : '';
 
-    var netState = 'ok';
-    var netBadge = '正常';
-    var netShort = (locStr || '支持地区') + ' · 未发现明显协议绕过';
-    var netWhy = '当前出口地区位于官方支持范围，浏览器网络信息检查未发现明显的 IPv6 绕过风险。';
-    var netNext = '继续保持出口地区稳定，避免登录过程中频繁跨国家切换节点。';
+    var leakState = 'ok';
+    var leakBadge = '无明显泄漏';
+    var leakShort = '未检出 IPv6 绕过与 WebRTC 公网地址暴露';
+    var leakWhy = '当前连接走 IPv4 出口，浏览器 WebRTC STUN 未探测到额外公网或 IPv6 候选地址。';
+    var leakNext = '继续保持代理软件 Tun 模式接管，勿轻易开启系统原生 IPv6 通道。';
     if (!edge) {
-      netState = 'unknown';
-      netBadge = '无法判断';
-      netShort = '连接失败，未能获取出口地区与网络信息';
-      netWhy = '因网络连接失败，未能获取当前出口地区、网络归属与协议信息。';
-      netNext = '恢复网络连接后点击「重新检测」。';
-    } else if (isUnsupported || rtcHasV6) {
-      netState = 'warn';
-      netBadge = '需要确认';
-      netShort = isUnsupported ? ('当前出口地区 (' + (edge.country || '-') + ') 不在支持范围') : '检测到 IPv6 候选地址，可能绕过代理';
-      netWhy = isUnsupported
-        ? '当前网络出口地区（' + (edge.country || '未知') + '）不在 Anthropic 官方支持范围内，直接访问容易遇到地区拦截或验证。'
-        : '浏览器网络信息检查探测到 IPv6 候选地址，若代理未接管 IPv6，流量可能绕过代理直连。';
-      netNext = '请将出口切换至支持地区，并确认在系统和代理软件中关闭 IPv6、开启 Tun 模式后重试。';
-    } else if (isDc || isUnknownNet || hasIpv6Edge || hasPublicRtc) {
-      netState = 'warn';
-      netBadge = '需要确认';
-      if (isDc) {
-        netShort = (locStr || '-') + ' · 归属云主机/机房类网络';
-        netWhy = '当前网络归属偏向数据中心/云主机类组织（' + edge.asOrganization + '）。老号日常对话可能正常，但注册或付费时较易遇到额外验证。';
-        netNext = '如果当前只是已有老号遇到终端 403，无需急着换网络，建议优先做「本机检测」；若正准备新开号，建议选用可信固定住宅出口。';
-      } else if (hasPublicRtc) {
-        netShort = '浏览器网络信息检出公网地址 (' + maskedRtcIps.join(', ') + ')';
-        netWhy = '浏览器网络信息检查探测到了公网候选地址（' + maskedRtcIps.join(', ') + '），需确认其是否与你的当前出口（' + (edge.maskedIp || '-') + '）一致。';
-        netNext = '在核验页面对比地址是否一致，确认没有泄漏本地真实网络。';
-      } else {
-        netShort = (locStr || '-') + ' · 运营商归属待进一步确认';
-        netWhy = '当前网络运营商属性暂无法仅凭边缘库直接归类（' + edge.asOrganization + '），或当前使用了双栈 IPv6 连入。';
-        netNext = '可结合下方专业 IP 库交叉核验，不要只以单一工具分数为准。';
-      }
+      leakState = 'unknown';
+      leakBadge = '无法判断';
+      leakShort = '未能连接检测接口，无法比对出口与 WebRTC 泄漏';
+      leakWhy = '因检测接口未连通，仅凭浏览器的本地候选探测无法对比是否发生真实分流泄漏。';
+      leakNext = '恢复连接后重新检测；若用代理软件，建议先检查 Tun 模式并关闭系统 IPv6。';
+    } else if (rtcHasV6 || hasIpv6Edge) {
+      leakState = 'warn';
+      leakBadge = '注意 IPv6';
+      leakShort = rtcHasV6 ? 'WebRTC 检出 IPv6 地址，可能绕过代理' : '当前通过 IPv6 连入出口，需确认代理接管完整';
+      leakWhy = rtcHasV6
+        ? '浏览器 WebRTC 探测到 IPv6 公网候选地址（' + maskedRtcIps.join(', ') + '），部分代理规则默认不接管 IPv6，容易导致真实地址直连暴露。'
+        : '当前边缘连接走了 IPv6 通道。若你使用的机场或本地网络对 IPv6 分流不完整，可能造成 IPv4/IPv6 双出口地区不一致。';
+      leakNext = '建议在代理软件与系统网卡设置中关闭 IPv6，并确认开启 Tun 全局接管后重新体检。';
+    } else if (hasPublicRtc) {
+      leakState = 'warn';
+      leakBadge = '检出候选 IP';
+      leakShort = 'WebRTC 检出公网地址 (' + maskedRtcIps.join(', ') + ')，需核对一致';
+      leakWhy = '浏览器 WebRTC STUN 探测到了公网候选地址（' + maskedRtcIps.join(', ') + '），请确认该地址与当前出口（' + (edge.maskedIp || '-') + '）一致，而非本机直连宽带 IP。';
+      leakNext = '若与你的国内/本地真实 IP 段接近，说明存在 UDP WebRTC 泄漏，请在代理工具中开启 Tun 模式或禁用 WebRTC 非代理 UDP。';
     }
 
-    var netTechParts = [];
-    if (edge && edge.ok) {
-      netTechParts.push('归属=' + (locStr || '-') + ' · ' + edge.asn + ' (' + edge.asOrganization + ')');
-      netTechParts.push('掩码IP=' + (edge.maskedIp || '-'));
-      netTechParts.push('edgeIPv6=' + edge.isIpv6);
-    }
-    netTechParts.push('WebRTC=' + (hasPublicRtc ? maskedRtcIps.join(',') : rtc.status));
-
-    var netLinks = [{ text: '查看 Tun 与关 IPv6 教程 →', url: '/tun-ipv6/', ext: false }];
-    if (ipinfo && ipinfo.ip) {
-      netLinks.push({ text: 'Scamalytics 核验 (' + maskCandidateIp(ipinfo.ip) + ') ↗', url: 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip), ext: true });
-    }
-    netLinks.push({ text: 'IPPure 复核 ↗', url: 'https://ippure.com/', ext: true });
-
-    var netRow = {
-      key: 'network',
-      title: '网络出口与协议',
-      shortMid: netShort,
-      state: netState,
-      badge: netBadge,
-      what: '检查当前浏览器网络出口地区、网络归属信息、IPv6 双栈及浏览器网络信息检查结果。',
-      why: netWhy,
-      next: netNext,
-      boundary: '网页仅能做公开网络组织初筛，无法查出该 IP 有多少人同时共用，也不能代表 Anthropic 内部风控评分。',
-      tech: netTechParts.join(' · '),
-      links: netLinks
+    var leakRow = {
+      key: 'leak',
+      title: '防泄漏 (IPv6 / WebRTC)',
+      shortMid: leakShort,
+      state: leakState,
+      badge: leakBadge,
+      what: '排查连接是否经由 IPv6 直连，以及浏览器 WebRTC STUN 是否暴露额外公网候选 IP。',
+      why: leakWhy,
+      next: leakNext,
+      boundary: '若浏览器已安装防 WebRTC 插件或被公司网关拦截 UDP，探测会返回已屏蔽/无公开候选。',
+      tech: 'edgeIPv6=' + hasIpv6Edge + ' · WebRTC=' + (hasPublicRtc ? maskedRtcIps.join(',') : rtc.status),
+      links: [{ text: '查看 Tun 模式与关 IPv6 教程 →', url: '/tun-ipv6/', ext: false }]
     };
 
-    // 4. Browser Environment
-    var tzText = '出口 ' + ((edge && edge.timezone) || '未知') + ' / 本机 ' + (sysTz || '未知');
+    // 3. Timezone & Browser Features
+    var edgeTz = (edge && edge.timezone) || '';
+    var tzMismatch = !!(edgeTz && sysTz && edgeTz !== sysTz);
+    var tzText = '出口 ' + (edgeTz || '未知') + ' / 本机 ' + (sysTz || '未知');
+
+    var brState = 'ok';
+    var brBadge = '正常';
+    var brShort = '时区与原生浏览器特征正常 · ' + (sysTz || '未知时区');
+    var brWhy = '系统时区与当前出口时区一致，且未检出自动化测试标识或虚拟软件渲染器特征。';
+    var brNext = '保持使用真机原生日常 Chrome / Edge / Safari 即可，无需盲目安装伪装指纹插件。';
+    if (flags.suspicious) {
+      brState = 'warn';
+      brBadge = '存在指纹异常';
+      brShort = '检测到自动化控制标识或虚拟渲染特征';
+      brWhy = '浏览器暴露了 webdriver 自动化标识或虚拟图形渲染器特征，风控系统对此类环境较敏感。';
+      brNext = '避免在指纹浏览器或自动化窗口中操作主力账号，建议改用干净日常原版浏览器登录。';
+    } else if (tzMismatch) {
+      brState = 'warn';
+      brBadge = '时区不一致';
+      brShort = '本机时区 (' + sysTz + ') 与出口 (' + edgeTz + ') 不一致';
+      brWhy = '当前系统时区为 ' + sysTz + '，而网络出口位于 ' + edgeTz + '。已稳定老号通常不敏感，但新开号或敏感风控期时区长期错位会增加人机验证概率。';
+      brNext = '若频繁出现人机验证，可在独享/隔离环境或桌面端统一时区，平时普通排障则不必反复更改主机系统时间。';
+    } else if (!edgeTz && sysTz) {
+      brShort = '原生浏览器特征正常（当前未能比对出口时区）';
+      brWhy = '未检出自动化控制标识或虚拟渲染特征；因未拿到出口时区，暂未对比时区差异。';
+    }
+
+    var brLinks = [];
+    if (flags.suspicious) brLinks.push({ text: '指纹浏览器风险拆解 →', url: '/faq-fingerprint/', ext: false });
+    if (tzMismatch) brLinks.push({ text: '新手 7 步防封自检清单 →', url: '/beginner/', ext: false });
+
     var browserRow = {
       key: 'browser',
-      title: '浏览器环境',
-      shortMid: flags.suspicious ? '检测到自动化或虚拟渲染特征' : ('原生浏览器特征正常 · ' + (sysTz || '未知时区')),
-      state: flags.suspicious ? 'warn' : 'ok',
-      badge: flags.suspicious ? '需要注意' : '正常',
-      what: '检查当前浏览器是否带自动化控制特征、异常图形渲染及系统时区差异。',
-      why: flags.suspicious
-        ? '检测到自动化标识（webdriver）或虚拟渲染器特征，部分站点风控对自动化/指纹篡改浏览器更敏感。'
-        : '当前为常规原生态浏览器运行特征，未检出自动化标识或虚拟渲染异常。',
-      next: flags.suspicious
-        ? '建议改用真机日常原版 Chrome / Edge / Safari 登录，避免在指纹浏览器或自动化窗口中操作主力账号。'
-        : '保持使用原生日常浏览器即可，无需刻意修改系统语言或重装浏览器。',
-      boundary: '仅检查前端 JS 可见属性；不会读取本地扩展列表或浏览器 Cookie。',
-      tech: 'webdriver=' + flags.webdriver + ' · tz(' + tzText + ')' + (flags.renderer ? ' · gl=' + flags.renderer.slice(0, 48) : ''),
-      links: flags.suspicious ? [{ text: '查看指纹浏览器风险分析 →', url: '/faq-fingerprint/', ext: false }] : []
+      title: '时区与浏览器特征',
+      shortMid: brShort,
+      state: brState,
+      badge: brBadge,
+      what: '对比系统时区与网络出口地区是否一致，并排查 webdriver 自动化标识与虚拟渲染特征。',
+      why: brWhy,
+      next: brNext,
+      boundary: '仅读取浏览器标准 JS 属性与时区字符串，不读取扩展列表或本地 Cookie。',
+      tech: 'webdriver=' + flags.webdriver + ' · tz(' + tzText + ')' + (flags.renderer ? ' · gl=' + flags.renderer.slice(0, 44) : ''),
+      links: brLinks
+    };
+
+    // 4. Official Service Status & Connectivity
+    var statusOk = !!(statusData && statusData.status);
+    var statusInd = statusOk ? String(statusData.status.indicator || '').toLowerCase() : '';
+    var degraded = statusOk
+      ? (statusData.components || []).filter(function (c) { return String(c.status || '').toLowerCase() !== 'operational'; }).map(function (c) { return c.name; })
+      : [];
+    var officialDegraded = statusOk && (statusInd !== 'none' || degraded.length > 0);
+
+    var connState = 'ok';
+    var connBadge = edge && edge.ok ? (rtt + 'ms') : '连接异常';
+    var connShort = '';
+    var connWhy = '';
+    var connNext = '';
+    if (!edge || !edge.ok) {
+      connState = 'warn';
+      connBadge = '连接异常';
+      connShort = '未能连接检测接口，请先检查代理连通性';
+      connWhy = '当前浏览器无法访问检测接口，可能是本地断网、代理节点失效或端口未接管；' + (officialDegraded ? ('同时官方状态页正在报告异常（' + (degraded.join('、') || statusInd) + '）。') : '');
+      connNext = '检查代理软件与节点连接后点击「重新检测」，或切换到「本机检测」排查终端配置。';
+    } else if (officialDegraded) {
+      connState = 'warn';
+      connBadge = '官方存在波动';
+      connShort = '官方状态页正在报告局部异常 · 节点延迟 ' + rtt + 'ms';
+      connWhy = '虽然节点连通正常（' + rtt + 'ms），但官方 status.claude.com 正在报告故障或降级（' + (degraded.join('、') || statusData.status.description || statusInd) + '）。';
+      connNext = '官方服务波动期间切勿反复退出重登、换 IP 或删改配置，以免加剧风控触发。';
+    } else if (rtt > 1800) {
+      connState = 'warn';
+      connBadge = '延迟偏高 (' + rtt + 'ms)';
+      connShort = (statusOk ? '官方运行正常 · ' : '') + '往返耗时 ' + rtt + 'ms 偏高';
+      connWhy = '当前链路往返延迟较高（' + rtt + 'ms），授权回调或 Claude 对话容易出现超时中断。';
+      connNext = '可考虑更换低延迟稳定节点，避免在超长耗时下反复点击登录重试。';
+    } else {
+      connShort = (statusOk ? '官方主要组件正常 · 节点延迟 ' + rtt + 'ms' : '节点连通正常 (' + rtt + 'ms) · 官方状态暂未读到');
+      connWhy = statusOk
+        ? 'Anthropic 官方网页、API 与认证组件当前运行正常，浏览器连通延迟 ' + rtt + 'ms。'
+        : '浏览器检测接口连通正常（' + rtt + 'ms），但当前环境未能直接读取 status.claude.com 状态公告。';
+      connNext = '如网页正常但 Claude Code 终端报 403/反复登录，说明并非大面积停服，请直接切到「本机检测」排查代理与环境变量。';
+    }
+
+    var connRow = {
+      key: 'connectivity',
+      title: '官方状态与连通性',
+      shortMid: connShort,
+      state: connState,
+      badge: connBadge,
+      what: '同时查询 Anthropic 官方 status.claude.com 实时公告与当前浏览器 HTTPS 往返耗时。',
+      why: connWhy,
+      next: connNext,
+      boundary: '延迟为浏览器到本站边缘节点的 RTT，官方状态直连失败时可点下方链接手动确认。',
+      tech: 'status=' + (statusOk ? statusInd : 'unreachable') + ' · edge_rtt=' + rtt + 'ms · colo=' + ((edge && edge.colo) || '-'),
+      links: [{ text: '打开官方状态页 ↗', url: 'https://status.claude.com/', ext: true }]
     };
 
     // 5. Claude Code Local Config
     var localRow = {
       key: 'claude_code',
-      title: 'Claude Code 配置',
-      shortMid: '网页无法检查本机终端与代理配置，需运行本机检测',
+      title: 'Claude Code 本机防冲突',
+      shortMid: '排查代理端口、环境变量覆盖与多配置串号风险',
       state: 'unknown',
       badge: '需本机检测',
-      what: '检查 claude 命令安装与多版本路径、settings.json 覆写、ANTHROPIC_* 冲突变量、HTTP_PROXY 与 NO_PROXY 本地回调规则。',
-      why: '出于安全限制，网页无法直接读取你电脑本地的文件系统、环境变量和终端代理接管状态。',
-      next: '如果你正遇到网页能用但终端报 403 或无限 /login，请切换到「本机检测」运行公开只读命令 doctor.py。',
-      boundary: '本机检测同样严格只读，只判断配置键名是否冲突，不读取任何密钥内容。',
+      what: '检查 claude 命令多版本路径、settings.json 覆写、ANTHROPIC_* 冲突变量、HTTP_PROXY 与 NO_PROXY 本地回调规则。',
+      why: '浏览器受沙盒限制，无法读取你本机的终端环境变量、本地代理端口与配置隔离目录。',
+      next: '如果你正遇到网页能用但终端报 403 / 无限 /login，或担心同机多账号串号，请切到「本机检测」运行只读脚本 doctor.py。',
+      boundary: '本机检测同样严格只读，仅检测键名与端口连通性，绝不读取或上传密钥内容。',
       tech: '需要切换到「本机检测」在终端执行只读检查',
       links: [{ text: '切换到本机检测 →', url: '#diag-stage', openLocal: true }, { text: 'Claude Code 报错速查 →', url: '/claude-code-errors/', ext: false }]
     };
 
-    // 6. Account & Billing
+    // 6. Account Risk & Boundary Note
     var accountRow = {
       key: 'account',
-      title: '账号及账单状态',
-      shortMid: '需在 claude.ai 登录页或终端 /status 自行核对',
+      title: '账号风控与边界说明',
+      shortMid: '账号权重/是否触发 KYC 无法外测，附申诉与退款急救',
       state: 'unknown',
       badge: '无法判断',
-      what: '你的 Claude 账号是否受限/触发 KYC，以及终端当前消费的是订阅额度还是按量 API 额度。',
-      why: 'ClaudeSOS 不索取你的账号、密码或登录凭据，无法也不应当从外部代查服务端账号状态与账单归属。',
-      next: '账号状态以 claude.ai 登录页或邮件通知为准；终端计费来源可在 Claude Code 中输入 /status 核对。',
-      boundary: '如果账号已显示停用，请先登录 claude.ai/restricted 导出对话资料，再查看申诉或 Apple 退款方案。',
+      what: '你的账号历史权重、付款卡账单归属、是否会弹手机号/Persona KYC 验证以及当前扣费来源。',
+      why: 'ClaudeSOS 不索取你的账号、密码或 Cookie，无法也不能在外部代查 Anthropic 内部风控分。任何工具都无法保证 100% 不封号。',
+      next: '账号状态以 claude.ai 登录页为准；若已显示 restricted，请先导出对话记录再按情况提交申诉或办理 Apple 内购退款。',
+      boundary: '切勿相信“包过防封/百分百不封”的虚假承诺；本报告仅协助你排除客观可见的网络与配置诱因。',
       tech: 'account_state=unknown · billing_source=unknown',
       links: [{ text: '账号申诉指南 →', url: '/appeal/', ext: false }, { text: 'Apple 内购退款 →', url: '/apple-refund/', ext: false }]
     };
 
-    return [statusRow, connRow, netRow, browserRow, localRow, accountRow];
+    return [ipRow, leakRow, browserRow, connRow, localRow, accountRow];
   }
 
   function renderResultView(rows, hardError) {
@@ -817,12 +872,12 @@
       return x.title + '(' + x.badge + ')';
     });
     var glines = [
-      '【Claude 求助环境摘要】（网页在线检测）',
+      '【Claude 防封与求助环境摘要】（网页在线检测）',
       '- 现象：' + symptom,
       '- 结果：' + okN + ' 正常 / ' + warnN + ' 需确认 / ' + unkN + ' 网页端未知',
-      '- 官方状态：' + rows[0].badge + ' | 网络延迟：' + rows[1].badge + ' | 浏览器：' + rows[3].badge,
-      '- 网络配置：' + rows[2].badge + (warnSummary.length ? '（待确认：' + warnSummary.join('、') + '）' : ''),
-      '- 说明：已过滤完整 IP 与账号信息；终端环境变量与账号/账单状态需另外核对。'
+      '- IP 出口：' + rows[0].badge + ' | 防泄漏：' + rows[1].badge + ' | 时区/浏览器：' + rows[2].badge + ' | 官方与连通：' + rows[3].badge,
+      (warnSummary.length ? '- 待确认项：' + warnSummary.join('、') : '- 浏览器在线项暂无明显异常'),
+      '- 说明：已过滤完整 IP 与账号信息；终端配置冲突与账号/账单状态需另外核对。'
     ];
     return glines.join('\n');
   }
@@ -840,12 +895,12 @@
         '- 检查结果：3 项正常 / 1 项需确认 / 2 项无法在网页判断',
         '',
         '【分项事实（敏感信息已过滤）】',
-        '- [正常] 官方服务状态（正常）：Claude 网页、API 与认证组件当前均正常运转。',
-        '- [正常] 网络连接（218ms）：HTTPS 请求正常建立，往返延迟 218ms。',
-        '- [需确认] 网络出口与协议（需要确认）：网络出口属云主机类组织，新开号较易遇到额外核验。',
-        '- [正常] 浏览器环境（正常）：原生浏览器运行特征正常。',
-        '- [未知] Claude Code 配置（需本机检测）：网页无法读取本机终端变量与 settings.json。',
-        '- [未知] 账号及账单状态（无法判断）：需登录 claude.ai 或在终端 /status 亲自核对。'
+        '- [正常] 网络出口与 IP 属性（正常）：US · Los Angeles 出口在支持范围，ASN 属常见宽带运营商。',
+        '- [正常] 防泄漏 (IPv6 / WebRTC)（无明显泄漏）：未检出 IPv6 绕过与 WebRTC 公网地址暴露。',
+        '- [需确认] 时区与浏览器特征（时区不一致）：系统时区与出口时区存在跨区差异，新开号建议保持一致。',
+        '- [正常] 官方状态与连通性（218ms）：Anthropic 官方运行正常，节点延迟 218ms。',
+        '- [未知] Claude Code 本机防冲突（需本机检测）：网页无法读取本机终端变量与 settings.json。',
+        '- [未知] 账号风控与边界说明（无法判断）：需登录 claude.ai 或在终端 /status 亲自核对。'
       ].join('\n');
       return;
     }
