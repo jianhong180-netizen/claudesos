@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClaudeSOS Lite v0.6 — 零虚拟机跨平台隔离与防泄漏工作台 | ClaudeSOS</title>
+  <meta name="description" content="ClaudeSOS Lite v0.6 是一款零虚拟机、跨平台（Windows / macOS / Linux）的 Claude 多账号隔离与防泄漏本地工作台：支持独立 mihomo 端口、双跳住宅链路、Fail-Closed 熔断、DNS/QUIC 禁漏与真实浏览器 WebRTC 实测。" />
+  <link rel="canonical" href="https://claudesos.com/lite/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="ClaudeSOS Lite v0.6 — 零虚拟机轻量防漏隔离工作台" />
+  <meta property="og:description" content="免装 Python（Win 版约 19.6MB / 压缩包 9.12MB），0 虚拟机内存损耗，实现独立浏览器沙盒、节点快照、Fail-Closed 熔断与多库 IP 交叉检测。" />
+  <meta property="og:url" content="https://claudesos.com/lite/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=3.5" />
+  <style>
+    .lite-feat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0 26px; }
+    .lite-feat-card { padding: 18px 20px; border-radius: 14px; background: #fbfaf8; border: 1px solid var(--glass-border); }
+    .lite-feat-tag { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--indigo); background: #eef2ff; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .lite-feat-card h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--ink); font-weight: 800; }
+    .lite-feat-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    .lite-step-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 26px; }
+    .lite-step-card { padding: 16px 18px; border-radius: 12px; background: #ffffff; border: 1px solid var(--glass-border); }
+    .lite-step-num { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--cyan); margin-bottom: 6px; }
+    .lite-step-card h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--ink); font-weight: 700; }
+    .lite-step-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .lite-warn-box { padding: 16px 18px; border-radius: 12px; background: #fffbeb; border: 1px solid #fde68a; margin: 18px 0 24px; }
+    .lite-warn-box strong { color: #92400e; font-size: 14px; display: block; margin-bottom: 6px; }
+    .lite-warn-box p { margin: 0; font-size: 13px; color: #78350f; line-height: 1.7; }
+    .cli-out { padding: 20px; border-radius: 14px; background: #fbfaf8; border: 1px solid rgba(79, 70, 229, 0.24); margin-bottom: 24px; }
+    .cli-out-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .cli-out-title strong { font-size: 16px; color: var(--ink); }
+    .cli-out-desc { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    @media (max-width: 760px) { .lite-feat-grid, .lite-step-grid { grid-template-columns: 1fr; } }
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ClaudeSOS 首页", "item": "https://claudesos.com/"}, {"@type": "ListItem", "position": 2, "name": "ClaudeSOS Lite 桌面端", "item": "https://claudesos.com/lite/"}]}</script>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS</span><span class="brand-div" aria-hidden="true"></span><span class="brand-tag">Claude 防封急救手册</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#console">风控诊断</a>
+        <a class="nav-link" href="/#bento">防封架构</a>
+        <a class="nav-link" href="/mcp/">MCP 知识库</a>
+        <a class="nav-link" href="/lite/" style="color:var(--indigo);font-weight:700;">桌面端 Lite</a>
+        <a class="nav-link" href="/changes/">更新日志</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="/#console">风控自测</a>
+        <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>ClaudeSOS Lite 桌面端</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>CLAUDE_SOS_LITE V0.6.0 · 0 虚拟机 · MIT 开源</span>
+      <span>·</span>
+      <span>WINDOWS / MACOS / LINUX</span>
+    </div>
+
+    <h1 class="art-h1">零虚拟机轻量隔离，把防泄漏做实。</h1>
+    <p class="art-lead">
+      不想为了隔离 Claude 浏览器和终端去装几百 MB 的 QEMU / Linux 虚拟机？<strong>ClaudeSOS Lite</strong> 在宿主机直接创建独立浏览器沙盒、独立 <code>mihomo</code> 代理端口与隔离 CLI 环境，解压即用、不占虚拟机内存、绝不回退裸连。
+    </p>
+
+    <article class="art-body">
+      <div class="cli-out">
+        <div class="cli-out-title">
+          <strong>获取 ClaudeSOS Lite v0.6.0（开源免费）</strong>
+          <span style="font-family:var(--mono); font-size:11.5px; color:var(--ok); font-weight:700;">Win 免装压缩包 9.12 MB · 解压约 19.6 MB</span>
+        </div>
+        <p class="cli-out-desc">
+          Windows 用户无需安装 Python，下载后解压双击 <code>ClaudeSOS_Lite.exe</code> 即可使用；macOS / Linux 或开发者可通过源码直接运行（纯 Python 标准库，无黑盒后台服务）。
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/download/v0.6.0/ClaudeSOS_Lite_v0.6_OSS_win64.zip" target="_blank" rel="noreferrer">下载 Windows 免装版 (.zip / 9.12MB) ↓</a>
+          <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.6.0" target="_blank" rel="noreferrer">GitHub Release 页面 ↗</a>
+          <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/tree/main/lite" target="_blank" rel="noreferrer">查看完整源码 (lite/) ↗</a>
+        </div>
+      </div>
+
+      <h2>为什么不用再凑“虚假全绿”的轻量工具？</h2>
+      <div class="lite-feat-grid">
+        <div class="lite-feat-card">
+          <span class="lite-feat-tag">01 · FAIL-CLOSED + 快照</span>
+          <h3>独立代理端口 + 节点不可变快照</h3>
+          <p>导入 Clash Verge / Mihomo 或手填 SOCKS5，支持单节点直连与「中转 + 住宅」双跳链路（<code>dialer-proxy</code>）；创建容器即固化节点快照防订阅重排串线。关掉主界面不杀已开启的浏览器；端口不可达直接熔断弹窗拦截，绝不回退本机裸连。</p>
+        </div>
+
+        <div class="lite-feat-card">
+          <span class="lite-feat-tag">02 · 真内核自检</span>
+          <h3>DNS/QUIC 禁漏 + <code>/browser_verify</code> 实测</h3>
+          <p>启动隔离 Chrome / Edge 时强制注入 <code>--disable-quic</code>、<code>--host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"</code> 与禁非代理 WebRTC UDP。内置自检页直接在真浏览器内验证 STUN 0 泄漏、JS 时区与出口 IP。</p>
+        </div>
+
+        <div class="lite-feat-card">
+          <span class="lite-feat-tag">03 · 不掩盖风险</span>
+          <h3>多库 IP 交叉 + 宿主机污染实况</h3>
+          <p>同时交叉查询 IPPure、ip-api、ipinfo 与 Cloudflare Edge（能揪出 IPPure 0 分但仍带 <code>hosting/proxy</code> 标记的出口）。宿主机存在 <code>ANTHROPIC_*</code> 变量冲突、旧号缓存或默认出口仍为机房线路时直接标黄/锁定启动按钮。</p>
+        </div>
+
+        <div class="lite-feat-card">
+          <span class="lite-feat-tag">04 · 清场与时区</span>
+          <h3>一键备份清场 + 出口时区对齐</h3>
+          <p>第 1 步支持先把宿主机 <code>~/.claude</code> 下的 <code>CLAUDE.md</code>、<code>skills</code> 等完整备份到桌面后再清场；若系统时区与美国出口 IP 不一致，提供 Windows / macOS 一键临时对齐出口时区及恢复北京时间。</p>
+        </div>
+      </div>
+
+      <h2>3 步跑通多账号轻量隔离</h2>
+      <div class="lite-step-grid">
+        <div class="lite-step-card">
+          <div class="lite-step-num">STEP 01</div>
+          <h4>建容器 &amp; 检查宿主机</h4>
+          <p>命名账号环境（默认独立目录不混用宿主缓存），查看宿主机 IPv6、环境变量与残留风险，按需先点一键备份清理。</p>
+        </div>
+        <div class="lite-step-card">
+          <div class="lite-step-num">STEP 02</div>
+          <h4>绑定单跳或双跳住宅链路</h4>
+          <p>支持直接导入 Clash 节点并做「当前 Clash 7897 → 独享美国家宽」双跳串联；无 Clash 时可一键拉取官方 <code>mihomo</code> 核心。</p>
+        </div>
+        <div class="lite-step-card">
+          <div class="lite-step-num">STEP 03</div>
+          <h4>实测防漏 &amp; 桌面图标直达</h4>
+          <p>跑完 10 项严格实测并进隔离浏览器验证 WebRTC/DNS 后，可生成桌面独立快捷方式（带官网图标），后续无需先开主控制台。</p>
+        </div>
+      </div>
+
+      <h2>方案对比与诚实能力边界</h2>
+      <div style="overflow-x:auto; margin: 14px 0 18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>ClaudeSOS Lite v0.6（零虚拟机）</th>
+              <th>重型 QEMU 虚拟机沙盒</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>目录体积 / 安装负担</strong></td>
+              <td>Win 免装目录约 <code>19.6 MB</code>（压缩包 <code>9.12 MB</code>）</td>
+              <td>约 <code>569 MB</code>（含桌面壳与 Debian QEMU 镜像）</td>
+            </tr>
+            <tr>
+              <td><strong>待机内存占用</strong></td>
+              <td><code>0 MB</code> 虚拟机系统损耗</td>
+              <td>待机常驻约 <code>340 MB</code> 起，重度编译受限于分配内存</td>
+            </tr>
+            <tr>
+              <td><strong>代理与防漏粒度</strong></td>
+              <td>进程级独立 <code>mihomo</code> 端口 + <code>--host-resolver-rules</code> + <code>--disable-quic</code> + Fail-Closed</td>
+              <td>虚拟网卡路由隔离，完整系统级隔离</td>
+            </tr>
+            <tr>
+              <td><strong>物理硬件指纹</strong></td>
+              <td>⚠️ <strong>共享宿主机显卡 WebGL / Canvas / 字体指纹</strong></td>
+              <td>虚拟机内可进一步隔离开本机部分环境特征</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="lite-warn-box">
+        <strong>边界声明（用前必读）</strong>
+        <p>
+          • <strong>零虚拟机不能虚拟化硬件指纹</strong>：ClaudeSOS Lite 只负责隔离浏览器 Cookie/存储、代理出口、DNS/WebRTC、时区辅助与 CLI <code>CLAUDE_CONFIG_DIR</code>，不会改写 WebGL/Canvas/系统字体指纹，也不接管未指定代理的桌面端软件。<br />
+          • <strong>不承诺 100% 不封号</strong>：免费公开 IP 检测库无法覆盖 Anthropic 或 IPQS 私有风控黑名单；如果同一台电脑已反复被封号多次，请优先检查出口 IP 纯净度与支付方式（如美区 Apple ID 内购），或使用独立设备/干净网络。
+        </p>
+      </div>
+
+      <h2>macOS / Linux / 源码直跑方式</h2>
+      <p>需本机已装 Python 3.10+（无需额外 <code>pip install</code>，纯标准库即可解析 Clash YAML 并启动）：</p>
+      <div class="code-box">
+        <div class="code-box-head">
+          <span>克隆仓库并启动 ClaudeSOS Lite</span>
+          <button class="btn btn-aurora btn-sm" type="button" data-copy-code>一键复制命令</button>
+        </div>
+        <pre>git clone https://github.com/jianhong180-netizen/claudesos.git
+cd claudesos/lite
+python3 claudesos_lite.py</pre>
+      </div>
+    </article>
+
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>先看网站其他排坑工具</h3>
+        <p>回到首页直接跑网页 3 秒诊断、查看美区免税州邮编与 Apple 内购退款流程。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-glass btn-sm" href="/#console">返回在线控制台 →</a>
+          <a class="btn btn-glass btn-sm" href="/ip/">家宽与双跳方案 →</a>
+        </div>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>不想自己折腾家宽 IP 与订阅流程？</h3>
+        <p>对比套餐可行路线与现成协助入口，或加入交流群直接沟通排障。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="/start/">看套餐与可行方案 →</a>
+          <a class="btn btn-glass btn-sm" href="https://t.me/+yzhnVUBsHeRlNGIx" target="_blank" rel="noreferrer">加入 TG 交流群 ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/">
+          <img class="brand-icon" src="/assets/favicon.svg?v=2.0" alt="ClaudeSOS" width="24" height="24" />
+          <span class="brand-name">ClaudeSOS</span>
+        </a>
+        <div class="footer-links">
+          <a href="/">返回首页</a><a href="/mcp/">MCP 知识库</a><a href="/appeal/">申诉生成器</a><a href="/ip-check/">IP 检测榜</a><a href="/changes/">更新日志</a><a href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=footer&amp;utm_content=lite" target="_blank" rel="noopener">86ai.net</a>
+        </div>
+      </div>
+      <div class="footer-note">ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。 © 2026 ClaudeSOS (claudesos.com)</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js?v=3.7"></script>
+</body>
+</html>
