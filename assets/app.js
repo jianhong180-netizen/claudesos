@@ -128,10 +128,8 @@
   -------------------------------------------------------------------------- */
   var liveStatusDot = document.getElementById('live-status-dot');
   var liveStatusText = document.getElementById('live-status-text');
-  var cachedOfficialStatus = null;
 
   function applyStatusSummary(data) {
-    cachedOfficialStatus = data || null;
     if (!liveStatusDot || !liveStatusText) return;
     liveStatusDot.className = 'status-dot';
     if (!data || !data.status) {
@@ -159,7 +157,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     Stage Tabs (在线检测 / 本机检测 / 故障急救)
+     Sheet Tabs (在线检测 / 本机检测 / 故障急救)
   -------------------------------------------------------------------------- */
   var stageTabBtns = document.querySelectorAll('[data-ctab]');
   var stagePanels = {
@@ -193,7 +191,25 @@
     });
   });
 
-  // Close <details class="nav-more"> on outside click or link click
+  var heroLocalBtn = document.getElementById('hero-local-btn');
+  if (heroLocalBtn) {
+    heroLocalBtn.addEventListener('click', function () {
+      switchStageTab('local');
+      var stage = document.getElementById('diag-stage');
+      if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var openLocalBtn = e.target.closest('[data-open-local]');
+    if (openLocalBtn) {
+      e.preventDefault();
+      switchStageTab('local');
+      var stage = document.getElementById('diag-stage');
+      if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+
   var navMore = document.getElementById('nav-more');
   if (navMore) {
     document.addEventListener('click', function (e) {
@@ -268,22 +284,21 @@
   }
 
   /* --------------------------------------------------------------------------
-     Speedtest-Style Online Check Engine (Idle -> Live Scanning -> 3-Layer Result)
+     Live 6-Row Report Sheet Engine (Idle -> Real-Time Row Updates -> Results)
   -------------------------------------------------------------------------- */
-  var viewIdle = document.getElementById('view-idle');
-  var viewScanning = document.getElementById('view-scanning');
-  var viewResult = document.getElementById('view-result');
   var goStartBtn = document.getElementById('go-start-btn');
   var rescanBtn = document.getElementById('rescan-btn');
-  var scanCurrentTitle = document.getElementById('scan-current-title');
-  var scanStepsList = document.getElementById('scan-steps');
+  var heroSvg = document.getElementById('hero-svg');
+  var sheetBadge = document.getElementById('sheet-status-badge');
 
   var conclBox = document.getElementById('result-conclusion');
   var conclIcon = document.getElementById('concl-icon');
   var conclTitle = document.getElementById('concl-title');
   var conclDesc = document.getElementById('concl-desc');
   var conclActionBtn = document.getElementById('concl-action-btn');
+
   var resultRowsEl = document.getElementById('result-rows');
+  var reportBar = document.getElementById('report-bar');
   var btnAiReport = document.getElementById('btn-ai-report');
   var btnGroupReport = document.getElementById('btn-group-report');
   var btnSampleReport = document.getElementById('btn-sample-report');
@@ -291,36 +306,53 @@
   var isScanning = false;
   var latestCheckData = null;
 
-  function setOnlineView(mode) {
-    if (viewIdle) viewIdle.hidden = mode !== 'idle';
-    if (viewScanning) viewScanning.hidden = mode !== 'scanning';
-    if (viewResult) viewResult.hidden = mode !== 'result';
-  }
+  var ROW_ICONS = {
+    official: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+    connectivity: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>',
+    network: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+    browser: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    claude_code: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+    account: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>'
+  };
 
-  function setStepUi(stepKey, mode, text) {
-    if (!scanStepsList) return;
-    var row = scanStepsList.querySelector('[data-step="' + stepKey + '"]');
-    if (!row) return;
-    row.classList.remove('is-active', 'is-done');
-    if (mode === 'active') row.classList.add('is-active');
-    if (mode === 'done' || mode === 'warn') row.classList.add('is-done');
-    var st = row.querySelector('.scan-step-state');
-    if (st) {
-      st.className = 'scan-step-state';
-      if (mode === 'done') st.classList.add('is-ok');
-      if (mode === 'warn') st.classList.add('is-warn');
-      st.textContent = text;
-    }
-  }
-
-  function svgIcon(kind) {
+  function svgStateIcon(kind) {
     if (kind === 'ok') {
-      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
     }
     if (kind === 'warn') {
-      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="7" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>';
+      return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="7" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>';
     }
-    return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="18" y1="12" y2="12"/></svg>';
+    return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="18" y1="12" y2="12"/></svg>';
+  }
+
+  function spinnerSvg(cls) {
+    return '<svg class="' + (cls || 'sheet-spinner') + '" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#E5E0D5" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 9 9" stroke="#C24D27" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+
+  function setSheetHeaderState(mode, label) {
+    if (!sheetBadge) return;
+    sheetBadge.className = 'sheet-status-badge';
+    if (mode === 'scanning') {
+      sheetBadge.innerHTML = spinnerSvg('sheet-spinner') + '<span>' + escapeHtml(label || '正在检测…') + '</span>';
+    } else if (mode === 'ok') {
+      sheetBadge.classList.add('is-ok');
+      sheetBadge.innerHTML = '<span class="state-circle is-ok" aria-hidden="true">' + svgStateIcon('ok') + '</span><span>' + escapeHtml(label) + '</span>';
+    } else if (mode === 'warn') {
+      sheetBadge.classList.add('is-warn');
+      sheetBadge.innerHTML = '<span class="state-circle is-warn" aria-hidden="true">' + svgStateIcon('warn') + '</span><span>' + escapeHtml(label) + '</span>';
+    } else {
+      sheetBadge.innerHTML = '<span class="state-circle is-idle" aria-hidden="true"></span><span>' + escapeHtml(label || '尚未检测') + '</span>';
+    }
+  }
+
+  function setRowRunning(rowKey, label) {
+    if (!resultRowsEl) return;
+    var row = resultRowsEl.querySelector('[data-row="' + rowKey + '"]');
+    if (!row) return;
+    var right = row.querySelector('.check-right');
+    if (right) {
+      right.innerHTML = '<span class="state-pill is-running">' + spinnerSvg('sheet-spinner') + '<span>' + escapeHtml(label || '检测中…') + '</span></span>';
+    }
   }
 
   function detectWebRtcLeaks() {
@@ -385,21 +417,26 @@
     if (isScanning) return;
     isScanning = true;
     trackEvent('online_check_start');
+    switchStageTab('online');
 
-    setOnlineView('scanning');
-    setStepUi('status', 'active', '检查中…');
-    setStepUi('conn', 'active', '测速中…');
-    setStepUi('browser', 'active', '检测中…');
-    setStepUi('report', '', '等待前序完成');
-    if (scanCurrentTitle) scanCurrentTitle.textContent = '正在检查官方服务状态与网络连接……';
+    if (goStartBtn) {
+      goStartBtn.disabled = true;
+      goStartBtn.querySelector('span').textContent = '正在检测…';
+    }
+    if (heroSvg) heroSvg.classList.add('is-scanning');
+    if (conclBox) conclBox.hidden = true;
+    if (reportBar) reportBar.hidden = true;
+    if (rescanBtn) rescanBtn.hidden = true;
+    setSheetHeaderState('scanning', '正在检查环境…');
+
+    setRowRunning('official', '查询官方状态…');
+    setRowRunning('connectivity', '测试连接耗时…');
+    setRowRunning('network', '识别网络配置…');
+    setRowRunning('browser', '检查浏览器特征…');
 
     var pStatus = fetchWithTimeout('https://status.claude.com/api/v2/summary.json', 5000)
       .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; })
-      .then(function (d) {
-        setStepUi('status', d ? 'done' : 'warn', d ? '完成' : '超时');
-        return d;
-      });
+      .catch(function () { return null; });
 
     var t0 = performance.now();
     var pEdge = fetchWithTimeout('/api/env-check', 6000)
@@ -407,8 +444,6 @@
       .catch(function () { return null; })
       .then(function (d) {
         var rtt = Math.round(performance.now() - t0);
-        setStepUi('conn', d && d.ok ? 'done' : 'warn', d && d.ok ? (rtt + 'ms') : '异常');
-        if (scanCurrentTitle) scanCurrentTitle.textContent = '正在识别浏览器网络环境……';
         return { data: d, rtt: rtt };
       });
 
@@ -428,15 +463,10 @@
       try { sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
       var flags = detectBrowserFlags();
 
-      setStepUi('browser', 'done', '完成');
-      if (scanCurrentTitle) scanCurrentTitle.textContent = '正在生成诊断报告……';
-
       applyStatusSummary(statusData);
 
       var rows = buildResultRows(statusData, edge, rtt, rtc, ipinfo, sysTz, flags);
-      setStepUi('report', 'done', '已生成');
-
-      latestCheckData = { rows: rows, edge: edge, statusData: statusData, ipinfo: ipinfo, rtt: rtt };
+      latestCheckData = { rows: rows };
 
       var anyHardError = !edge && !statusData;
       if (anyHardError) {
@@ -446,9 +476,13 @@
       }
 
       renderResultView(rows, anyHardError);
-      setOnlineView('result');
     }).finally(function () {
       isScanning = false;
+      if (goStartBtn) {
+        goStartBtn.disabled = false;
+        goStartBtn.querySelector('span').textContent = '重新环境检测';
+      }
+      if (heroSvg) heroSvg.classList.remove('is-scanning');
     });
   }
 
@@ -457,6 +491,7 @@
     var statusRow = {
       key: 'official',
       title: '官方服务状态',
+      shortMid: '当前网络未能拉取官方状态公告',
       state: 'unknown',
       badge: '无法获取',
       what: '查询 Anthropic 官方 status.claude.com 实时服务状态与各组件运行情况。',
@@ -474,22 +509,25 @@
       if (ind === 'none' && !degraded.length) {
         statusRow.state = 'ok';
         statusRow.badge = '正常';
+        statusRow.shortMid = '官方主要组件运行正常，未公布故障';
         statusRow.why = 'Claude 网页、API 与认证等主要官方组件目前均正常运转。';
-        statusRow.next = '如你仍遇到 403 或无法登录，可基本排除官方大面积停服，请重点排查下方网络或本机配置。';
+        statusRow.next = '如你仍遇到 403 或无法登录，可基本排除官方大面积停服，请重点排查网络或本机配置。';
         statusRow.tech = 'indicator=none · all reported components operational';
       } else {
         statusRow.state = 'warn';
         statusRow.badge = '存在异常';
+        statusRow.shortMid = '官方状态页正在报告局部异常';
         statusRow.why = '官方状态页正在报告异常或降级（' + (degraded.join('、') || statusData.status.description || ind) + '）。';
         statusRow.next = '建议先观察官方恢复通知，期间不要频繁退出重登或反复删改本地配置。';
         statusRow.tech = 'indicator=' + ind + (degraded.length ? ' · degraded=' + degraded.join(',') : '');
       }
     }
 
-    // 2. Network Connectivity & Latency
+    // 2. Connectivity
     var connRow = {
       key: 'connectivity',
       title: '网络连接',
+      shortMid: edge && edge.ok ? ('HTTPS 响应正常，往返延迟 ' + rtt + 'ms') : '未能连接检测接口，请检查代理',
       state: edge && edge.ok ? 'ok' : 'warn',
       badge: edge && edge.ok ? (rtt + 'ms') : '连接异常',
       what: '测试当前浏览器与边缘节点之间的 HTTPS 请求可达性与往返耗时。',
@@ -504,26 +542,7 @@
       links: []
     };
 
-    // 3. Browser Environment
-    var tzText = '出口 ' + ((edge && edge.timezone) || '未知') + ' / 本机 ' + (sysTz || '未知');
-    var browserRow = {
-      key: 'browser',
-      title: '浏览器环境',
-      state: flags.suspicious ? 'warn' : 'ok',
-      badge: flags.suspicious ? '需要注意' : '正常',
-      what: '检查当前浏览器是否带自动化控制特征、异常图形渲染或明显环境特征异常。',
-      why: flags.suspicious
-        ? '检测到自动化标识（webdriver）或虚拟渲染器特征，部分站点风控对自动化/指纹篡改浏览器更敏感。'
-        : '当前为常规原生态浏览器运行特征，未检出自动化标识或虚拟渲染异常。',
-      next: flags.suspicious
-        ? '建议改用真机日常原版 Chrome / Edge / Safari 登录，避免在指纹浏览器或自动化窗口中操作主力账号。'
-        : '保持使用原生日常浏览器即可，无需刻意修改系统语言或重装浏览器。',
-      boundary: '仅检查前端 JS 可见属性；不会读取本地扩展列表或浏览器 Cookie。',
-      tech: 'webdriver=' + flags.webdriver + ' · tz(' + tzText + ')' + (flags.renderer ? ' · gl=' + flags.renderer.slice(0, 48) : ''),
-      links: flags.suspicious ? [{ text: '查看指纹浏览器风险分析 →', url: '/faq-fingerprint/', ext: false }] : []
-    };
-
-    // 4. Network Exit & Protocol Config
+    // 3. Network Exit & Protocol
     var hasIpv6Edge = !!(edge && edge.isIpv6);
     var isUnsupported = !!(edge && (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
     var isDc = !!(edge && edge.networkType === 'datacenter');
@@ -535,16 +554,19 @@
 
     var netState = 'ok';
     var netBadge = '正常';
+    var netShort = (locStr || '支持地区') + ' · 未发现明显协议绕过';
     var netWhy = '当前出口地区位于官方支持范围，浏览器网络信息检查未发现明显的 IPv6 绕过风险。';
     var netNext = '继续保持出口地区稳定，避免登录过程中频繁跨国家切换节点。';
     if (!edge) {
       netState = 'unknown';
       netBadge = '无法判断';
+      netShort = '连接失败，未能获取出口地区与网络信息';
       netWhy = '因网络连接失败，未能获取当前出口地区、网络归属与协议信息。';
       netNext = '恢复网络连接后点击「重新检测」。';
     } else if (isUnsupported || rtcHasV6) {
       netState = 'warn';
       netBadge = '需要确认';
+      netShort = isUnsupported ? ('当前出口地区 (' + (edge.country || '-') + ') 不在支持范围') : '检测到 IPv6 候选地址，可能绕过代理';
       netWhy = isUnsupported
         ? '当前网络出口地区（' + (edge.country || '未知') + '）不在 Anthropic 官方支持范围内，直接访问容易遇到地区拦截或验证。'
         : '浏览器网络信息检查探测到 IPv6 候选地址，若代理未接管 IPv6，流量可能绕过代理直连。';
@@ -553,12 +575,15 @@
       netState = 'warn';
       netBadge = '需要确认';
       if (isDc) {
+        netShort = (locStr || '-') + ' · 归属云主机/机房类网络';
         netWhy = '当前网络归属偏向数据中心/云主机类组织（' + edge.asOrganization + '）。老号日常对话可能正常，但注册或付费时较易遇到额外验证。';
         netNext = '如果当前只是已有老号遇到终端 403，无需急着换网络，建议优先做「本机检测」；若正准备新开号，建议选用可信固定住宅出口。';
       } else if (hasPublicRtc) {
+        netShort = '浏览器网络信息检出公网地址 (' + maskedRtcIps.join(', ') + ')';
         netWhy = '浏览器网络信息检查探测到了公网候选地址（' + maskedRtcIps.join(', ') + '），需确认其是否与你的当前出口（' + (edge.maskedIp || '-') + '）一致。';
         netNext = '在核验页面对比地址是否一致，确认没有泄漏本地真实网络。';
       } else {
+        netShort = (locStr || '-') + ' · 运营商归属待进一步确认';
         netWhy = '当前网络运营商属性暂无法仅凭边缘库直接归类（' + edge.asOrganization + '），或当前使用了双栈 IPv6 连入。';
         netNext = '可结合下方专业 IP 库交叉核验，不要只以单一工具分数为准。';
       }
@@ -580,7 +605,8 @@
 
     var netRow = {
       key: 'network',
-      title: '网络配置',
+      title: '网络出口与协议',
+      shortMid: netShort,
       state: netState,
       badge: netBadge,
       what: '检查当前浏览器网络出口地区、网络归属信息、IPv6 双栈及浏览器网络信息检查结果。',
@@ -591,24 +617,46 @@
       links: netLinks
     };
 
-    // 5. Claude Code Local Config (Honest Browser Boundary)
+    // 4. Browser Environment
+    var tzText = '出口 ' + ((edge && edge.timezone) || '未知') + ' / 本机 ' + (sysTz || '未知');
+    var browserRow = {
+      key: 'browser',
+      title: '浏览器环境',
+      shortMid: flags.suspicious ? '检测到自动化或虚拟渲染特征' : ('原生浏览器特征正常 · ' + (sysTz || '未知时区')),
+      state: flags.suspicious ? 'warn' : 'ok',
+      badge: flags.suspicious ? '需要注意' : '正常',
+      what: '检查当前浏览器是否带自动化控制特征、异常图形渲染及系统时区差异。',
+      why: flags.suspicious
+        ? '检测到自动化标识（webdriver）或虚拟渲染器特征，部分站点风控对自动化/指纹篡改浏览器更敏感。'
+        : '当前为常规原生态浏览器运行特征，未检出自动化标识或虚拟渲染异常。',
+      next: flags.suspicious
+        ? '建议改用真机日常原版 Chrome / Edge / Safari 登录，避免在指纹浏览器或自动化窗口中操作主力账号。'
+        : '保持使用原生日常浏览器即可，无需刻意修改系统语言或重装浏览器。',
+      boundary: '仅检查前端 JS 可见属性；不会读取本地扩展列表或浏览器 Cookie。',
+      tech: 'webdriver=' + flags.webdriver + ' · tz(' + tzText + ')' + (flags.renderer ? ' · gl=' + flags.renderer.slice(0, 48) : ''),
+      links: flags.suspicious ? [{ text: '查看指纹浏览器风险分析 →', url: '/faq-fingerprint/', ext: false }] : []
+    };
+
+    // 5. Claude Code Local Config
     var localRow = {
       key: 'claude_code',
       title: 'Claude Code 配置',
+      shortMid: '网页无法检查本机终端与代理配置，需运行本机检测',
       state: 'unknown',
-      badge: '需要本机检测',
+      badge: '需本机检测',
       what: '检查 claude 命令安装与多版本路径、settings.json 覆写、ANTHROPIC_* 冲突变量、HTTP_PROXY 与 NO_PROXY 本地回调规则。',
       why: '出于安全限制，网页无法直接读取你电脑本地的文件系统、环境变量和终端代理接管状态。',
       next: '如果你正遇到网页能用但终端报 403 或无限 /login，请切换到「本机检测」运行公开只读命令 doctor.py。',
       boundary: '本机检测同样严格只读，只判断配置键名是否冲突，不读取任何密钥内容。',
       tech: '需要切换到「本机检测」在终端执行只读检查',
-      links: [{ text: '查看 Claude Code 报错速查 →', url: '/claude-code-errors/', ext: false }]
+      links: [{ text: '切换到本机检测 →', url: '#diag-stage', openLocal: true }, { text: 'Claude Code 报错速查 →', url: '/claude-code-errors/', ext: false }]
     };
 
-    // 6. Account & Billing Status (Honest Boundary)
+    // 6. Account & Billing
     var accountRow = {
       key: 'account',
       title: '账号及账单状态',
+      shortMid: '需在 claude.ai 登录页或终端 /status 自行核对',
       state: 'unknown',
       badge: '无法判断',
       what: '你的 Claude 账号是否受限/触发 KYC，以及终端当前消费的是订阅额度还是按量 API 额度。',
@@ -616,35 +664,44 @@
       next: '账号状态以 claude.ai 登录页或邮件通知为准；终端计费来源可在 Claude Code 中输入 /status 核对。',
       boundary: '如果账号已显示停用，请先登录 claude.ai/restricted 导出对话资料，再查看申诉或 Apple 退款方案。',
       tech: 'account_state=unknown · billing_source=unknown',
-      links: [
-        { text: '账号申诉指南 →', url: '/appeal/', ext: false },
-        { text: 'Apple 内购退款 →', url: '/apple-refund/', ext: false }
-      ]
+      links: [{ text: '账号申诉指南 →', url: '/appeal/', ext: false }, { text: 'Apple 内购退款 →', url: '/apple-refund/', ext: false }]
     };
 
-    return [statusRow, connRow, browserRow, netRow, localRow, accountRow];
+    return [statusRow, connRow, netRow, browserRow, localRow, accountRow];
   }
 
   function renderResultView(rows, hardError) {
     var warnRows = rows.filter(function (r) { return r.state === 'warn'; });
 
+    if (rescanBtn) rescanBtn.hidden = false;
+    if (reportBar) reportBar.hidden = false;
+
+    if (hardError) {
+      setSheetHeaderState('warn', '连接接口失败');
+    } else if (warnRows.length > 0) {
+      setSheetHeaderState('warn', warnRows.length + ' 项需要确认');
+    } else {
+      setSheetHeaderState('ok', '浏览器环境正常');
+    }
+
     if (conclBox && conclTitle && conclDesc && conclActionBtn && conclIcon) {
+      conclBox.hidden = false;
       conclBox.className = 'result-conclusion';
       if (hardError) {
         conclBox.classList.add('is-warn');
-        conclIcon.innerHTML = svgIcon('warn');
+        conclIcon.innerHTML = svgStateIcon('warn');
         conclTitle.textContent = '当前网络连接检测接口失败';
         conclDesc.textContent = '浏览器未能连上官方状态和网络检测接口，建议检查代理后重试或改用本机命令排查。';
         conclActionBtn.textContent = '重试检测';
         conclActionBtn.onclick = function () { runOnlineDiagnostic(); };
       } else if (warnRows.length > 0) {
         conclBox.classList.add('is-warn');
-        conclIcon.innerHTML = svgIcon('warn');
+        conclIcon.innerHTML = svgStateIcon('warn');
         conclTitle.textContent = '发现 ' + warnRows.length + ' 项需要进一步确认的问题';
         conclDesc.textContent = '建议优先展开下方标注项查看具体处理建议，或生成脱敏报告交给 AI 继续排查。';
         conclActionBtn.textContent = '查看处理建议';
         conclActionBtn.onclick = function () {
-          var firstWarn = resultRowsEl && resultRowsEl.querySelector('.result-row[data-state="warn"]');
+          var firstWarn = resultRowsEl && resultRowsEl.querySelector('.check-row[data-state="warn"]');
           if (firstWarn) {
             firstWarn.open = true;
             firstWarn.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -652,7 +709,7 @@
         };
       } else {
         conclBox.classList.add('is-ok');
-        conclIcon.innerHTML = svgIcon('ok');
+        conclIcon.innerHTML = svgStateIcon('ok');
         conclTitle.textContent = '当前浏览器未发现明显连接异常';
         conclDesc.textContent = '如果 Claude Code 仍然无法登录或报 403，问题通常在本机配置，建议继续检查本机终端。';
         conclActionBtn.textContent = '继续本机检测';
@@ -661,24 +718,32 @@
     }
 
     if (resultRowsEl) {
+      var firstWarnIdx = rows.findIndex(function (x) { return x.state === 'warn'; });
       resultRowsEl.innerHTML = rows.map(function (r, idx) {
         var linksHtml = (r.links || []).map(function (lk) {
+          if (lk.openLocal) {
+            return '<button type="button" data-open-local>' + escapeHtml(lk.text) + '</button>';
+          }
           return '<a href="' + escapeHtml(lk.url) + '"' + (lk.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + escapeHtml(lk.text) + '</a>';
         }).join('');
-        var openAttr = (r.state === 'warn' && idx === rows.findIndex(function (x) { return x.state === 'warn'; })) ? ' open' : '';
+        var openAttr = (r.state === 'warn' && idx === firstWarnIdx) ? ' open' : '';
         return (
-          '<details class="result-row" data-state="' + r.state + '"' + openAttr + '>' +
-            '<summary>' +
-              '<span class="result-row-left">' +
-                '<span class="state-ic is-' + r.state + '" aria-hidden="true">' + svgIcon(r.state) + '</span>' +
+          '<details class="check-row" data-row="' + r.key + '" data-state="' + r.state + '"' + openAttr + '>' +
+            '<summary class="check-summary">' +
+              '<span class="check-name">' +
+                '<span class="check-ic" aria-hidden="true">' + (ROW_ICONS[r.key] || '') + '</span>' +
                 '<span>' + escapeHtml(r.title) + '</span>' +
               '</span>' +
-              '<span class="result-row-right">' +
-                '<span class="result-val is-' + r.state + '">' + escapeHtml(r.badge) + '</span>' +
+              '<span class="check-mid">' + escapeHtml(r.shortMid) + '</span>' +
+              '<span class="check-right">' +
+                '<span class="state-pill is-' + r.state + '">' +
+                  '<span class="state-circle is-' + r.state + '" aria-hidden="true">' + svgStateIcon(r.state) + '</span>' +
+                  '<span>' + escapeHtml(r.badge) + '</span>' +
+                '</span>' +
                 '<svg class="row-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
               '</span>' +
             '</summary>' +
-            '<div class="result-detail">' +
+            '<div class="check-detail">' +
               '<div class="detail-kv"><span class="detail-k">检测了什么</span><span>' + escapeHtml(r.what) + '</span></div>' +
               '<div class="detail-kv"><span class="detail-k">当前说明</span><span>' + escapeHtml(r.why) + '</span></div>' +
               '<div class="detail-kv"><span class="detail-k">下一步建议</span><span>' + escapeHtml(r.next) + '</span></div>' +
@@ -707,7 +772,7 @@
   var reportConfirmCopy = document.getElementById('report-confirm-copy');
   var sampleRunReal = document.getElementById('sample-run-real');
 
-  var currentDialogMode = 'ai'; // 'ai' | 'group' | 'sample'
+  var currentDialogMode = 'ai';
 
   function stateSymbol(state) {
     if (state === 'ok') return '[正常]';
@@ -755,8 +820,8 @@
       '【Claude 求助环境摘要】（网页在线检测）',
       '- 现象：' + symptom,
       '- 结果：' + okN + ' 正常 / ' + warnN + ' 需确认 / ' + unkN + ' 网页端未知',
-      '- 官方状态：' + rows[0].badge + ' | 网络延迟：' + rows[1].badge + ' | 浏览器：' + rows[2].badge,
-      '- 网络配置：' + rows[3].badge + (warnSummary.length ? '（待确认：' + warnSummary.join('、') + '）' : ''),
+      '- 官方状态：' + rows[0].badge + ' | 网络延迟：' + rows[1].badge + ' | 浏览器：' + rows[3].badge,
+      '- 网络配置：' + rows[2].badge + (warnSummary.length ? '（待确认：' + warnSummary.join('、') + '）' : ''),
       '- 说明：已过滤完整 IP 与账号信息；终端环境变量与账号/账单状态需另外核对。'
     ];
     return glines.join('\n');
@@ -777,9 +842,9 @@
         '【分项事实（敏感信息已过滤）】',
         '- [正常] 官方服务状态（正常）：Claude 网页、API 与认证组件当前均正常运转。',
         '- [正常] 网络连接（218ms）：HTTPS 请求正常建立，往返延迟 218ms。',
+        '- [需确认] 网络出口与协议（需要确认）：网络出口属云主机类组织，新开号较易遇到额外核验。',
         '- [正常] 浏览器环境（正常）：原生浏览器运行特征正常。',
-        '- [需确认] 网络配置（需要确认）：网络出口属云主机类组织，新开号较易遇到额外核验。',
-        '- [未知] Claude Code 配置（需要本机检测）：网页无法读取本机终端变量与 settings.json。',
+        '- [未知] Claude Code 配置（需本机检测）：网页无法读取本机终端变量与 settings.json。',
         '- [未知] 账号及账单状态（无法判断）：需登录 claude.ai 或在终端 /status 亲自核对。'
       ].join('\n');
       return;
@@ -834,7 +899,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     All-Guides Drawer Toggle & Global Dialog Close / Escape
+     All-Guides Drawer Toggle & Dialog Close / Escape
   -------------------------------------------------------------------------- */
   var allGuidesToggle = document.getElementById('all-guides-toggle');
   var allGuidesDrawer = document.getElementById('all-guides-drawer');
@@ -887,7 +952,7 @@
       : searchIndex.slice(0, 7);
 
     if (!matches.length) {
-      searchResults.innerHTML = '<p style="color:#64748B;font-size:13.5px;margin:8px 0;">未找到直接匹配内容，可尝试搜索：403、KYC、退款、环境变量、清理命令。</p>';
+      searchResults.innerHTML = '<p style="color:#57524C;font-size:13.5px;margin:8px 0;">未找到直接匹配内容，可尝试搜索：403、KYC、退款、环境变量、清理命令。</p>';
       return;
     }
 
@@ -964,13 +1029,13 @@
               '<button class="dlg-close" type="button" data-dialog-close aria-label="关闭弹窗">×</button>' +
             '</div>' +
             '<div class="dlg-body">' +
-              '<p style="margin:0;font-size:13.5px;color:#334155;line-height:1.6;">站内诊断工具与指南均免费开源。如需联系维护者反馈问题或交流方案，可加微信 <strong>' + wxId + '</strong>（自助选购见 86ai.net）。</p>' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #E5E7EB;border-radius:10px;background:#F8F9FB;">' +
-                '<span style="font-family:var(--mono);font-size:20px;font-weight:800;color:#111827;">' + wxId + '</span>' +
+              '<p style="margin:0;font-size:13.5px;color:#383430;line-height:1.6;">站内诊断工具与指南均免费开源。如需联系维护者反馈问题或交流方案，可加微信 <strong>' + wxId + '</strong>（自助选购见 86ai.net）。</p>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #E5E0D5;border-radius:10px;background:#FAF8F5;">' +
+                '<span style="font-family:var(--mono);font-size:20px;font-weight:800;color:#1B1917;">' + wxId + '</span>' +
                 '<button class="btn btn-primary btn-sm" type="button" id="wx-copy-btn">复制微信号</button>' +
               '</div>' +
               '<div style="text-align:center;">' +
-                '<img src="/assets/wechat-qr.jpg?v=1.0" alt="作者微信二维码" loading="lazy" style="width:176px;height:auto;border-radius:8px;border:1px solid #E5E7EB;" />' +
+                '<img src="/assets/wechat-qr.jpg?v=1.0" alt="作者微信二维码" loading="lazy" style="width:176px;height:auto;border-radius:8px;border:1px solid #E5E0D5;" />' +
               '</div>' +
             '</div>' +
             '<div class="dlg-foot">' +
