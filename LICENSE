@@ -1,5 +1,5 @@
 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
-& MIT License (for diagnostic scripts under skills/claudesos/scripts/)
+& MIT License (for diagnostic scripts under skills/claudesos/scripts/ and lite/)
 
 1. Documentation & Guides (`docs/` and HTML articles on https://claudesos.com)
 Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
@@ -16,7 +16,7 @@ Under the following terms:
 - ShareAlike: If you remix, transform, or build upon the material, you must distribute
   your contributions under the same license as the original.
 
-2. Read-only Diagnostic Scripts (`skills/claudesos/scripts/diagnose.py`)
+2. Read-only Diagnostic Scripts & ClaudeSOS Lite (`skills/claudesos/scripts/diagnose.py`, `lite/`)
 Licensed under the MIT License:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClaudeSOS Lite · 轻量隔离向导</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F9FAFB;
+    --surface-2: #F3F4F6;
+    --border: #E5E7EB;
+    --border-strong: #111827;
+    --text: #111827;
+    --text-2: #4B5563;
+    --muted: #6B7280;
+    --blue: #2563EB;
+    --blue-bg: #EFF6FF;
+    --green: #16A34A;
+    --green-bg: #F0FDF4;
+    --amber: #D97706;
+    --amber-bg: #FFFBEB;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .topbar {
+    height: 58px;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-box {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: #0d1021; object-fit: cover; display: block;
+    border: 1px solid rgba(17,24,39,0.12);
+  }
+  .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+  .brand-tag {
+    font-size: 12px; color: var(--muted); padding-left: 8px;
+    border-left: 1px solid var(--border);
+  }
+  .top-nav { display: flex; align-items: center; gap: 8px; }
+  .nav-pill {
+    padding: 6px 13px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--text-2);
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.14s;
+  }
+  .nav-pill:hover { background: var(--surface-2); color: var(--text); }
+  .nav-pill.active { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+  .vm-pill {
+    font-size: 12px; font-weight: 600; color: var(--green);
+    background: var(--green-bg); border: 1px solid #BBF7D0;
+    padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* Page container */
+  .container { max-width: 860px; margin: 0 auto; padding: 34px 24px 64px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Stepper */
+  .stepper {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin-bottom: 34px;
+  }
+  .step-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .step-item.active { color: var(--text); }
+  .step-item.active .step-num { background: #111827; border-color: #111827; color: #FFFFFF; }
+  .step-item.done .step-num { background: var(--green-bg); border-color: #86EFAC; color: var(--green); }
+  .step-sep { width: 28px; height: 1px; background: var(--border); }
+
+  /* Sub-stepper inside step 2 */
+  .sub-stepper {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .sub-step { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .sub-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #E5E7EB; color: #4B5563; display: grid; place-items: center; font-size: 11px; font-weight: 700;
+  }
+  .sub-step.active .sub-dot { background: #111827; color: #FFF; }
+  .sub-step.done .sub-dot { background: var(--green); color: #FFF; }
+  .sub-title { font-weight: 600; color: var(--text); }
+  .sub-meta { font-size: 11.5px; color: var(--muted); }
+
+  /* Typography */
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 8px; }
+  .lead { font-size: 14px; color: var(--text-2); line-height: 1.65; margin-bottom: 26px; }
+  .sec-label { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .sec-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+
+  /* Cards & Inputs */
+  .box {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    background: #FFFFFF; margin-bottom: 16px;
+  }
+  .box.soft { background: var(--surface); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  input, select {
+    width: 100%; height: 40px; padding: 0 12px; border-radius: 9px;
+    border: 1px solid var(--border); background: #FFFFFF;
+    color: var(--text); font-size: 13.5px; font-family: inherit;
+    transition: border-color 0.14s;
+  }
+  input[type="checkbox"] { width: 16px; height: 16px; padding: 0; accent-color: #DC2626; cursor: pointer; flex-shrink: 0; }
+  input:focus, select:focus { outline: none; border-color: #111827; }
+  label.lbl { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+
+  /* Buttons */
+  .btn {
+    height: 38px; padding: 0 16px; border-radius: 9px;
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: all 0.14s; text-decoration: none;
+  }
+  .btn:hover { background: var(--surface); border-color: #D1D5DB; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
+  .btn-dark { background: #111827; border-color: #111827; color: #FFFFFF; }
+  .btn-dark:hover { background: #1F2937; border-color: #1F2937; }
+  .btn-dark:disabled { background: #D1D5DB; border-color: #D1D5DB; color: #FFFFFF; cursor: not-allowed; }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 12px; border-radius: 7px; }
+  .btn-danger { color: var(--red); border-color: #FECACA; background: #FFF; }
+  .btn-danger:hover { background: var(--red-bg); }
+
+  /* Connection Mode Cards (Like Cage) */
+  .mode-card {
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 16px;
+    cursor: pointer; background: #FFFFFF; transition: all 0.14s; position: relative;
+  }
+  .mode-card:hover { border-color: #9CA3AF; }
+  .mode-card.active { border-color: #111827; box-shadow: 0 0 0 1px #111827; }
+  .mode-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .mode-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .rec-tag {
+    font-size: 11px; font-weight: 600; color: var(--blue); background: var(--blue-bg);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .radio-dot {
+    width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #D1D5DB;
+    display: grid; place-items: center;
+  }
+  .mode-card.active .radio-dot { border-color: #111827; background: #111827; }
+  .mode-card.active .radio-dot::after { content: "✓"; color: #FFF; font-size: 11px; font-weight: 800; }
+
+  .chain-diagram {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 9px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--text-2); margin-bottom: 10px;
+  }
+  .chain-chip {
+    padding: 2px 8px; border-radius: 6px; background: #FFFFFF; border: 1px solid var(--border);
+    font-weight: 600; color: var(--text);
+  }
+  .chain-chip.dark { background: #111827; border-color: #111827; color: #FFF; }
+  .mode-foot { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* Clash Import Rows */
+  .clash-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 15px; border: 1px solid var(--border); border-radius: 10px;
+    background: #FFFFFF; margin-bottom: 8px;
+  }
+  .clash-row.selected { border-color: #111827; background: var(--surface); }
+  .clash-title { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
+  .clash-sub { font-size: 12px; color: var(--muted); }
+
+  /* Import method cards */
+  .import-tile {
+    padding: 13px 14px; border: 1px solid var(--border); border-radius: 10px;
+    background: #FFFFFF; cursor: pointer; transition: 0.14s;
+  }
+  .import-tile:hover { border-color: #9CA3AF; }
+  .import-tile.active { border-color: #111827; background: var(--surface); }
+  .import-tile-t { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .import-tile-d { font-size: 11.5px; color: var(--muted); }
+
+  /* Node picker list */
+  .node-list {
+    max-height: 230px; overflow-y: auto; border: 1px solid var(--border);
+    border-radius: 10px; background: #FFFFFF;
+  }
+  .node-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 13px; border-bottom: 1px solid var(--border);
+    font-size: 13px; cursor: pointer;
+  }
+  .node-item:last-child { border-bottom: none; }
+  .node-item:hover { background: var(--surface); }
+  .node-item.active { background: #111827; color: #FFFFFF; }
+  .node-type {
+    font-family: "Consolas", monospace; font-size: 11px; padding: 2px 7px;
+    border-radius: 5px; background: var(--surface-2); color: var(--text-2);
+  }
+  .node-item.active .node-type { background: rgba(255,255,255,0.18); color: #FFF; }
+
+  /* Status badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .b-green { background: var(--green-bg); color: var(--green); border: 1px solid #BBF7D0; }
+  .b-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #FDE68A; }
+  .b-red { background: var(--red-bg); color: var(--red); border: 1px solid #FECACA; }
+  .b-gray { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+
+  /* Footer bar */
+  .wiz-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 20px; margin-top: 20px; border-top: 1px solid var(--border);
+  }
+  .link-muted { font-size: 12.5px; color: var(--blue); cursor: pointer; text-decoration: none; font-weight: 600; }
+
+  /* Accordion */
+  details.acc {
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    padding: 11px 15px; margin-bottom: 14px;
+  }
+  details.acc summary { font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-2); }
+
+  /* Gate checklist */
+  .gate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+  .gate-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 13px; border: 1px solid var(--border); border-radius: 9px; background: #FFFFFF;
+    font-size: 12.5px;
+  }
+  .ip-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+  .ip-kpi {
+    padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .ip-kpi-k { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .ip-kpi-v { font-size: 15px; font-weight: 700; font-family: "Consolas", "Microsoft YaHei", sans-serif; }
+
+  pre.codebox {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 15px; font-family: "Consolas", monospace; font-size: 12px; color: var(--text);
+    white-space: pre-wrap; word-break: break-all; line-height: 1.55;
+  }
+
+  .toast {
+    position: fixed; right: 24px; bottom: 24px; z-index: 99;
+    padding: 10px 16px; border-radius: 9px; background: #111827; color: #FFFFFF;
+    font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.18); display: none;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo-box" src="/logo.png" alt="ClaudeSOS" />
+      <div class="brand-name">ClaudeSOS Lite</div>
+      <div class="brand-tag">零虚拟机轻量防漏工作台</div>
+    </div>
+    <div class="top-nav">
+      <span class="vm-pill">VM 内存: 0 MB</span>
+      <button class="nav-pill active" id="navWizard" onclick="showView('wizard', this)">新建 / 配置向导</button>
+      <button class="nav-pill" id="navAccounts" onclick="showView('accounts', this)">多账号工作台 (<span id="pfCount">0</span>)</button>
+      <button class="nav-pill" id="navRescue" onclick="showView('rescue', this)">IP 体检 &amp; 申诉退费</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: 1-2-3 WIZARD ==================== -->
+    <section class="view active" id="view-wizard">
+      <div class="stepper">
+        <div class="step-item active" id="st1" onclick="goStep(1)"><span class="step-num">1</span><span>环境与目录</span></div>
+        <div class="step-sep"></div>
+        <div class="step-item" id="st2" onclick="goStep(2)"><span class="step-num">2</span><span>网络代理</span></div>
+        <div class="step-sep"></div>
+        <div class="step-item" id="st3" onclick="goStep(3)"><span class="step-num">3</span><span>检查与启动</span></div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="step-1">
+        <h1>为 Claude 准备轻量隔离环境</h1>
+        <p class="lead">无需下载重型 Debian 虚拟机，本机直接创建独立的浏览器 Cookie 沙盒与终端配置目录。不串号、不占虚拟机内存、不修改你本机全局软件配置。</p>
+
+        <div class="box">
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div>
+              <label class="lbl">环境名称（用来区分不同账号）</label>
+              <input id="wName" placeholder="例如：Claude-Pro-主力" value="Claude-Pro-主力" />
+            </div>
+            <div>
+              <label class="lbl">账号档位</label>
+              <select id="wPlan">
+                <option value="Claude Pro">Claude Pro ($20)</option>
+                <option value="Claude Max 5x">Claude Max (5x)</option>
+                <option value="Claude Ultra 20x">Claude Ultra (20x)</option>
+                <option value="ChatGPT / Codex">ChatGPT / Codex</option>
+                <option value="Google Antigravity">Google Antigravity</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="lbl">隔离存储根目录（仅占几十 MB 缓存）</label>
+              <input id="wBaseDir" readonly style="background:var(--surface); color:var(--muted);" value="加载中..." />
+            </div>
+            <div>
+              <label class="lbl">绑定本地项目目录（可选，方便开隔离终端直接写代码）</label>
+              <input id="wProject" placeholder="例如：D:\Projects\my-app（可留空）" />
+            </div>
+          </div>
+        </div>
+
+        <details class="acc">
+          <summary>本机环境预检状态（点击展开查看 IPv6 / TUN / 环境变量 / 宿主机清理）</summary>
+          <div id="hostMetaLine" class="sec-desc" style="margin:10px 0 8px;">正在检测系统与环境...</div>
+          <div id="hostDiagList" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;"></div>
+          <div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:#FFF;border:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:12px;color:var(--text-2);line-height:1.5;">
+              <strong>说明：</strong>每个隔离容器默认使用独立目录（不混用宿主机缓存）。若你之前在本机跑过 Claude 报 403/串号，可先点右侧安全备份至桌面后再清理残余缓存与用户级 <code>ANTHROPIC_*</code> 变量。
+            </div>
+            <button class="btn btn-sm" id="btnHostCleanup" onclick="runHostCleanup()">🧹 备份并清理本机残余缓存</button>
+          </div>
+        </details>
+
+        <div class="wiz-footer">
+          <span class="link-muted" onclick="showView('accounts', document.getElementById('navAccounts'))">已有容器？直接进入工作台 →</span>
+          <button class="btn btn-dark" onclick="goStep(2)">下一步：配置代理 →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="step-2" style="display:none;">
+        <h1>配置独立网络出口</h1>
+        <p class="lead">只会给这一个隔离容器单独绑定出口（断开即熔断断网，绝不回退走你本机直连），不影响电脑上其他软件和微信、网银。</p>
+
+        <div class="sub-stepper">
+          <div class="sub-step active" id="sub1">
+            <span class="sub-dot">1</span>
+            <div><div class="sub-title">导入节点</div><div class="sub-meta" id="sub1Meta">待选择来源</div></div>
+          </div>
+          <div class="step-sep"></div>
+          <div class="sub-step" id="sub2">
+            <span class="sub-dot">2</span>
+            <div><div class="sub-title">选择出口链路</div><div class="sub-meta" id="sub2Meta">待选择</div></div>
+          </div>
+          <div class="step-sep"></div>
+          <div class="sub-step" id="sub3">
+            <span class="sub-dot">3</span>
+            <div><div class="sub-title">测速并应用</div><div class="sub-meta" id="sub3Meta">待检测 IPPure</div></div>
+          </div>
+        </div>
+
+        <!-- Mode chooser -->
+        <div class="sec-label">选择你的代理连接方式</div>
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="mode-card active" id="modeSingle" onclick="selectMode('node')">
+            <div class="mode-head">
+              <div class="mode-title">单节点直连</div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="chain-diagram">
+              <span class="chain-chip">隔离环境</span><span>→</span>
+              <span class="chain-chip dark">出口节点</span><span>→</span>
+              <span class="chain-chip">Claude / 目标站</span>
+            </div>
+            <div class="mode-foot">本机可直接连通的海外节点（或直接复用 Clash 端口），选 1 个即可。</div>
+          </div>
+
+          <div class="mode-card" id="modeChain" onclick="selectMode('chain')">
+            <div class="mode-head">
+              <div class="mode-title">中转代理 + 出口节点 <span class="rec-tag">住宅 IP 推荐</span></div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="chain-diagram">
+              <span class="chain-chip">隔离环境</span><span>→</span>
+              <span class="chain-chip dark">中转代理</span><span>→</span>
+              <span class="chain-chip dark">住宅出口</span><span>→</span>
+              <span class="chain-chip">目标站</span>
+            </div>
+            <div class="mode-foot">第 1 跳选高稳中转线路，第 2 跳锁定固定住宅出口，目标站只看到住宅 IP。</div>
+          </div>
+        </div>
+
+        <!-- Auto-detected Clash Verge Rev configs -->
+        <div class="sec-label">
+          <span>从已有代理软件导入节点</span>
+          <button class="btn btn-sm" onclick="loadClashSources()">↻ 重新检测</button>
+        </div>
+        <p class="sec-desc">自动发现电脑里保存的 Clash Verge Rev 订阅与节点，仅读取节点名与协议做独立隔离运行，不修改原软件配置。</p>
+        <div id="mihomoInstallBanner" class="box" style="display:none;background:var(--amber-bg);border-color:#FDE68A;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:12.5px;color:#92400E;">
+              <strong>⚠️ 本机未检测到 mihomo / Clash Verge 核心：</strong>单节点 / 双跳链路隔离需要轻量代理核心。若本机没有，点右侧按钮一键下载官方内核到 <code>~/.claudesos-lite/bin</code>。
+            </div>
+            <button class="btn btn-sm btn-dark" id="btnInstallMihomo" onclick="installMihomo()">⬇️ 一键安装官方 mihomo 核心</button>
+          </div>
+        </div>
+        <div id="clashSourcesBox" style="margin-bottom:18px;">
+          <div class="box soft"><span class="sec-desc">正在扫描本机 Clash Verge Rev 配置...</span></div>
+        </div>
+
+        <!-- Import Method Switcher -->
+        <div class="sec-label">或选择其他本地入口</div>
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="import-tile active" id="tileClash" onclick="pickInputTab('clash')">
+            <div class="import-tile-t">已导入的 Clash 节点</div>
+            <div class="import-tile-d">直接挑选节点或串联家宽</div>
+          </div>
+          <div class="import-tile" id="tilePort" onclick="pickInputTab('port')">
+            <div class="import-tile-t">绑定本机已有代理端口</div>
+            <div class="import-tile-d">例如 Clash 的 7897 / 7890</div>
+          </div>
+          <div class="import-tile" id="tileManual" onclick="pickInputTab('manual')">
+            <div class="import-tile-t">手动输入住宅 SOCKS5 / HTTP</div>
+            <div class="import-tile-d">socks5://user:pass@ip:port</div>
+          </div>
+        </div>
+
+        <!-- Node Picker Area -->
+        <div class="box soft" id="pickerArea">
+          <div id="panel-clash">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <input id="nodeSearch" placeholder="筛选节点名，例如：美国、住宅、香港、JP..." oninput="renderNodeLists()" />
+            </div>
+            <div id="singlePickerWrap">
+              <label class="lbl">选择出口节点（点击即选中）：</label>
+              <div class="node-list" id="singleNodeList"></div>
+            </div>
+            <div id="chainPickerWrap" style="display:none;">
+              <div class="grid-2">
+                <div>
+                  <label class="lbl">第 1 跳：选择中转节点（香港/美西优化线）</label>
+                  <div class="node-list" id="transitNodeList"></div>
+                </div>
+                <div>
+                  <label class="lbl">第 2 跳：选择住宅出口节点（或下方手填 SOCKS5）</label>
+                  <div class="node-list" id="exitNodeList"></div>
+                  <input id="chainManualExit" style="margin-top:8px;" placeholder="或直接填独立住宅出口：socks5://user:pass@ip:port" oninput="updateSelectionLabels()" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-port" style="display:none;">
+            <label class="lbl">填写本机已监听的 HTTP / SOCKS5 代理端口（Fail-Closed 绑定）</label>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <input id="portInput" value="http://127.0.0.1:7897" placeholder="http://127.0.0.1:7897" />
+              <div id="portQuickBtns" style="display:flex;gap:6px;"></div>
+            </div>
+          </div>
+
+          <div id="panel-manual" style="display:none;">
+            <label class="lbl">手动代理节点（支持 HTTP / SOCKS5 账号密码格式）</label>
+            <input id="manualInput" placeholder="socks5://username:password@1.2.3.4:1080" />
+          </div>
+        </div>
+
+        <details class="acc">
+          <summary>高级：加密 DNS 与浏览器防漏设置（已默认开启）</summary>
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <label class="lbl">内置隔离代理加密 DNS</label>
+              <select id="wDns">
+                <option value="1.1.1.1">1.1.1.1 (Cloudflare)</option>
+                <option value="8.8.8.8">8.8.8.8 (Google DNS)</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">浏览器启动内核 &amp; 默认检测页</label>
+              <div class="grid-2">
+                <select id="wBrowser">
+                  <option value="auto">自动 (Chrome优先)</option>
+                  <option value="chrome">Chrome</option>
+                  <option value="edge">Edge</option>
+                </select>
+                <select id="wStartUrl">
+                  <option value="https://claude.ai/">claude.ai</option>
+                  <option value="https://claudesos.com/">claudesos.com (3秒体检)</option>
+                  <option value="https://ippure.com/">ippure.com</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="wiz-footer">
+          <button class="btn" onclick="goStep(1)">← 上一步</button>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <span class="sec-desc" style="margin:0;" id="readyHint">选择节点或端口即可应用并测速</span>
+            <button class="btn btn-dark" id="btnApply" onclick="applyAndCheck()">应用代理并跑 10 项实测体检 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="step-3" style="display:none;">
+        <h1 id="s3Title">多库交叉与宿主机实测结果</h1>
+        <p class="lead">已对<b>出口 IP（IPPure / ip-api / ipinfo / CF 边缘）</b>与<b>宿主机真实污染情况</b>做交叉检查；轻量方案不掩盖风险。</p>
+
+        <div class="box" id="s3IpCard">
+          <div class="sec-desc">请先在第二步点击「应用代理并跑 10 项实测体检」。</div>
+        </div>
+
+        <div class="box" id="s3HostWarnBanner" style="display:none;background:var(--amber-bg);border-color:#FDE68A;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:12.5px;color:#92400E;line-height:1.55;">
+              <strong>⚠️ 宿主机仍有旧号污染：</strong><span id="s3HostWarnText">宿主机存在冲突环境变量或历史缓存。不清理的话，你从普通终端 / IDE / 桌面端打开仍可能串号。</span>
+            </div>
+            <button class="btn btn-sm btn-dark" onclick="runHostCleanup(true)">🧹 备份到桌面并清理宿主机</button>
+          </div>
+        </div>
+
+        <div class="box" id="s3TzBanner" style="display:none;background:var(--amber-bg);border-color:#FDE68A;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:12.5px;color:#92400E;line-height:1.55;">
+              <strong>⚠️ 时区未对齐：</strong><span id="s3TzText">本机系统时区与出口 IP 不一致，可能被风控识别时区漂移。</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-dark" id="btnSwitchTz" onclick="switchTzToExit()">🕒 一键临时切为出口时区</button>
+              <button class="btn btn-sm" id="btnResetTz" onclick="resetTz()">🔄 恢复北京时间</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="box" id="s3DirtyIpTip" style="display:none;background:var(--red-bg);border-color:#FECACA;">
+          <div style="font-size:12.5px;color:#991B1B;line-height:1.65;">
+            <strong>💡 节点风险提示：</strong>当前出口为非住宅/机房 IP 或 IPPure 欺诈分偏高（常见于机场共享出口）。建议在第二步选「双跳链路隔离」，第 2 跳绑定独享美国家宽 SOCKS5 节点；详细家宽选型与多库交叉检测指南可查看
+            <a href="https://claudesos.com/ip/" target="_blank" style="color:var(--blue);font-weight:600;">claudesos.com/ip</a> 与 <a href="https://claudesos.com/ip-check/" target="_blank" style="color:var(--blue);font-weight:600;">claudesos.com/ip-check</a>。
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="sec-label">
+            <span>10 项严格防漏与宿主机实测清单</span>
+            <span id="s3GateSummary" class="badge b-gray">待检查</span>
+          </div>
+          <div class="gate-grid" id="s3GateGrid"></div>
+        </div>
+
+        <div class="box" id="s3BlockNotice" style="display:none;background:var(--red-bg);border-color:#FCA5A5;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:12.5px;color:#991B1B;line-height:1.6;">
+              <strong>⛔ 已触发高危阻断保护：</strong>检测到阻断项（节点不通、机房/Proxy 属性高危、IPv6 泄漏或地区不支持），默认锁定「启动浏览器 / 隔离终端 / 生成桌面快捷方式」，建议先回第二步更换干净节点。
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#7F1D1D;cursor:pointer;">
+              <input type="checkbox" id="s3OverrideChk" onchange="toggleBlockOverride()" />
+              <span>我已确认高危风险，仍强行解锁</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="wiz-footer">
+          <button class="btn" onclick="goStep(2)">← 返回换节点</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn" id="s3VerifyBtn" onclick="launchBrowser(currentPid, true)">🧪 浏览器内实测自检</button>
+            <button class="btn" id="s3BatBtn" onclick="exportBat(currentPid)">🖥️ 生成桌面快捷方式</button>
+            <button class="btn" id="s3CliBtn" onclick="launchCli(currentPid)">💻 打开隔离终端</button>
+            <button class="btn btn-dark" id="s3BrowserBtn" onclick="launchBrowser(currentPid, false)">🚀 启动隔离浏览器</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MULTI-ACCOUNT WORKBENCH ==================== -->
+    <section class="view" id="view-accounts">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+          <h1>多账号轻量工作台</h1>
+          <p class="lead" style="margin-bottom:0;">每个容器拥有独立 Chrome Cookie 目录、独立代理端口（Fail-Closed）与独立 CLI 配置目录。</p>
+        </div>
+        <button class="btn btn-dark" onclick="startNewWizard()">+ 新建隔离环境</button>
+      </div>
+      <div id="accountsList"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: IP CHECK & RESCUE ==================== -->
+    <section class="view" id="view-rescue">
+      <h1>快速 IP 测速 &amp; 申诉退费工具</h1>
+      <p class="lead">随时对比当前代理端口与直连出口的真实 IPPure 欺诈分与住宅属性；遭遇误封时按标准流程止损。</p>
+
+      <div class="box">
+        <div class="sec-label">多源 IP 实时测速（IPPure + ipinfo + claudesos）</div>
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <input id="quickIpProxy" style="max-width:290px;" placeholder="留空测默认/TUN，或填端口如 7897" />
+          <button class="btn btn-dark" id="btnQuickIp" onclick="runQuickIp(false)">🔍 测默认 / 指定代理</button>
+          <button class="btn" onclick="runQuickIp(true)">📡 测绕过代理直连出口</button>
+        </div>
+        <div id="quickIpResult"><div class="sec-desc">点击上方按钮立即实测当前出口 IPPure 欺诈分与住宅属性。</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+          <a class="btn btn-sm" href="https://ippure.com/" target="_blank">IPPure 官网</a>
+          <a class="btn btn-sm" href="https://www.ipqualityscore.com/free-ip-lookup-proxy-vpn-test" target="_blank">IPQS 权威检测</a>
+          <a class="btn btn-sm" href="https://scamalytics.com/ip" target="_blank">Scamalytics</a>
+          <a class="btn btn-sm" href="https://trustip.org/" target="_blank">TrustIP</a>
+          <a class="btn btn-sm" href="https://browserleaks.com/webrtc" target="_blank">BrowserLeaks</a>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="sec-label">Account Disabled 英文申诉模板</div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input id="apEmail" placeholder="被封账号邮箱 name@gmail.com" oninput="buildAppeal()" />
+          <select id="apPlan" onchange="buildAppeal()">
+            <option>Claude Pro</option><option>Claude Max</option><option>Claude Ultra</option>
+          </select>
+        </div>
+        <pre class="codebox" id="apOutput"></pre>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-dark btn-sm" onclick="copyText(document.getElementById('apOutput').textContent)">复制英文申诉信</button>
+          <button class="btn btn-sm" onclick="copyText('My third-party service account inside the app was disabled right after subscribing, so I cannot access any paid features.')">复制 Apple 退费 Appeal 补充句</button>
+        </div>
+      </div>
+
+      <div class="box soft">
+        <div class="sec-label">诚实边界与省心直达</div>
+        <div class="sec-desc" style="margin-bottom:0;line-height:1.8;">
+          • <strong>边界声明</strong>：本地工具只负责防泄露与多号防串环境，不能替代平台风控，不承诺绝对不封号。<br/>
+          • <strong>真零税州邮编</strong>：OR (Portland 97209) ｜ DE (Wilmington 19801) ｜ NH (Manchester 03101)，慎首选 AK。<br/>
+          • <strong>苹果内购兜底</strong>：被误封后先去 <code>claude.ai/restricted</code> 导对话 → 发 1 次申诉 → 3–5 日无果去 <code>reportaproblem.apple.com</code> 退款。<br/>
+          • <strong>线上文档 &amp; 工具站</strong>：环境自检、封号申诉与 Apple 退费指南详见 <a href="https://claudesos.com/" target="_blank" style="color:var(--blue);font-weight:600;">claudesos.com</a>，开源仓库见 <a href="https://github.com/jianhong180-netizen/claudesos" target="_blank" style="color:var(--blue);font-weight:600;">github.com/jianhong180-netizen/claudesos</a>。
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+<script>
+  const cleanMd = (s) => String(s || '').replace(/`([^`]+)`/g, '<code>$1</code>');
+  let clashSources = [];
+  let activeSourceId = null;
+  let proxyMode = 'node'; // 'node' | 'chain'
+  let inputTab = 'clash'; // 'clash' | 'port' | 'manual'
+  let selectedSingleUid = '';
+  let selectedTransitUid = '';
+  let selectedExitUid = '';
+  let currentPid = '';
+  let revealIp = false;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(window.__tt);
+    window.__tt = setTimeout(() => t.style.display = 'none', 2500);
+  }
+
+  async function copyText(txt) {
+    try { await navigator.clipboard.writeText(txt); showToast('已复制到剪贴板'); }
+    catch { showToast('复制失败'); }
+  }
+
+  function showView(id, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (id === 'accounts') loadProfiles();
+  }
+
+  function goStep(n) {
+    [1, 2, 3].forEach(i => {
+      document.getElementById('step-' + i).style.display = i === n ? 'block' : 'none';
+      const st = document.getElementById('st' + i);
+      st.classList.remove('active', 'done');
+      if (i === n) st.classList.add('active');
+      else if (i < n) st.classList.add('done');
+    });
+  }
+
+  function startNewWizard() {
+    currentPid = '';
+    showView('wizard', document.getElementById('navWizard'));
+    goStep(1);
+  }
+
+  function selectMode(m) {
+    proxyMode = m;
+    document.getElementById('modeSingle').classList.toggle('active', m === 'node');
+    document.getElementById('modeChain').classList.toggle('active', m === 'chain');
+    document.getElementById('singlePickerWrap').style.display = m === 'node' ? 'block' : 'none';
+    document.getElementById('chainPickerWrap').style.display = m === 'chain' ? 'block' : 'none';
+    updateSelectionLabels();
+  }
+
+  function pickInputTab(t) {
+    inputTab = t;
+    ['clash', 'port', 'manual'].forEach(k => {
+      document.getElementById('tile' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === t);
+      document.getElementById('panel-' + k).style.display = k === t ? 'block' : 'none';
+    });
+    updateSelectionLabels();
+  }
+
+  async function loadHostDiag() {
+    try {
+      const res = await fetch('/api/host_diag');
+      const d = await res.json();
+      document.getElementById('wBaseDir').value = d.base_dir;
+      const meta = document.getElementById('hostMetaLine');
+      if (meta) {
+        const tz = d.timezone ? d.timezone.label : '未知';
+        const cliStr = d.has_claude_cli ? '✅ 已检测到 claude CLI' : '⚠️ 未检测到 claude CLI（网页版可正常使用）';
+        meta.innerHTML = `系统：<code>${d.os || '-'}</code> ｜ 当前时区：<code>${tz}</code> ｜ ${cliStr}`;
+      }
+      const clsMap = (s) => s.includes('🟢') ? 'b-green' : (s.includes('🔴') ? 'b-red' : 'b-amber');
+      document.getElementById('hostDiagList').innerHTML = d.items.map(it => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;border-radius:8px;background:#FFF;border:1px solid var(--border);font-size:12.5px;">
+          <div><strong>${it.label}：</strong>${cleanMd(it.summary)}</div>
+          <span class="badge ${clsMap(it.status)}">${it.status}</span>
+        </div>
+      `).join('');
+      if (d.open_ports && d.open_ports.length) {
+        document.getElementById('portQuickBtns').innerHTML = d.open_ports.map(p =>
+          `<button class="btn btn-sm" onclick="document.getElementById('portInput').value='http://127.0.0.1:${p}';updateSelectionLabels()">端口 ${p}</button>`
+        ).join('');
+      }
+    } catch {}
+  }
+
+  async function runHostCleanup(refreshStep3) {
+    if (!confirm('将先自动把本机 ~/.claude/CLAUDE.md、settings.json、skills、~/.claude.json 及 Claude Desktop 配置完整备份到桌面 ClaudeSOS_Backup_* 文件夹，再清理历史登录缓存与用户级 ANTHROPIC_* 变量。确定执行？')) return;
+    const btn = document.getElementById('btnHostCleanup');
+    if (btn) { btn.disabled = true; btn.textContent = '正在备份并清理...'; }
+    try {
+      const res = await fetch('/api/host_cleanup', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+      const d = await res.json();
+      if (d.ok) {
+        showToast(`已完成：备份 ${d.backed_up_count} 项到桌面，清理 ${d.cleaned_count} 项`);
+        loadHostDiag();
+        if (refreshStep3 && currentPid) openInStep3(currentPid);
+      } else {
+        showToast(d.error || '清理失败');
+      }
+    } catch (e) {
+      showToast('请求失败：' + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🧹 备份并清理本机残余缓存'; }
+    }
+  }
+
+  async function loadClashSources() {
+    const box = document.getElementById('clashSourcesBox');
+    try {
+      const res = await fetch('/api/clash/sources');
+      const d = await res.json();
+      clashSources = d.sources || [];
+      window.__openPorts = d.open_ports || [];
+      const mBanner = document.getElementById('mihomoInstallBanner');
+      if (mBanner) mBanner.style.display = d.has_mihomo ? 'none' : 'block';
+      if (!clashSources.length) {
+        box.innerHTML = `<div class="box soft"><div class="sec-desc" style="margin:0;">未扫描到 Clash Verge Rev 配置文件，可直接使用下方「绑定本机代理端口」或「手动输入 SOCKS5」。</div></div>`;
+        pickInputTab('port');
+        return;
+      }
+      if (!activeSourceId) activeSourceId = clashSources[0].id;
+      box.innerHTML = clashSources.map(src => `
+        <div class="clash-row ${src.id === activeSourceId ? 'selected' : ''}">
+          <div>
+            <div class="clash-title">${src.title}</div>
+            <div class="clash-sub">${src.subtitle}</div>
+          </div>
+          <button class="btn btn-sm ${src.id === activeSourceId ? 'btn-dark' : ''}" onclick="importClashSource('${src.id}')">
+            ${src.id === activeSourceId ? '✓ 已导入节点' : '导入此配置'}
+          </button>
+        </div>
+      `).join('');
+      importClashSource(activeSourceId, true);
+    } catch (e) {
+      box.innerHTML = `<div class="box soft"><div class="sec-desc">扫描失败：${e.message}</div></div>`;
+    }
+  }
+
+  function importClashSource(sid, silent) {
+    activeSourceId = sid;
+    const src = clashSources.find(s => s.id === sid);
+    if (!src) return;
+    document.querySelectorAll('.clash-row').forEach((el, idx) => {
+      const match = clashSources[idx].id === sid;
+      el.classList.toggle('selected', match);
+      const b = el.querySelector('button');
+      b.className = 'btn btn-sm ' + (match ? 'btn-dark' : '');
+      b.textContent = match ? '✓ 已导入节点' : '导入此配置';
+    });
+    // Auto-select helpful defaults
+    const resNode = src.nodes.find(n => n.is_residential_hint);
+    const localPort = (window.__openPorts && window.__openPorts[0]) || null;
+    const transitNode = src.nodes.find(n => !n.is_residential_hint && /美国|香港|日本|新加坡|TW|HK|JP|US/i.test(n.name)) || src.nodes[0];
+    if (!selectedSingleUid || !src.nodes.some(n => n.uid === selectedSingleUid)) {
+      selectedSingleUid = (resNode || transitNode || src.nodes[0])?.uid || '';
+    }
+    if (!selectedTransitUid) {
+      selectedTransitUid = localPort ? `local-port:${localPort}` : (transitNode?.uid || '');
+    }
+    if (resNode && !selectedExitUid) selectedExitUid = resNode.uid;
+
+    document.getElementById('sub1').classList.add('done');
+    document.getElementById('sub1Meta').textContent = `${src.node_count} 个节点已就绪`;
+    renderNodeLists();
+    updateSelectionLabels();
+    if (!silent) showToast(`已导入 ${src.node_count} 个节点`);
+  }
+
+  function renderNodeLists() {
+    const src = clashSources.find(s => s.id === activeSourceId);
+    if (!src) return;
+    const q = (document.getElementById('nodeSearch').value || '').trim().toLowerCase();
+    const filtered = src.nodes.filter(n => !q || n.name.toLowerCase().includes(q) || n.type.toLowerCase().includes(q));
+
+    const makeHtml = (nodes, curUid, onClickFn) => nodes.map(n => `
+      <div class="node-item ${n.uid === curUid ? 'active' : ''}" onclick="${onClickFn}('${n.uid}')">
+        <span>${n.is_residential_hint ? '🏠 ' : ''}${n.name}</span>
+        <span class="node-type">${n.type}</span>
+      </div>
+    `).join('') || '<div class="node-item">无匹配节点</div>';
+
+    document.getElementById('singleNodeList').innerHTML = makeHtml(filtered, selectedSingleUid, 'pickSingleNode');
+    const localTransitItems = (window.__openPorts || []).map(pt => ({
+      uid: `local-port:${pt}`,
+      name: `⚡ 当前 Clash 活跃出口 (127.0.0.1:${pt})`,
+      type: 'local',
+      is_residential_hint: false,
+    }));
+    document.getElementById('transitNodeList').innerHTML = makeHtml(localTransitItems.concat(filtered), selectedTransitUid, 'pickTransitNode');
+    document.getElementById('exitNodeList').innerHTML = makeHtml(filtered, selectedExitUid, 'pickExitNode');
+  }
+
+  function pickSingleNode(uid) { selectedSingleUid = uid; renderNodeLists(); updateSelectionLabels(); }
+  function pickTransitNode(uid) { selectedTransitUid = uid; renderNodeLists(); updateSelectionLabels(); }
+  function pickExitNode(uid) {
+    selectedExitUid = (selectedExitUid === uid) ? '' : uid;
+    renderNodeLists(); updateSelectionLabels();
+  }
+
+  function getNodeName(uid) {
+    if (uid && uid.startsWith('local-port:')) return `当前 Clash (${uid.split(':')[1]})`;
+    const src = clashSources.find(s => s.id === activeSourceId);
+    return src?.nodes.find(n => n.uid === uid)?.name || '';
+  }
+
+  function updateSelectionLabels() {
+    const s2 = document.getElementById('sub2');
+    const s2Meta = document.getElementById('sub2Meta');
+    if (inputTab === 'port') {
+      s2.classList.add('done');
+      s2Meta.textContent = document.getElementById('portInput').value.trim() || '系统 TUN';
+      document.getElementById('readyHint').textContent = '已选本机端口，点击直接跑 10 项实测体检';
+    } else if (inputTab === 'manual') {
+      const m = document.getElementById('manualInput').value.trim();
+      s2.classList.toggle('done', !!m);
+      s2Meta.textContent = m ? '手动节点已填' : '待输入';
+    } else if (proxyMode === 'node') {
+      const nm = getNodeName(selectedSingleUid);
+      s2.classList.toggle('done', !!nm);
+      s2Meta.textContent = nm || '待选节点';
+      document.getElementById('readyHint').textContent = nm ? `已选出口：${nm}` : '请先选择一个节点';
+    } else {
+      const tNm = getNodeName(selectedTransitUid);
+      const eNm = getNodeName(selectedExitUid) || (document.getElementById('chainManualExit').value.trim() ? '手动住宅节点' : '');
+      const ok = !!(tNm && eNm);
+      s2.classList.toggle('done', ok);
+      s2Meta.textContent = ok ? `${tNm} → ${eNm}` : '待选第 1 + 2 跳';
+      document.getElementById('readyHint').textContent = ok ? `链路：${tNm} → ${eNm}` : '请选择中转节点与住宅出口';
+    }
+  }
+
+  function renderIpBlock(targetId, d) {
+    const box = document.getElementById(targetId);
+    if (!d || !d.ok) {
+      box.innerHTML = `<div class="badge b-red">❌ 测速失败：${d ? d.error : '网络异常'}</div>`;
+      return;
+    }
+    const cls = d.level === 'green' ? 'b-green' : (d.level === 'red' ? 'b-red' : 'b-amber');
+    const fs = d.fraud_score === null || d.fraud_score === undefined ? '未知' : `${d.fraud_score} / 100`;
+    const resStr = d.is_residential === true ? '✅ 住宅家宽' : (d.is_residential === false ? '⚠️ 非住宅 / 机房库' : '未知');
+    const ipShow = revealIp ? d.ip : d.masked_ip;
+    window.__lastIpTarget = targetId;
+    window.__lastIpData = d;
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="badge ${cls}">${d.verdict}</span>
+          <span class="badge b-gray">${d.mode}</span>
+        </div>
+        <button class="btn btn-sm" onclick="revealIp=!revealIp; renderIpBlock(window.__lastIpTarget, window.__lastIpData)">${revealIp ? '隐藏完整 IP' : '显示完整 IP'}</button>
+      </div>
+      <div class="ip-kpi-grid">
+        <div class="ip-kpi"><div class="ip-kpi-k">出口 IP</div><div class="ip-kpi-v">${ipShow}</div></div>
+        <div class="ip-kpi"><div class="ip-kpi-k">IPPure 欺诈分</div><div class="ip-kpi-v" style="color:${d.fraud_score>=50?'var(--red)':(d.fraud_score<=15?'var(--green)':'var(--amber)')}">${fs}</div></div>
+        <div class="ip-kpi"><div class="ip-kpi-k">住宅属性</div><div class="ip-kpi-v">${resStr}</div></div>
+        <div class="ip-kpi"><div class="ip-kpi-k">地区 / 时区</div><div class="ip-kpi-v" style="font-size:13px;">${d.country} · ${d.city} (${d.timezone || '-'})</div></div>
+      </div>
+      <div class="sec-desc" style="margin:10px 0 0;">ASN：<code>${d.org}</code> ｜ 邮编：<code>${d.postal || '-'}</code> ｜ 多库校验：<code>${d.multi_feed_sources || 1} 源</code>（ip-api 机房/代理=${d.ipapi_hosting || d.ipapi_proxy ? '⚠️ 是' : '否'}）｜ IPv6 出口：${d.has_v6_exit ? '⚠️ 有公网 v6' : '✅ 无泄漏'}</div>
+    `;
+  }
+
+  async function applyAndCheck() {
+    const btn = document.getElementById('btnApply');
+    btn.disabled = true; btn.textContent = '⏳ 正在启动隔离通道并测速...';
+
+    let payload = {
+      id: currentPid || undefined,
+      name: document.getElementById('wName').value.trim(),
+      plan: document.getElementById('wPlan').value,
+      project_dir: document.getElementById('wProject').value.trim(),
+      dns_server: document.getElementById('wDns').value,
+      browser: document.getElementById('wBrowser').value,
+      start_url: document.getElementById('wStartUrl').value,
+    };
+
+    if (inputTab === 'port') {
+      payload.proxy_mode = 'port';
+      payload.proxy = document.getElementById('portInput').value.trim();
+      payload.chain_label = payload.proxy || '系统全局 TUN';
+    } else if (inputTab === 'manual') {
+      payload.proxy_mode = 'node';
+      payload.manual_exit = document.getElementById('manualInput').value.trim();
+      payload.chain_label = '手动代理节点';
+    } else if (proxyMode === 'node') {
+      payload.proxy_mode = 'node';
+      payload.exit_uid = selectedSingleUid;
+      payload.chain_label = getNodeName(selectedSingleUid);
+    } else {
+      payload.proxy_mode = 'chain';
+      payload.transit_uid = selectedTransitUid;
+      payload.exit_uid = selectedExitUid;
+      payload.manual_exit = document.getElementById('chainManualExit').value.trim();
+      const eLabel = getNodeName(selectedExitUid) || '手动住宅出口';
+      payload.chain_label = `${getNodeName(selectedTransitUid)} → ${eLabel}`;
+    }
+
+    try {
+      const res = await fetch('/api/wizard/apply', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      });
+      const d = await res.json();
+      if (!d.ok) {
+        showToast(d.error || '配置失败');
+        return;
+      }
+      currentPid = d.profile.id;
+      document.getElementById('sub3').classList.add('done');
+      document.getElementById('sub3Meta').textContent = `已通过 ${d.gate.passed}/${d.gate.total}`;
+      renderStep3(d.gate);
+      goStep(3);
+      loadProfiles();
+    } catch (e) {
+      showToast('请求失败：' + e.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '应用代理并跑 10 项实测体检 →';
+    }
+  }
+
+  async function installMihomo() {
+    const btn = document.getElementById('btnInstallMihomo');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 正在拉取官方 mihomo...'; }
+    try {
+      const res = await fetch('/api/mihomo/install', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+      const d = await res.json();
+      if (d.ok) {
+        showToast('已安装官方 mihomo 核心：' + d.path);
+        document.getElementById('mihomoInstallBanner').style.display = 'none';
+      } else {
+        showToast(d.error || '安装失败');
+      }
+    } catch (e) {
+      showToast('请求失败：' + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⬇️ 一键安装官方 mihomo 核心'; }
+    }
+  }
+
+  function toggleBlockOverride() {
+    const g = window.__lastGate;
+    const locked = !!(g && g.failed > 0 && !(document.getElementById('s3OverrideChk')?.checked));
+    ['s3BatBtn', 's3CliBtn', 's3BrowserBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = locked;
+    });
+  }
+
+  function renderStep3(gate) {
+    window.__lastGate = gate;
+    const ov = document.getElementById('s3OverrideChk');
+    if (ov) ov.checked = false;
+    const blk = document.getElementById('s3BlockNotice');
+    if (blk) blk.style.display = gate.failed > 0 ? 'block' : 'none';
+    toggleBlockOverride();
+    renderIpBlock('s3IpCard', gate.ip_res);
+    const titleEl = document.getElementById('s3Title');
+    const warnN = gate.warned ?? 0;
+    if (titleEl) {
+      if (gate.failed > 0) titleEl.textContent = '存在高危阻断项，不建议直接使用';
+      else if (warnN > 1) titleEl.textContent = '容器已建，但本机或时区仍有风险提示';
+      else titleEl.textContent = '隔离容器已就绪（请注意硬件指纹物理边界）';
+    }
+    const hostBar = document.getElementById('s3HostWarnBanner');
+    if (hostBar) {
+      if (gate.has_host_contamination) {
+        hostBar.style.display = 'block';
+        document.getElementById('s3HostWarnText').innerHTML = cleanMd(`${gate.host_env_summary || ''}；${gate.host_cache_summary || ''}。不清理的话普通终端/IDE 依然会串号。`);
+      } else {
+        hostBar.style.display = 'none';
+      }
+    }
+    const tzBar = document.getElementById('s3TzBanner');
+    if (gate.exit_timezone && gate.tz_aligned === false) {
+      tzBar.style.display = 'block';
+      const osLb = gate.os_timezone ? gate.os_timezone.label : '本地时区';
+      document.getElementById('s3TzText').textContent = `本机「${osLb}」≠ 出口「${gate.exit_timezone}」。仅浏览器隔离不改系统时区，高风控场景可点右侧临时对齐，用完点恢复北京时间。`;
+      document.getElementById('btnSwitchTz').style.display = gate.can_switch_tz ? 'inline-flex' : 'none';
+    } else {
+      tzBar.style.display = 'none';
+    }
+    const dirtyTip = document.getElementById('s3DirtyIpTip');
+    const ipr = gate.ip_res || {};
+    const isDirty = !ipr.ok || (ipr.fraud_score !== null && ipr.fraud_score !== undefined && ipr.fraud_score >= 30) || ipr.is_residential === false || ipr.is_broadcast === true || ipr.is_dc_kw === true;
+    dirtyTip.style.display = isDirty ? 'block' : 'none';
+
+    const sum = document.getElementById('s3GateSummary');
+    sum.textContent = `${gate.passed} / ${gate.total} 通过（阻断 ${gate.failed} · 风险/边界 ${warnN}）`;
+    sum.className = 'badge ' + (gate.failed > 0 ? 'b-red' : (warnN <= 1 ? 'b-green' : 'b-amber'));
+    document.getElementById('s3GateGrid').innerHTML = gate.checks.map(c => `
+      <div class="gate-item">
+        <div><strong>${c.name}</strong><div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${cleanMd(c.detail)}</div></div>
+        <span class="badge ${c.status==='pass'?'b-green':(c.status==='fail'?'b-red':'b-amber')}">${c.status==='pass'?'通过':(c.status==='fail'?'阻断':'提示')}</span>
+      </div>
+    `).join('');
+  }
+
+  async function switchTzToExit() {
+    const iana = window.__lastGate?.exit_timezone;
+    if (!iana) return;
+    const res = await fetch('/api/timezone/set', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({iana})});
+    const d = await res.json();
+    if (d.ok) {
+      showToast(`已切换系统时区至 ${d.timezone?.label || iana}`);
+      if (currentPid) openInStep3(currentPid);
+      loadHostDiag();
+    } else {
+      showToast(d.error || '切换失败，请以管理员权限运行或手动切换');
+    }
+  }
+
+  async function resetTz() {
+    const res = await fetch('/api/timezone/reset', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const d = await res.json();
+    if (d.ok) {
+      showToast('已恢复北京时间 (China Standard Time)');
+      if (currentPid) openInStep3(currentPid);
+      loadHostDiag();
+    } else {
+      showToast(d.error || '恢复失败');
+    }
+  }
+
+  async function loadProfiles() {
+    try {
+      const res = await fetch('/api/profiles');
+      const d = await res.json();
+      const arr = d.profiles || [];
+      document.getElementById('pfCount').textContent = arr.length;
+      const box = document.getElementById('accountsList');
+      if (!arr.length) {
+        box.innerHTML = `<div class="box soft"><div class="sec-desc" style="margin:0;">还没有保存的隔离容器，点右上角「+ 新建隔离环境」按 1-2-3 向导创建。</div></div>`;
+        return;
+      }
+      box.innerHTML = arr.map(p => {
+        const pxBadge = p.effective_proxy
+          ? (p.proxy_alive ? `<span class="badge b-green">独立端口 ${p.effective_proxy} 在线</span>` : `<span class="badge b-amber">未启动（启动时自动拉起）</span>`)
+          : `<span class="badge b-gray">系统全局 TUN</span>`;
+        return `
+          <div class="box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>${p.name}</span>
+                  <span class="badge b-gray">${p.plan || 'Claude Pro'}</span>
+                  ${pxBadge}
+                  <span class="badge b-gray">硬盘 ${p.size_mb} MB / VM 0 MB</span>
+                </div>
+                <div class="sec-desc" style="margin:6px 0 0;">
+                  链路：${p.chain_label || p.proxy || '全局 TUN'} ${p.project_dir ? '｜ 项目：' + p.project_dir : ''}
+                </div>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <button class="btn btn-sm" onclick="openInStep3('${p.id}')">🛡️ 10项体检</button>
+                <button class="btn btn-sm" onclick="launchBrowser('${p.id}', true)">🧪 实测</button>
+                <button class="btn btn-sm btn-dark" onclick="launchBrowser('${p.id}', false)">🚀 启动浏览器</button>
+                <button class="btn btn-sm" onclick="launchCli('${p.id}')">💻 隔离终端</button>
+                ${(p.proxy_alive && p.proxy_mode !== 'port') ? `<button class="btn btn-sm" onclick="stopProxy('${p.id}')">⏹️ 停代理</button>` : ''}
+                ${p.project_dir ? `<button class="btn btn-sm" onclick="openEditor('${p.id}','vscode')">VS Code</button>` : ''}
+                <button class="btn btn-sm" onclick="exportBat('${p.id}')">🖥️ 桌面快捷方式</button>
+                <button class="btn btn-sm btn-danger" onclick="delProfile('${p.id}')">删除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch {}
+  }
+
+  async function openInStep3(pid) {
+    currentPid = pid;
+    showView('wizard', document.getElementById('navWizard'));
+    goStep(3);
+    document.getElementById('s3IpCard').innerHTML = '<div class="sec-desc">⏳ 正在多库交叉测速与扫描宿主机实况...</div>';
+    const res = await fetch('/api/gate?id=' + encodeURIComponent(pid));
+    const d = await res.json();
+    if (d.ok) renderStep3(d);
+    else showToast(d.error || '检查失败');
+    loadProfiles();
+  }
+
+  async function launchBrowser(id, verify) {
+    if (!id) return;
+    const res = await fetch('/api/profiles/launch', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id, verify: !!verify})});
+    const d = await res.json();
+    showToast(d.ok ? (verify ? '已拉起浏览器实测页（正在验证 Chrome 真实 WebRTC/DNS/JS 时区）' : '已拉起隔离浏览器（Fail-Closed + DNS零本地解析 + QUIC/WebRTC 禁漏）') : (d.error || '启动失败'));
+    loadProfiles();
+  }
+  async function launchCli(id) {
+    if (!id) return;
+    const res = await fetch('/api/profiles/launch_cli', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    const d = await res.json();
+    showToast(d.ok ? '已打开独立隔离终端' : (d.error || '启动失败'));
+  }
+  async function openEditor(id, editor) {
+    const res = await fetch('/api/profiles/open_editor', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id, editor})});
+    const d = await res.json();
+    showToast(d.ok ? '已打开编辑器' : d.error);
+  }
+  async function exportBat(id) {
+    if (!id) return;
+    const res = await fetch('/api/profiles/export_bat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    const d = await res.json();
+    showToast(d.ok ? '已生成桌面快捷方式（含图标与离线自启）：' + d.path : (d.error || '生成失败'));
+  }
+  async function stopProxy(id) {
+    if (!id) return;
+    const res = await fetch('/api/profiles/stop_proxy', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    const d = await res.json();
+    showToast(d.ok ? '已停止该容器的独立代理端口' : (d.error || '操作失败'));
+    loadProfiles();
+  }
+  async function delProfile(id) {
+    await fetch('/api/profiles/delete', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    showToast('已移除容器');
+    loadProfiles();
+  }
+
+  async function runQuickIp(noproxy) {
+    const btn = document.getElementById('btnQuickIp');
+    btn.disabled = true; btn.textContent = '测速中...';
+    try {
+      const px = document.getElementById('quickIpProxy').value.trim();
+      const qs = noproxy ? '?noproxy=1' : ('?proxy=' + encodeURIComponent(px));
+      const res = await fetch('/api/ip_check' + qs);
+      const d = await res.json();
+      renderIpBlock('quickIpResult', d);
+    } finally {
+      btn.disabled = false; btn.textContent = '🔍 测默认 / 指定代理';
+    }
+  }
+
+  function buildAppeal() {
+    const email = (document.getElementById('apEmail').value || '[your-email@example.com]').trim();
+    const plan = document.getElementById('apPlan').value;
+    document.getElementById('apOutput').textContent =
+`Subject: Appeal for Disabled ${plan} Account — ${email}
+
+Hi Anthropic Trust & Safety Team,
+
+My ${plan} account (${email}) was recently disabled. I use Claude strictly for legitimate software development, learning, and personal productivity, and I believe this flag may have been triggered in error.
+
+Could you please review my account status? I am happy to verify my identity or provide subscription receipts if needed.
+
+Thank you for your time and assistance.`;
+  }
+
+  buildAppeal();
+  loadHostDiag();
+  loadClashSources();
+  loadProfiles();
+</script>
+</body>
+</html>
