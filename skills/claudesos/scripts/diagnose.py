@@ -28,6 +28,52 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+
+def _enable_win_console() -> bool:
+    if platform.system() != "Windows":
+        return sys.stdout.isatty()
+    try:
+        import ctypes
+
+        k32 = ctypes.windll.kernel32
+        k32.SetConsoleOutputCP(65001)
+        k32.SetConsoleCP(65001)
+        handle = k32.GetStdHandle(-11)  # STD_OUTPUT_HANDLE
+        mode = ctypes.c_uint32()
+        if k32.GetConsoleMode(handle, ctypes.byref(mode)):
+            k32.SetConsoleMode(handle, mode.value | 0x0004)  # ENABLE_VIRTUAL_TERMINAL_PROCESSING
+        return True
+    except Exception:
+        return False
+
+
+_ANSI_OK = _enable_win_console() and sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+
+def _c(text: str, code: str) -> str:
+    if not _ANSI_OK:
+        return text
+    return f"\033[{code}m{text}\033[0m"
+
+
+def _copy_to_clipboard(text: str) -> bool:
+    system = platform.system()
+    try:
+        if system == "Windows":
+            # clip.exe decodes UTF-16LE cleanly for Chinese text on all Windows locales
+            subprocess.run(["clip.exe"], input=text.encode("utf-16le"), check=True)
+            return True
+        if system == "Darwin":
+            subprocess.run(["pbcopy"], input=text.encode("utf-8"), check=True)
+            return True
+        for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "--clipboard", "--input"]):
+            if shutil.which(cmd[0]):
+                subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+                return True
+    except Exception:
+        return False
+    return False
+
 UNSUPPORTED_COUNTRIES = {"CN", "HK", "MO", "RU", "BY", "IR", "KP", "CU", "SY", "VE"}
 
 DATACENTER_KEYWORDS = (
@@ -1094,23 +1140,49 @@ def build_group_report(result: dict, symptom: str = "") -> str:
     else:
         lines.append("- 待确认项：本机未检出明显配置冲突，请协助判断账号/界面层现象")
     lines.append("- 注：已过滤密钥、完整 IP 与用户名路径；账号状态与实际账单需人工确认。")
+    lines.append("检测工具：ClaudeSOS.com")
     return "\n".join(lines)
 
 
-def print_console_report(result: dict) -> None:
+def _console_badge(state: str) -> str:
+    if state == "ok":
+        return _c("[正常]", "32;1")
+    if state == "warn":
+        return _c("[需确认]", "33;1")
+    return _c("[未知]", "90")
+
+
+def print_console_report(result: dict, show_all: bool = True) -> None:
     counts = result["counts"]
-    print("╭────────────────────────────────────────────────────────────╮")
-    print("│  ClaudeSOS Doctor · 本机只读环境诊断完成                   │")
-    print(f"│  🟢 {counts['ok']} 项正常  ·  🟡 {counts['warn']} 项需要确认  ·  ⚪ {counts['unknown']} 项未知       │")
-    print("╰────────────────────────────────────────────────────────────╯")
-    print("🔒 隐私声明：默认纯只读，绝不读取/打印密钥、Cookie、密码或邮箱；共享报告自动脱敏。\n")
+    warns = [it for it in result["items"] if it["state"] == "warn"]
 
-    print("| 状态 | 检测项目 | 实测结论 | 说明 |")
-    print("| :--- | :--- | :--- | :--- |")
-    for it in result["items"]:
-        print(f"| {it['status']} | {it['label']} | {it['summary']} | {it['plain']} |")
+    print()
+    print(_c("================================================================", "36"))
+    print(_c("  ClaudeSOS Doctor · 本机只读环境诊断完成", "1"))
+    print(
+        f"  {_c(str(counts['ok']) + ' 项正常', '32;1')}  ·  "
+        f"{_c(str(counts['warn']) + ' 项需要确认', '33;1')}  ·  "
+        f"{_c(str(counts['unknown']) + ' 项无法判断', '90')}"
+    )
+    print(_c("================================================================", "36"))
+    print("[隐私] 默认纯只读，绝不读取密钥、Cookie 或邮箱；导出报告自动脱敏。\n")
 
-    print("\n💡 建议优先排查：")
+    if warns:
+        print(_c(f"【重点发现：以下 {len(warns)} 项需要确认】", "33;1"))
+        for idx, it in enumerate(warns, 1):
+            print(f"  {idx}. {_c(it['label'], '1')} -> {it['summary']}")
+            print(f"     影响：{it['plain']}")
+        print()
+
+    if show_all:
+        print(_c("【全量 12 项实测明细】", "1"))
+        for it in result["items"]:
+            print(f"  {_console_badge(it['state'])} {it['label']}：{it['summary']}")
+            if it["state"] != "ok":
+                print(f"         -> {it['plain']}")
+        print()
+
+    print(_c("【建议下一步（按顺序处理）】", "36;1"))
     for idx, tip in enumerate(_next_step_suggestions(result), 1):
         print(f"  {idx}. {tip}")
 
@@ -1150,28 +1222,39 @@ def main(argv: list[str] | None = None) -> None:
     print_console_report(result)
 
     if args.no_prompt or not sys.stdin.isatty():
-        print("\n📋 如需生成可直接转发的脱敏报告（不自动改写你的剪贴板）：")
-        print("   - 复制给 AI：     加参数 --format ai")
-        print("   - 群聊求助报告：  加参数 --format group")
+        print("\n[提示] 如需导出脱敏排障报告（不自动改写剪贴板）：")
+        print("  - 复制给 AI 报告：加参数 --format ai")
+        print("  - 群聊求助报告：  加参数 --format group")
         return
 
-    print("\n📋 下一步（先展示内容，由你主动选择复制，绝不自动覆盖剪贴板）：")
-    print("  [1] 展示「复制给 AI」结构化排查报告")
-    print("  [2] 展示「群聊脱敏求助报告」（精简无广告）")
+    print("\n[下一步] 先预览内容，再确认是否复制到剪贴板（绝不自动覆盖）：")
+    print("  [1] 预览「复制给 AI」结构化排障报告（可直接贴给 Claude / ChatGPT / Codex）")
+    print("  [2] 预览「群聊脱敏求助报告」（精简无广告）")
     print("  [Enter] 直接退出")
     try:
         choice = input("请选择 (1/2/回车退出): ").strip()
     except (EOFError, KeyboardInterrupt):
         return
 
+    report_text = ""
     if choice == "1":
-        print("\n" + "=" * 60)
-        print(build_ai_report(result, args.symptom))
-        print("=" * 60)
+        report_text = build_ai_report(result, args.symptom)
     elif choice == "2":
+        report_text = build_group_report(result, args.symptom)
+
+    if report_text:
         print("\n" + "=" * 60)
-        print(build_group_report(result, args.symptom))
+        print(report_text)
         print("=" * 60)
+        try:
+            confirm = input("确认把以上报告复制到剪贴板吗？(输入 y 确认 / 回车跳过): ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            return
+        if confirm in ("y", "yes"):
+            if _copy_to_clipboard(report_text):
+                print(_c("[OK] 已复制到剪贴板！现在可以直接 Ctrl+V 粘贴给 AI 或技术群。", "32;1"))
+            else:
+                print("[提示] 当前环境未检测到可用剪贴板命令，请手动选中上方内容复制。")
 
 
 if __name__ == "__main__":
