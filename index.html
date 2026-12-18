@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://claudesos.com/" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3.0" />
-  <link rel="stylesheet" href="assets/v21.css?v=2.3.1" />
+  <link rel="stylesheet" href="assets/v21.css?v=2.4" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -68,6 +68,7 @@
         <a class="nav-link is-current" href="#diag-stage" data-switch-tab="online">防封检测</a>
         <a class="nav-link" href="#triage">封号急救</a>
         <a class="nav-link" href="#diag-stage" data-switch-tab="local">本机工具</a>
+        <a class="nav-link" href="/start/" data-track="solution_subscription_click">套餐与线路</a>
         <details class="nav-more" id="nav-more">
           <summary>
             更多
@@ -78,7 +79,7 @@
             <a href="/mcp/">Skill 与 MCP 接口</a>
             <a href="/changes/">更新日志</a>
             <a href="/sources/">检测依据与边界</a>
-            <a href="/start/">套餐与路线参考</a>
+            <a href="/beginner/">新手 7 步自检清单</a>
           </div>
         </details>
       </nav>
@@ -546,6 +547,57 @@
       </div>
     </section>
 
+    <!-- Section 2.5: Transparent Help & Conversion Strip -->
+    <section class="section" id="solutions" aria-labelledby="solutions-title">
+      <div class="wrap">
+        <h2 class="sec-title" id="solutions-title">需要进一步帮助？</h2>
+        <p class="sec-sub">了解网络环境、订阅方式，或者寻求人工协助。</p>
+
+        <div class="solutions-grid">
+          <a class="solution-card" href="/ip/" data-track="solution_ip_click">
+            <div class="solution-top">
+              <span class="solution-kicker">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                <span>网络环境</span>
+              </span>
+              <h3>住宅网络与线路对比</h3>
+              <p>了解网络类型、连接质量与使用成本</p>
+            </div>
+            <span class="solution-cta">查看方案 →</span>
+          </a>
+
+          <a class="solution-card" href="/start/" data-track="solution_subscription_click">
+            <div class="solution-top">
+              <span class="solution-kicker">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                <span>订阅方案</span>
+              </span>
+              <h3>Claude 订阅怎么选？</h3>
+              <p>Pro、Max、Apple 内购及不同方案对比</p>
+            </div>
+            <span class="solution-cta">对比套餐 →</span>
+          </a>
+
+          <button class="solution-card" type="button" data-wechat-open data-track="solution_contact_click">
+            <div class="solution-top">
+              <span class="solution-kicker">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>人工帮助</span>
+              </span>
+              <h3>遇到问题？找人帮忙</h3>
+              <p>加入交流群，获取配置与订阅协助</p>
+            </div>
+            <span class="solution-cta">联系我们 →</span>
+          </button>
+        </div>
+
+        <p class="solutions-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
+          部分方案包含推广返佣或人工服务，不影响检测结果。
+        </p>
+      </div>
+    </section>
+
     <!-- Section 3: 4 Core FAQs -->
     <section class="section" id="faq">
       <div class="wrap">
@@ -609,7 +661,7 @@
           <a href="/ip/">线路参考</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" data-track="github_click">GitHub</a>
-          <button type="button" data-wechat-open>联系维护者</button>
+          <button type="button" data-wechat-open data-track="solution_contact_click">加入 ClaudeSOS 交流群</button>
         </div>
         <span>© 2026 ClaudeSOS</span>
       </div>
@@ -667,6 +719,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js?v=2.7"></script>
-  <script src="assets/app.js?v=4.3"></script>
+  <script src="assets/app.js?v=4.4"></script>
 </body>
 </html>

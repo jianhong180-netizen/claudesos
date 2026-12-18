@@ -4,12 +4,49 @@
   var DATA = window.CLAUDESOS_DATA || { articles: {} };
 
   /* --------------------------------------------------------------------------
-     Privacy-Safe Product Telemetry (strict event allowlist, zero PII)
+     Privacy-Safe Product & Conversion Telemetry (strict allowlist + UTM)
   -------------------------------------------------------------------------- */
+  var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+  var UTM_SAFE_RE = /^[a-zA-Z0-9._-]{1,48}$/;
+
+  function loadUtmAttribution() {
+    var out = {};
+    try {
+      var savedRaw = sessionStorage.getItem('claudesos_utm');
+      if (savedRaw) {
+        var saved = JSON.parse(savedRaw);
+        UTM_KEYS.forEach(function (k) {
+          if (saved && typeof saved[k] === 'string' && UTM_SAFE_RE.test(saved[k])) {
+            out[k] = saved[k];
+          }
+        });
+      }
+      var params = new URLSearchParams(window.location.search || '');
+      var updated = false;
+      UTM_KEYS.forEach(function (k) {
+        var val = (params.get(k) || '').trim();
+        if (val && UTM_SAFE_RE.test(val)) {
+          out[k] = val;
+          updated = true;
+        }
+      });
+      if (updated || Object.keys(out).length) {
+        sessionStorage.setItem('claudesos_utm', JSON.stringify(out));
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  var activeUtm = loadUtmAttribution();
+
   function trackEvent(name) {
     if (!name) return;
     try {
-      var body = JSON.stringify({ event: name });
+      var payload = { event: name };
+      UTM_KEYS.forEach(function (k) {
+        if (activeUtm[k]) payload[k] = activeUtm[k];
+      });
+      var body = JSON.stringify(payload);
       if (navigator.sendBeacon) {
         var blob = new Blob([body], { type: 'application/json' });
         navigator.sendBeacon('/api/track', blob);
@@ -24,10 +61,73 @@
     } catch (_) {}
   }
 
+  var PARTNER_HOST_RE = /(?:^|\.)(?:nodemach\.com|cliproxy\.com|dmit\.io|bwh81\.net|86ai\.net)$/i;
+
   document.addEventListener('click', function (e) {
     var tr = e.target.closest('[data-track]');
     if (tr) trackEvent(tr.getAttribute('data-track'));
+
+    var anchor = e.target.closest('a[href]');
+    if (anchor && /^https?:/i.test(anchor.href)) {
+      try {
+        var host = new URL(anchor.href).hostname;
+        if (PARTNER_HOST_RE.test(host)) {
+          trackEvent('affiliate_click');
+        }
+      } catch (_) {}
+    }
   });
+
+  /* Section impression tracking (#solutions -> solution_section_view once) */
+  (function observeSolutionsSection() {
+    var solEl = document.getElementById('solutions');
+    if (!solEl) return;
+    var fired = false;
+    try {
+      if (sessionStorage.getItem('claudesos_sol_viewed') === '1') return;
+    } catch (_) {}
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!fired && entry.isIntersecting) {
+            fired = true;
+            try { sessionStorage.setItem('claudesos_sol_viewed', '1'); } catch (_) {}
+            trackEvent('solution_section_view');
+            io.disconnect();
+          }
+        });
+      }, { threshold: 0.25 });
+      io.observe(solEl);
+    }
+  })();
+
+  /* Legacy subpage hash anchor compatibility (#console, #bento, #status, #knowledge) */
+  (function routeLegacyHash() {
+    function handleHash() {
+      var h = (window.location.hash || '').toLowerCase();
+      if (!h) return;
+      var targetId = '';
+      if (h === '#console' || h === '#bento' || h === '#status') {
+        targetId = 'diag-stage';
+      } else if (h === '#knowledge') {
+        targetId = 'triage';
+      }
+      if (targetId) {
+        var targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          setTimeout(function () {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 40);
+        }
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', handleHash);
+    } else {
+      handleHash();
+    }
+    window.addEventListener('hashchange', handleHash);
+  })();
 
   /* --------------------------------------------------------------------------
      Toast, Clipboard, Sanitizer & HTML Escape
@@ -56,19 +156,32 @@
   }
 
   function fallbackCopy(text, okMsg) {
+    var openDialog = document.querySelector('dialog[open]');
+    var host = (openDialog && openDialog.querySelector('.dlg-card')) || openDialog || document.body;
     var ta = document.createElement('textarea');
     ta.value = text;
+    ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
     ta.style.opacity = '0';
-    document.body.appendChild(ta);
+    host.appendChild(ta);
+    ta.focus({ preventScroll: true });
     ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (_) {}
+    var ok = false;
     try {
-      document.execCommand('copy');
-      showToast(okMsg);
+      ok = !!document.execCommand('copy');
     } catch (_) {
-      showToast('复制失败，请手动全选复制');
+      ok = false;
     }
-    document.body.removeChild(ta);
+    host.removeChild(ta);
+    if (ok) {
+      showToast(okMsg);
+    } else {
+      showToast('内置浏览器限制自动复制，请长按上方文字手动复制');
+    }
+    return ok;
   }
 
   function escapeHtml(s) {
@@ -434,21 +547,39 @@
     setRowRunning('browser', '对比时区与特征…');
     setRowRunning('connectivity', '核对官方与延迟…');
 
-    var pStatus = fetchWithTimeout('https://status.claude.com/api/v2/summary.json', 5000)
+    var pStatus = fetchWithTimeout('https://status.claude.com/api/v2/summary.json', 2500)
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
 
     var t0 = performance.now();
-    var pEdge = fetchWithTimeout('/api/env-check', 6000)
+    var pEdge = fetchWithTimeout('/api/env-check', 5500)
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; })
       .then(function (d) {
         var rtt = Math.round(performance.now() - t0);
+        if (d && d.ok && resultRowsEl) {
+          var ipRight = resultRowsEl.querySelector('[data-row="ip_exit"] .check-right');
+          if (ipRight && ipRight.querySelector('.is-running')) {
+            ipRight.innerHTML = '<span class="state-pill is-running">' + spinnerSvg('sheet-spinner') + '<span>已识读 ' + escapeHtml(d.country || '-') + '</span></span>';
+          }
+          var connRight = resultRowsEl.querySelector('[data-row="connectivity"] .check-right');
+          if (connRight && connRight.querySelector('.is-running')) {
+            connRight.innerHTML = '<span class="state-pill is-running">' + spinnerSvg('sheet-spinner') + '<span>' + rtt + 'ms</span></span>';
+          }
+        }
         return { data: d, rtt: rtt };
       });
 
-    var pRtc = detectWebRtcLeaks();
-    var pIpinfo = fetchWithTimeout('https://ipinfo.io/json', 4500)
+    var pRtc = detectWebRtcLeaks().then(function (r) {
+      if (resultRowsEl) {
+        var leakRight = resultRowsEl.querySelector('[data-row="leak"] .check-right');
+        if (leakRight && leakRight.querySelector('.is-running')) {
+          leakRight.innerHTML = '<span class="state-pill is-running">' + spinnerSvg('sheet-spinner') + '<span>整理结果…</span></span>';
+        }
+      }
+      return r;
+    });
+    var pIpinfo = fetchWithTimeout('https://ipinfo.io/json', 3000)
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
 
@@ -526,10 +657,14 @@
 
     var ipLinks = [];
     if (ipinfo && ipinfo.ip) {
-      ipLinks.push({ text: 'Scamalytics 复核 (' + maskCandidateIp(ipinfo.ip) + ') ↗', url: 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip), ext: true });
+      ipLinks.push({ text: 'Scamalytics 免费复核 (' + maskCandidateIp(ipinfo.ip) + ') ↗', url: 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip), ext: true });
     }
-    ipLinks.push({ text: 'IPPure 复核 ↗', url: 'https://ippure.com/', ext: true });
-    ipLinks.push({ text: '查看住宅代理配置指南 →', url: '/ip/', ext: false });
+    ipLinks.push({ text: 'IPPure 免费复核 ↗', url: 'https://ippure.com/', ext: true });
+    if (ipState === 'warn') {
+      ipLinks.push({ text: '查看住宅网络与线路成本对比（含合作说明） →', url: '/ip/', ext: false, solution: true });
+    } else {
+      ipLinks.push({ text: '了解住宅网络与线路对比 →', url: '/ip/', ext: false, solution: true });
+    }
 
     var ipRow = {
       key: 'ip_exit',
@@ -580,6 +715,11 @@
       leakNext = '若与你的国内/本地真实 IP 段接近，说明存在 UDP WebRTC 泄漏，请在代理工具中开启 Tun 模式或禁用 WebRTC 非代理 UDP。';
     }
 
+    var leakLinks = [{ text: '查看免费 Tun 模式与关 IPv6 教程 →', url: '/tun-ipv6/', ext: false }];
+    if (leakState === 'warn') {
+      leakLinks.push({ text: '分流配置没搞定？加入交流群找维护者协助 →', openWechat: true, solution: true });
+    }
+
     var leakRow = {
       key: 'leak',
       title: '防泄漏 (IPv6 / WebRTC)',
@@ -591,7 +731,7 @@
       next: leakNext,
       boundary: '若浏览器已安装防 WebRTC 插件或被公司网关拦截 UDP，探测会返回已屏蔽/无公开候选。',
       tech: 'edgeIPv6=' + hasIpv6Edge + ' · WebRTC=' + (hasPublicRtc ? maskedRtcIps.join(',') : rtc.status),
-      links: [{ text: '查看 Tun 模式与关 IPv6 教程 →', url: '/tun-ipv6/', ext: false }]
+      links: leakLinks
     };
 
     // 3. Timezone & Browser Features
@@ -624,6 +764,9 @@
     var brLinks = [];
     if (flags.suspicious) brLinks.push({ text: '指纹浏览器风险拆解 →', url: '/faq-fingerprint/', ext: false });
     if (tzMismatch) brLinks.push({ text: '新手 7 步防封自检清单 →', url: '/beginner/', ext: false });
+    if (brState === 'ok') {
+      brLinks.push({ text: '了解 Pro / Max 与官方订阅方案对比 →', url: '/start/', ext: false, solution: true });
+    }
 
     var browserRow = {
       key: 'browser',
@@ -678,6 +821,11 @@
       connNext = '如网页正常但 Claude Code 终端报 403/反复登录，说明并非大面积停服，请直接切到「本机检测」排查代理与环境变量。';
     }
 
+    var connLinks = [{ text: '打开官方状态页 ↗', url: 'https://status.claude.com/', ext: true }];
+    if (!edge || !edge.ok || rtt > 1800) {
+      connLinks.push({ text: '查看中转加速与线路成本对比 →', url: '/ip/', ext: false, solution: true });
+    }
+
     var connRow = {
       key: 'connectivity',
       title: '官方状态与连通性',
@@ -689,7 +837,7 @@
       next: connNext,
       boundary: '延迟为浏览器到本站边缘节点的 RTT，官方状态直连失败时可点下方链接手动确认。',
       tech: 'status=' + (statusOk ? statusInd : 'unreachable') + ' · edge_rtt=' + rtt + 'ms · colo=' + ((edge && edge.colo) || '-'),
-      links: [{ text: '打开官方状态页 ↗', url: 'https://status.claude.com/', ext: true }]
+      links: connLinks
     };
 
     // 5. Claude Code Local Config
@@ -704,10 +852,14 @@
       next: '如果你正遇到网页能用但终端报 403 / 无限 /login，或担心同机多账号串号，请切到「本机检测」运行只读脚本 doctor.py。',
       boundary: '本机检测同样严格只读，仅检测键名与端口连通性，绝不读取或上传密钥内容。',
       tech: '需要切换到「本机检测」在终端执行只读检查',
-      links: [{ text: '切换到本机检测 →', url: '#diag-stage', openLocal: true }, { text: 'Claude Code 报错速查 →', url: '/claude-code-errors/', ext: false }]
+      links: [
+        { text: '切换到本机检测 →', url: '#diag-stage', openLocal: true },
+        { text: 'Claude Code 报错速查 →', url: '/claude-code-errors/', ext: false },
+        { text: '人工排障 / 加群求助 →', openWechat: true, solution: true }
+      ]
     };
 
-    // 6. Account Risk & Boundary Note
+    // 6. Account Risk & Boundary Note (Strict non-pushy rescue links)
     var accountRow = {
       key: 'account',
       title: '账号风控与边界说明',
@@ -719,7 +871,10 @@
       next: '账号状态以 claude.ai 登录页为准；若已显示 restricted，请先导出对话记录再按情况提交申诉或办理 Apple 内购退款。',
       boundary: '切勿相信“包过防封/百分百不封”的虚假承诺；本报告仅协助你排除客观可见的网络与配置诱因。',
       tech: 'account_state=unknown · billing_source=unknown',
-      links: [{ text: '账号申诉指南 →', url: '/appeal/', ext: false }, { text: 'Apple 内购退款 →', url: '/apple-refund/', ext: false }]
+      links: [
+        { text: '账号受限官方申诉指南 →', url: '/appeal/', ext: false },
+        { text: 'Apple 内购退款教程 →', url: '/apple-refund/', ext: false }
+      ]
     };
 
     return [ipRow, leakRow, browserRow, connRow, localRow, accountRow];
@@ -776,10 +931,15 @@
       var firstWarnIdx = rows.findIndex(function (x) { return x.state === 'warn'; });
       resultRowsEl.innerHTML = rows.map(function (r, idx) {
         var linksHtml = (r.links || []).map(function (lk) {
+          var cls = lk.solution ? ' class="is-solution-link"' : '';
+          var trackAttr = lk.solution ? ' data-track="report_solution_click"' : '';
           if (lk.openLocal) {
-            return '<button type="button" data-open-local>' + escapeHtml(lk.text) + '</button>';
+            return '<button type="button" data-open-local' + trackAttr + '>' + escapeHtml(lk.text) + '</button>';
           }
-          return '<a href="' + escapeHtml(lk.url) + '"' + (lk.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + escapeHtml(lk.text) + '</a>';
+          if (lk.openWechat) {
+            return '<button type="button"' + cls + ' data-wechat-open' + trackAttr + '>' + escapeHtml(lk.text) + '</button>';
+          }
+          return '<a' + cls + ' href="' + escapeHtml(lk.url) + '"' + trackAttr + (lk.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + escapeHtml(lk.text) + '</a>';
         }).join('');
         var openAttr = (r.state === 'warn' && idx === firstWarnIdx) ? ' open' : '';
         return (
@@ -877,7 +1037,8 @@
       '- 结果：' + okN + ' 正常 / ' + warnN + ' 需确认 / ' + unkN + ' 网页端未知',
       '- IP 出口：' + rows[0].badge + ' | 防泄漏：' + rows[1].badge + ' | 时区/浏览器：' + rows[2].badge + ' | 官方与连通：' + rows[3].badge,
       (warnSummary.length ? '- 待确认项：' + warnSummary.join('、') : '- 浏览器在线项暂无明显异常'),
-      '- 说明：已过滤完整 IP 与账号信息；终端配置冲突与账号/账单状态需另外核对。'
+      '- 说明：已过滤完整 IP 与账号信息；终端配置冲突与账号/账单状态需另外核对。',
+      '检测工具：ClaudeSOS.com'
     ];
     return glines.join('\n');
   }
@@ -1068,6 +1229,7 @@
 
   (function initWechatBridge() {
     var wxId = String.fromCharCode(55, 50, 54, 50, 55);
+    var tgGroupUrl = 'https://t.me/+yzhnVUBsHeRlNGIx';
     var wxDialog = null;
 
     function ensureWxDialog() {
@@ -1080,30 +1242,37 @@
         '<div class="dlg-center" data-backdrop-close>' +
           '<div class="dlg-card" style="width:min(420px,100%);">' +
             '<div class="dlg-head">' +
-              '<h3 class="dlg-title" id="wx-title">联系维护者 · 微信号 ' + wxId + '</h3>' +
+              '<h3 class="dlg-title" id="wx-title">ClaudeSOS 交流与互助</h3>' +
               '<button class="dlg-close" type="button" data-dialog-close aria-label="关闭弹窗">×</button>' +
             '</div>' +
             '<div class="dlg-body">' +
-              '<p style="margin:0;font-size:13.5px;color:#383430;line-height:1.6;">站内诊断工具与指南均免费开源。如需联系维护者反馈问题或交流方案，可加微信 <strong>' + wxId + '</strong>（自助选购见 86ai.net）。</p>' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #E5E0D5;border-radius:10px;background:#FAF8F5;">' +
-                '<span style="font-family:var(--mono);font-size:20px;font-weight:800;color:#1B1917;">' + wxId + '</span>' +
+              '<p class="wx-modal-sub">环境检测 · 故障排查 · 使用交流</p>' +
+              '<p class="wx-modal-desc">添加维护者微信（<strong>' + wxId + '</strong>）申请入群，或先对比 <a href="/start/" style="color:var(--brand-btn);text-decoration:underline;">订阅方案 →</a></p>' +
+              '<div class="wx-qr-wrap">' +
+                '<img src="/assets/wechat-qr.jpg?v=1.0" alt="添加维护者微信二维码" loading="lazy" />' +
+              '</div>' +
+              '<div class="wx-code-row">' +
+                '<input class="wx-id-input" id="wx-id-field" type="text" readonly value="' + wxId + '" aria-label="维护者微信号" />' +
                 '<button class="btn btn-primary btn-sm" type="button" id="wx-copy-btn">复制微信号</button>' +
               '</div>' +
-              '<div style="text-align:center;">' +
-                '<img src="/assets/wechat-qr.jpg?v=1.0" alt="作者微信二维码" loading="lazy" style="width:176px;height:auto;border-radius:8px;border:1px solid #E5E0D5;" />' +
-              '</div>' +
+              '<p class="wx-safety">请勿向任何人发送账号密码、验证码或 API Key。</p>' +
             '</div>' +
             '<div class="dlg-foot">' +
-              '<a class="btn btn-outline btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=wechat_modal" target="_blank" rel="noopener">查看 86ai.net ↗</a>' +
-              '<button class="btn btn-primary btn-sm" type="button" data-dialog-close>关闭</button>' +
+              '<button class="btn btn-outline btn-sm" type="button" data-dialog-close>关闭</button>' +
+              '<a class="btn btn-outline btn-sm" href="' + tgGroupUrl + '" target="_blank" rel="noopener noreferrer" data-track="telegram_click">加入 Telegram ↗</a>' +
             '</div>' +
           '</div>' +
         '</div>';
       document.body.appendChild(d);
 
       d.addEventListener('click', function (ev) {
+        if (ev.target.closest('#wx-id-field')) {
+          var field = d.querySelector('#wx-id-field');
+          if (field && field.select) field.select();
+        }
         if (ev.target.closest('#wx-copy-btn')) {
-          copyText(wxId, '已复制微信号 ' + wxId);
+          trackEvent('wechat_copy');
+          copyText(wxId, '已复制微信号 ' + wxId + '（若内置浏览器受限可点击上方数字长按复制）');
         }
       });
       wxDialog = d;
@@ -1114,6 +1283,7 @@
       var trigger = ev.target.closest('[data-wechat-open]');
       if (!trigger) return;
       ev.preventDefault();
+      trackEvent('wechat_open');
       var d = ensureWxDialog();
       if (!d.open) d.showModal();
     });
