@@ -101,7 +101,7 @@
     }
   })();
 
-  /* Legacy subpage hash anchor compatibility (#console, #bento, #status, #knowledge) */
+  /* Legacy subpage hash anchor compatibility (#console, #bento, #status, #knowledge, #contact) */
   (function routeLegacyHash() {
     function handleHash() {
       var h = (window.location.hash || '').toLowerCase();
@@ -111,6 +111,8 @@
         targetId = 'diag-stage';
       } else if (h === '#knowledge') {
         targetId = 'triage';
+      } else if (h === '#contact') {
+        targetId = 'solutions';
       }
       if (targetId) {
         var targetEl = document.getElementById(targetId);

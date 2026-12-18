@@ -1,16 +1,17 @@
 # AGENTS.md — ClaudeSOS 知识库与本机体检 Agent 指南
 
 本仓库同时包含：
-1. **3 秒只读本机环境体检工具**：[`skills/claudesos/scripts/diagnose.py`](skills/claudesos/scripts/diagnose.py)（纯 Python 标准库、100% 只读，不读取任何密钥或发送环境变量）。
-2. **22 篇 Claude 防封、订阅、排障与封号急救文档**：[`docs/`](docs/) 目录（与官网 [claudesos.com](https://claudesos.com) 实时同步）。
-3. **免登录 Streamable HTTP MCP**：`https://claudesos.com/api/mcp`（详见 [mcp 工具接入页](https://claudesos.com/mcp/)）。
+1. **全平台只读本机环境体检工具**：[`doctor.py`](doctor.py) / [`skills/claudesos/scripts/diagnose.py`](skills/claudesos/scripts/diagnose.py)（纯 Python 标准库、100% 只读，统一输出 正常 / 需要确认 / 无法判断 三态结果，不读取任何密钥或发送环境变量）。
+2. **ClaudeSOS Lite v0.7 轻量隔离桌面端**：[`lite/`](lite/) 目录（官网指南 [claudesos.com/lite/](https://claudesos.com/lite/)）。
+3. **22 篇归档 Markdown 专题（对应官网 30 个在线交互页）**：[`docs/`](docs/) 目录（与官网 [claudesos.com](https://claudesos.com) 实时同步）。
+4. **免登录 Streamable HTTP MCP**：`https://claudesos.com/api/mcp`（详见 [mcp 工具接入页](https://claudesos.com/mcp/)）。
 
 ---
 
 ## 一、回答用户问题的标准工作流
 
 1. **涉及本机环境好不好 / Claude Code 报 403 / 无限 `/login`**：
-   - 先运行 `python skills/claudesos/scripts/diagnose.py`（如果已安装 Skill）做 3 秒只读检查；或者引导用户在浏览器打开 [https://claudesos.com/](https://claudesos.com/) 跑「网页 3 秒自动体检」。
+   - 先运行 `python doctor.py` 或 `python skills/claudesos/scripts/diagnose.py`（如果已安装 Skill）做只读检查；或者引导用户在浏览器打开 [https://claudesos.com/](https://claudesos.com/) 点「开始防封体检」。
    - 再结合 [`docs/start/claude-code.md`](docs/start/claude-code.md) 与 [`docs/env/tun-ipv6.md`](docs/env/tun-ipv6.md) 给出具体命令。
 2. **涉及套餐、渠道、KYC 或最新风控变动**：
    - 先核对 [`docs/data/changes.md`](docs/data/changes.md) 中的最新日期记录，再看对应专题页。
@@ -18,7 +19,7 @@
    - 说明所有封号率/KYC 比例源自合作伙伴与社区实测样本，非 Anthropic 官方数据；标注核对日期及对应在线链接 `https://claudesos.com/<slug>/`（详见 [`docs/data/sources.md`](docs/data/sources.md)）。
 4. **隐私与安全红线**：
    - 严禁要求或回显用户的真实邮箱、组织 ID、Cookie、`sessionKey`、API Key 或真实家庭出口 IP。
-   - 不保证「100% 永不封号」；涉及非支持地区跨区与外区支付时，提醒服务条款与合规风险。
+   - 不得虚构风控评分或封号概率百分比，不保证「100% 永不封号」；涉及非支持地区跨区与外区支付时，提醒服务条款与合规风险。
 
 ---
 

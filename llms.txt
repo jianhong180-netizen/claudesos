@@ -1,15 +1,15 @@
 # ClaudeSOS (claudesos.com)
 
-> ClaudeSOS V2.0 — Claude 与 Claude Code 免费环境诊断及故障急救工具：支持网页端在线检测、免安装本机只读诊断命令（统一 🟢 正常 / 🟡 需要确认 / ⚪ 未检测或无法判断 三态结果）、一键生成脱敏「复制给 AI / 群聊求助报告」，以及账号申诉、Apple 内购退款与 Claude Code 排障指南。
+> ClaudeSOS — Claude 防封环境检测与账号故障急救工具（登录 Claude 前，先检查使用环境）：支持网页端在线体检（出口 IP / IPv6 / WebRTC / 时区 / 官方状态）、免安装本机只读诊断命令（12 项三态实测：正常 / 需要确认 / 无法判断，绝不输出虚构评分）、ClaudeSOS Lite v0.7 桌面端，以及一键生成脱敏「复制给 AI / 群聊求助报告」和账号申诉、Apple 内购退款与 Claude Code 排障指南（全站共 30 个专题页）。
 
 ## 免安装终端只读诊断（ClaudeSOS Doctor）
 - 源码预览（公开只读，绝不自动覆盖剪贴板）：https://claudesos.com/doctor.py
 - GitHub 源码：https://github.com/jianhong180-netizen/claudesos/blob/main/lite/diagnose_core.py
 
-## MCP 知识库接入（免登录公开接口）
-- Streamable HTTP Endpoint: https://claudesos.com/api/mcp
-- Onboarding Guide: https://claudesos.com/mcp/
-- Tools: `list_guides`, `search_guides`, `read_guide`
+## 桌面端与 AI Agent 接入（免登录）
+- [ClaudeSOS Lite v0.7 轻量隔离工作台](https://claudesos.com/lite/): 0 虚拟机跨平台（Win 免装版 / macOS / Linux）独立浏览器沙盒 + 独立 mihomo 端口 Fail-Closed + 12 项三态检查与双报告导出
+- Streamable HTTP MCP Endpoint: https://claudesos.com/api/mcp
+- [MCP 与 Skill 接入指南](https://claudesos.com/mcp/): 免登录公开 MCP Tools（`list_guides`, `search_guides`, `read_guide`）与 Claude Code / Codex / Cursor 单文件 Skill 安装说明
 
 ## 核心常青专题页面
 - [Claude 小白照抄版与 7 步防封自检清单](https://claudesos.com/beginner/): 从第 0 步先清场到头 48 小时注意事项的保姆级「做什么 / 算对标准 / 卡住了看哪里」教程
