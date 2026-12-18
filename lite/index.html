@@ -91,6 +91,10 @@
           <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.6.0" target="_blank" rel="noreferrer">GitHub Release 页面 ↗</a>
           <a class="btn btn-glass btn-sm" href="https://github.com/jianhong180-netizen/claudesos/tree/main/lite" target="_blank" rel="noreferrer">查看完整源码 (lite/) ↗</a>
         </div>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--glass-border); font-size:12.5px; color:var(--muted); line-height:1.65;">
+          <div><b>SmartScreen 与校验提示</b>：免装版为未购买商业签名证书的开源打包程序。首次运行若弹出 Windows「已保护你的电脑」，点<b>「更多信息 → 仍要运行」</b>即可（介意二进制也可直接跑下方纯源码）。</div>
+          <div style="margin-top:4px;">压缩包 SHA-256：<code>c10107a724eeebaea99906ff7b6a7f445321c7589416a786b21f5b4975c8a568</code>（PowerShell 可用 <code>Get-FileHash ClaudeSOS_Lite_v0.6_OSS_win64.zip</code> 核对）</div>
+        </div>
       </div>
 
       <h2>为什么不用再凑“虚假全绿”的轻量工具？</h2>
@@ -183,11 +187,18 @@
       </div>
 
       <h2>macOS / Linux / 源码直跑方式</h2>
-      <p>需本机已装 Python 3.10+（无需额外 <code>pip install</code>，纯标准库即可解析 Clash YAML 并启动）：</p>
+      <p>无需拉取整套文档仓库，只要本机有 Python 3.10+（不需额外 <code>pip install</code>，纯标准库直接跑），复制下面一行即可拉取仅 4 个核心文件并立即启动：</p>
       <div class="code-box">
         <div class="code-box-head">
-          <span>克隆仓库并启动 ClaudeSOS Lite</span>
+          <span>免 git clone 一行直跑（macOS / Linux 推荐）</span>
           <button class="btn btn-aurora btn-sm" type="button" data-copy-code>一键复制命令</button>
+        </div>
+        <pre>mkdir -p ~/.claudesos-lite-app/assets && for f in claudesos_lite.py diagnose_core.py ui.html assets/claudesos_256.png; do curl -fsSL "https://claudesos.com/lite/$f" -o ~/.claudesos-lite-app/"$f"; done && python3 ~/.claudesos-lite-app/claudesos_lite.py</pre>
+      </div>
+      <div class="code-box">
+        <div class="code-box-head">
+          <span>或克隆完整仓库运行（Windows / macOS / Linux）</span>
+          <button class="btn btn-glass btn-sm" type="button" data-copy-code>复制</button>
         </div>
         <pre>git clone https://github.com/jianhong180-netizen/claudesos.git
 cd claudesos/lite

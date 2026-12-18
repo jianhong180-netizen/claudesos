@@ -28,9 +28,17 @@
 ## 快速使用
 
 ### 方式一：Windows 免装可执行版（无需 Python）
-前往 [GitHub Releases](https://github.com/jianhong180-netizen/claudesos/releases) 下载 `ClaudeSOS_Lite_v0.6_OSS_win64.zip`，解压后双击 `ClaudeSOS_Lite.exe` 即可。
+前往 [claudesos.com/lite/](https://claudesos.com/lite/) 或 [GitHub Releases](https://github.com/jianhong180-netizen/claudesos/releases/tag/v0.6.0) 下载 `ClaudeSOS_Lite_v0.6_OSS_win64.zip`，解压后双击 `ClaudeSOS_Lite.exe` 即可。
 
-### 方式二：源码直接运行（Windows / macOS / Linux，纯 Python 3.10+ 标准库）
+- **SHA-256 校验码**：`c10107a724eeebaea99906ff7b6a7f445321c7589416a786b21f5b4975c8a568`
+- **SmartScreen 提示**：未购代码签名证书，首次运行若遇 Windows 蓝框拦截点「更多信息 → 仍要运行」即可，也可直接使用下方源码直跑。
+
+### 方式二：macOS / Linux / 源码直跑（免 `git clone` 整仓，纯 Python 3.10+ 标准库）
+```bash
+mkdir -p ~/.claudesos-lite-app/assets && for f in claudesos_lite.py diagnose_core.py ui.html assets/claudesos_256.png; do curl -fsSL "https://claudesos.com/lite/$f" -o ~/.claudesos-lite-app/"$f"; done && python3 ~/.claudesos-lite-app/claudesos_lite.py
+```
+
+或克隆完整仓库运行：
 ```bash
 git clone https://github.com/jianhong180-netizen/claudesos.git
 cd claudesos/lite
