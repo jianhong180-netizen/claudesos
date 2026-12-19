@@ -404,7 +404,31 @@ export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function onRequestGet() {
+export async function onRequestGet(context) {
+  const req = context?.request;
+  const accept = (req?.headers?.get("accept") || "").toLowerCase();
+  const ua = req?.headers?.get("user-agent") || "";
+
+  // MCP Streamable HTTP clients open GET for an optional SSE notification stream.
+  // Stateless servers without GET SSE must return 405 Method Not Allowed so clients
+  // do not reconnect in a tight loop after a short-lived 200 JSON response.
+  if (accept.includes("text/event-stream") || /claude-code|agent-sdk/i.test(ua)) {
+    return new Response(
+      JSON.stringify({
+        error: "Method Not Allowed",
+        message: "Stateless Streamable HTTP MCP endpoint; send JSON-RPC 2.0 POST requests to /api/mcp."
+      }),
+      {
+        status: 405,
+        headers: {
+          ...CORS_HEADERS,
+          Allow: "POST, OPTIONS",
+          "Cache-Control": "no-store"
+        }
+      }
+    );
+  }
+
   return new Response(
     JSON.stringify({
       name: "ClaudeSOS MCP Server",
@@ -415,7 +439,13 @@ export async function onRequestGet() {
       llms_txt: "https://claudesos.com/llms.txt",
       tools: TOOLS.map((t) => t.name)
     }, null, 2),
-    { status: 200, headers: CORS_HEADERS }
+    {
+      status: 200,
+      headers: {
+        ...CORS_HEADERS,
+        "Cache-Control": "public, max-age=300"
+      }
+    }
   );
 }
 
