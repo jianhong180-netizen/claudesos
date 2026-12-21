@@ -1173,7 +1173,8 @@
       tech: 'account_state=unknown · billing_source=unknown',
       links: [
         { text: '账号受限官方申诉指南 →', url: '/appeal/', ext: false },
-        { text: 'Apple 内购退款教程 →', url: '/apple-refund/', ext: false }
+        { text: 'Apple 内购退款教程 →', url: '/apple-refund/', ext: false },
+        { text: '没外币卡/懒得自己开？86ai.net 成品与直充方案 ↗', url: 'https://86ai.net/?utm_source=claudesos&utm_medium=diag_result&utm_content=account', ext: true, solution: true }
       ]
     };
 
@@ -1565,7 +1566,7 @@
             '</div>' +
             '<div class="dlg-body">' +
               '<p class="wx-modal-sub">环境检测 · 故障排查 · 使用交流</p>' +
-              '<p class="wx-modal-desc">添加维护者微信（<strong>' + wxId + '</strong>）申请入群，或先对比 <a href="/start/" style="color:var(--brand-btn);text-decoration:underline;">订阅方案 →</a></p>' +
+              '<p class="wx-modal-desc">添加维护者微信（<strong>' + wxId + '</strong>）申请入群；也可先看 <a href="/start/" style="color:var(--brand-btn);text-decoration:underline;">订阅方案 →</a> 或前往 <a href="https://86ai.net/?utm_source=claudesos&utm_medium=wx_modal&utm_content=home" target="_blank" rel="noopener noreferrer" style="color:var(--brand-btn);text-decoration:underline;">86ai.net 发卡网 ↗</a></p>' +
               '<div class="wx-qr-wrap">' +
                 '<img src="/assets/wechat-qr.jpg?v=1.0" alt="添加维护者微信二维码" loading="lazy" />' +
               '</div>' +
