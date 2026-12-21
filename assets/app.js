@@ -977,9 +977,9 @@
 
     var ipLinks = [];
     if (ipinfo && ipinfo.ip) {
-      ipLinks.push({ text: 'Scamalytics 免费复核 (' + maskCandidateIp(ipinfo.ip) + ') ↗', url: 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip), ext: true });
+      ipLinks.push({ text: 'Scamalytics 交叉复核 (' + maskCandidateIp(ipinfo.ip) + ') ↗', url: 'https://scamalytics.com/ip/' + encodeURIComponent(ipinfo.ip), ext: true });
     }
-    ipLinks.push({ text: 'IPPure 免费复核 ↗', url: 'https://ippure.com/', ext: true });
+    ipLinks.push({ text: 'IPPure 深度复核 ↗', url: 'https://ippure.com/', ext: true });
     if (ipState === 'warn') {
       ipLinks.push({ text: '查看住宅网络与线路成本对比（含合作说明） →', url: '/ip/', ext: false, solution: true });
     } else {
@@ -1077,7 +1077,7 @@
       leakNext = '若与你的国内/本地真实 IP 段接近，说明存在 UDP WebRTC 泄漏，请在代理工具中开启 Tun 模式或禁用 WebRTC 非代理 UDP。';
     }
 
-    var leakLinks = [{ text: '查看免费 Tun 模式与关 IPv6 教程 →', url: '/tun-ipv6/', ext: false }];
+    var leakLinks = [{ text: '查看 Tun 模式与关 IPv6 教程 →', url: '/tun-ipv6/', ext: false }];
     if (leakState === 'warn') {
       leakLinks.push({ text: '分流配置没搞定？加入交流群找维护者协助 →', openWechat: true, solution: true });
     }
