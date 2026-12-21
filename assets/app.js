@@ -414,6 +414,14 @@
   var conclDesc = document.getElementById('concl-desc');
   var conclActionBtn = document.getElementById('concl-action-btn');
 
+  var exposureCard = document.getElementById('exposure-card');
+  var expRingFg = document.getElementById('exp-ring-fg');
+  var expScoreNum = document.getElementById('exp-score-num');
+  var expLevelPill = document.getElementById('exp-level-pill');
+  var expSubText = document.getElementById('exp-sub-text');
+  var expChipsEl = document.getElementById('exp-chips');
+  var expDetailBtn = document.getElementById('exp-detail-btn');
+
   var resultRowsEl = document.getElementById('result-rows');
   var reportBar = document.getElementById('report-bar');
   var btnAiReport = document.getElementById('btn-ai-report');
@@ -654,6 +662,88 @@
     return { webdriver: webdriver, renderer: renderer, suspicious: suspicious };
   }
 
+  function computeExposureIndex(profile, edgeTz) {
+    var tzPts = 0;
+    var sysTz = profile.sysTz || '';
+    var offsetMin = -new Date().getTimezoneOffset();
+    if (/^Asia\/(Shanghai|Urumqi|Chongqing|Chungking|Harbin|Kashgar)$/i.test(sysTz)) {
+      tzPts = 35;
+    } else if (/^Asia\/(Hong_Kong|Macau|Taipei)$/i.test(sysTz) || offsetMin === 480) {
+      tzPts = 25;
+    } else if (edgeTz && sysTz && edgeTz !== sysTz) {
+      tzPts = 15;
+    }
+
+    var langPts = 0;
+    var firstLang = (profile.langs[0] || '').toLowerCase();
+    if (/^zh(?:-cn|-hans)?$/i.test(firstLang)) {
+      langPts = 25;
+    } else if (/^zh/i.test(firstLang)) {
+      langPts = 15;
+    } else if (profile.langs.some(function (l) { return /^zh/i.test(l); })) {
+      langPts = 10;
+    }
+
+    var fontPts = 0;
+    if (profile.cnFonts.length > 0) {
+      fontPts = Math.min(25, 13 + Math.min(6, profile.cnFonts.length) * 2);
+    }
+
+    var localePts = 0;
+    var loc = (profile.intlLocale || '').toLowerCase();
+    if (/^zh(?:-cn|-hans)?$/i.test(loc)) {
+      localePts = 15;
+    } else if (/^zh/i.test(loc)) {
+      localePts = 8;
+    }
+
+    var score = Math.min(100, tzPts + langPts + fontPts + localePts);
+    var level = score >= 65 ? 'high' : (score >= 31 ? 'mid' : 'low');
+    var levelLabel = score >= 65 ? '高度暴露' : (score >= 31 ? '中度暴露' : '低暴露');
+    var subText = score >= 65
+      ? '基于本机时区、语言、中文字体与区域实测（非封号概率；新开号/换号建议建英文 Profile 压到 30 以下）。'
+      : (score >= 31
+        ? '浏览器已部分隔离但仍留有明显中文环境信号（非封号概率；新开号可继续排查未对齐项）。'
+        : '本机中文特征暴露较少（非封号概率；日常仍需结合出口纯净度与本地代理一致性）。');
+
+    return {
+      score: score,
+      level: level,
+      levelLabel: levelLabel,
+      subText: subText,
+      chips: [
+        { label: '系统时区', pts: tzPts },
+        { label: '首选语言', pts: langPts },
+        { label: '中文字体', pts: fontPts },
+        { label: 'Intl 区域', pts: localePts }
+      ]
+    };
+  }
+
+  function renderExposureCard(exposure) {
+    if (!exposureCard || !exposure) return;
+    exposureCard.hidden = false;
+    exposureCard.className = 'exposure-card is-' + exposure.level;
+    if (expScoreNum) expScoreNum.textContent = String(exposure.score);
+    if (expLevelPill) expLevelPill.textContent = exposure.levelLabel;
+    if (expSubText) expSubText.textContent = exposure.subText;
+    if (expRingFg) {
+      var circ = 2 * Math.PI * 30;
+      var offset = circ * (1 - Math.max(0, Math.min(100, exposure.score)) / 100);
+      expRingFg.style.strokeDasharray = circ.toFixed(1);
+      expRingFg.style.strokeDashoffset = offset.toFixed(1);
+    }
+    if (expChipsEl) {
+      expChipsEl.innerHTML = exposure.chips.map(function (c) {
+        var hit = c.pts > 0;
+        return '<button class="exp-chip ' + (hit ? 'is-hit' : 'is-clean') + '" type="button" data-open-browser-row>' +
+          '<span>' + escapeHtml(c.label) + '</span>' +
+          '<strong>' + (hit ? ('+' + c.pts) : '0') + '</strong>' +
+        '</button>';
+      }).join('');
+    }
+  }
+
   function collectBrowserProfile() {
     var sysTz = '';
     var intlLocale = '';
@@ -702,6 +792,7 @@
     }
     if (heroSvg) heroSvg.classList.add('is-scanning');
     if (conclBox) conclBox.hidden = true;
+    if (exposureCard) exposureCard.hidden = true;
     if (reportBar) reportBar.hidden = true;
     if (rescanBtn) rescanBtn.hidden = true;
     setSheetHeaderState('scanning', '正在检查防封环境…');
@@ -766,7 +857,8 @@
       applyStatusSummary(statusData);
 
       var rows = buildResultRows(statusData, edge, rtt, aiTrace, comTrace, rtc, dns, ipinfo, profile);
-      latestCheckData = { rows: rows };
+      var exposure = computeExposureIndex(profile, (edge && edge.timezone) || '');
+      latestCheckData = { rows: rows, exposure: exposure };
 
       var anyHardError = !edge && !statusData;
       if (anyHardError) {
@@ -775,7 +867,7 @@
         trackEvent('online_check_complete');
       }
 
-      renderResultView(rows, anyHardError);
+      renderResultView(rows, anyHardError, exposure);
     }).finally(function () {
       isScanning = false;
       if (goStartBtn) {
@@ -1181,11 +1273,12 @@
     return [ipRow, leakRow, browserRow, connRow, localRow, accountRow];
   }
 
-  function renderResultView(rows, hardError) {
+  function renderResultView(rows, hardError, exposure) {
     var warnRows = rows.filter(function (r) { return r.state === 'warn'; });
 
     if (rescanBtn) rescanBtn.hidden = false;
     if (reportBar) reportBar.hidden = false;
+    if (exposure) renderExposureCard(exposure);
 
     if (hardError) {
       setSheetHeaderState('warn', '连接接口失败');
@@ -1291,6 +1384,18 @@
   if (goStartBtn) goStartBtn.addEventListener('click', runOnlineDiagnostic);
   if (rescanBtn) rescanBtn.addEventListener('click', runOnlineDiagnostic);
 
+  function openBrowserSignalsRow() {
+    var brRow = resultRowsEl && resultRowsEl.querySelector('.check-row[data-row="browser"]');
+    if (brRow) {
+      brRow.open = true;
+      brRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  if (expDetailBtn) expDetailBtn.addEventListener('click', openBrowserSignalsRow);
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-open-browser-row]')) openBrowserSignalsRow();
+  });
+
   /* --------------------------------------------------------------------------
      Report Preview Dialog (Sample / AI / Group — Never Auto-Writes Clipboard)
   -------------------------------------------------------------------------- */
@@ -1311,11 +1416,12 @@
     return '[未知]';
   }
 
-  function buildReportText(kind, rows, symptomRaw) {
+  function buildReportText(kind, rows, symptomRaw, exposure) {
     var symptom = sanitizeUserSymptom(symptomRaw) || '（请补充现象：例如网页可用但 Claude Code 报 403）';
     var okN = rows.filter(function (x) { return x.state === 'ok'; }).length;
     var warnN = rows.filter(function (x) { return x.state === 'warn'; }).length;
     var unkN = rows.filter(function (x) { return x.state === 'unknown'; }).length;
+    var expText = exposure ? (exposure.score + '/100（' + exposure.levelLabel + '）') : '';
 
     if (kind === 'ai') {
       var lines = [
@@ -1323,7 +1429,7 @@
         '',
         '【检测汇总】',
         '- 检测方式：浏览器在线检测（未执行本机终端命令）',
-        '- 检查结果：' + okN + ' 项正常 / ' + warnN + ' 项需确认 / ' + unkN + ' 项无法在网页判断',
+        '- 检查结果：' + okN + ' 项正常 / ' + warnN + ' 项需确认 / ' + unkN + ' 项无法在网页判断' + (expText ? (' | 环境暴露指数：' + expText) : ''),
         '',
         '【分项事实（敏感信息已过滤）】'
       ];
@@ -1353,7 +1459,7 @@
     var glines = [
       '【Claude 防封与求助环境摘要】（网页在线检测）',
       '- 现象：' + symptom,
-      '- 结果：' + okN + ' 正常 / ' + warnN + ' 需确认 / ' + unkN + ' 网页端未知',
+      '- 结果：' + okN + ' 正常 / ' + warnN + ' 需确认 / ' + unkN + ' 网页端未知' + (expText ? (' | 环境暴露指数：' + expText) : ''),
       '- IP 出口：' + rows[0].badge + ' | 防泄漏(IPv6/WebRTC/DNS)：' + rows[1].badge + ' | 浏览器特征：' + rows[2].badge + ' | 官方与连通：' + rows[3].badge,
       (warnSummary.length ? '- 待确认项：' + warnSummary.join('、') : '- 浏览器在线项暂无明显异常'),
       '- 说明：已过滤完整 IP 与账号信息；终端配置冲突与账号/账单状态需另外核对。',
@@ -1385,7 +1491,8 @@
       return;
     }
     var rows = latestCheckData ? latestCheckData.rows : [];
-    reportPreviewPre.textContent = buildReportText(currentDialogMode, rows, reportSymptomInput ? reportSymptomInput.value : '');
+    var exposure = latestCheckData ? latestCheckData.exposure : null;
+    reportPreviewPre.textContent = buildReportText(currentDialogMode, rows, reportSymptomInput ? reportSymptomInput.value : '', exposure);
   }
 
   function openReportDialog(mode) {

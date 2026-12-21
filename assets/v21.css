@@ -542,6 +542,174 @@ code, pre { font-family: var(--mono); }
   color: var(--ink-2);
 }
 
+/* Compact Horizontal Exposure Index Card (Inside #panel-online, Revealed Post-Scan) */
+.exposure-card[hidden] { display: none; }
+.exposure-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 12px 20px 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #FFFDF9 0%, #FAF6EE 100%);
+}
+.exp-ring-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+}
+.exp-ring {
+  display: block;
+  transform: rotate(-90deg);
+}
+.exp-ring-bg {
+  fill: none;
+  stroke: #EAE4D8;
+  stroke-width: 6.5;
+}
+.exp-ring-fg {
+  fill: none;
+  stroke: var(--brand-btn);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s var(--ease), stroke 0.2s;
+}
+.exposure-card.is-high .exp-ring-fg { stroke: #C24D27; }
+.exposure-card.is-mid .exp-ring-fg { stroke: #D97706; }
+.exposure-card.is-low .exp-ring-fg { stroke: #16A36A; }
+@media (prefers-reduced-motion: reduce) {
+  .exp-ring-fg { transition: none; }
+}
+.exp-ring-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.exp-ring-num strong {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.exp-ring-num span {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.exp-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.exp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.exp-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.exp-title {
+  font-size: 14.5px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.exp-level {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.exposure-card.is-high .exp-level {
+  background: rgba(194, 77, 39, 0.12);
+  color: #B43B16;
+}
+.exposure-card.is-mid .exp-level {
+  background: rgba(217, 119, 6, 0.14);
+  color: #B45309;
+}
+.exposure-card.is-low .exp-level {
+  background: rgba(22, 163, 106, 0.12);
+  color: #15803D;
+}
+.exp-detail-btn {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-btn);
+  white-space: nowrap;
+}
+.exp-detail-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.exp-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.exp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.exp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #FFFFFF;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.exp-chip.is-hit {
+  border-color: rgba(194, 77, 39, 0.34);
+  background: #FFFBF7;
+}
+.exp-chip strong {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #C24D27;
+}
+.exp-chip.is-clean strong {
+  color: #15803D;
+}
+@media (max-width: 760px) {
+  .exposure-card {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-items: center;
+    margin: 10px 14px 4px;
+    padding: 12px 13px;
+    gap: 8px 12px;
+  }
+  .exp-ring-wrap,
+  .exp-ring {
+    width: 58px;
+    height: 58px;
+  }
+  .exp-ring-num strong { font-size: 17px; }
+  .exp-body { display: contents; }
+  .exp-head { grid-column: 2; }
+  .exp-sub { grid-column: 1 / -1; }
+  .exp-chips { grid-column: 1 / -1; }
+}
+
 /* 6-Row Structured Checklist Table */
 .check-list {
   display: grid;
