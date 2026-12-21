@@ -416,6 +416,8 @@
 
   var exposureCard = document.getElementById('exposure-card');
   var expRingFg = document.getElementById('exp-ring-fg');
+  var expRingDot = document.getElementById('exp-ring-dot');
+  var expTicksEl = document.getElementById('exp-ticks');
   var expScoreNum = document.getElementById('exp-score-num');
   var expLevelPill = document.getElementById('exp-level-pill');
   var expSubText = document.getElementById('exp-sub-text');
@@ -720,18 +722,49 @@
     };
   }
 
+  function ensureDialTicks() {
+    if (!expTicksEl || expTicksEl.childNodes.length) return;
+    var parts = [];
+    for (var i = 0; i < 24; i++) {
+      var deg = i * 15;
+      var rad = (deg - 90) * Math.PI / 180;
+      var isMajor = (i % 6 === 0);
+      var rOuter = 53.5;
+      var rInner = isMajor ? 49.5 : 51;
+      var x1 = (60 + rInner * Math.cos(rad)).toFixed(2);
+      var y1 = (60 + rInner * Math.sin(rad)).toFixed(2);
+      var x2 = (60 + rOuter * Math.cos(rad)).toFixed(2);
+      var y2 = (60 + rOuter * Math.sin(rad)).toFixed(2);
+      parts.push('<line' + (isMajor ? ' class="is-major"' : '') + ' x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>');
+    }
+    expTicksEl.innerHTML = parts.join('');
+  }
+
   function renderExposureCard(exposure) {
     if (!exposureCard || !exposure) return;
+    ensureDialTicks();
     exposureCard.hidden = false;
     exposureCard.className = 'exposure-card is-' + exposure.level;
     if (expScoreNum) expScoreNum.textContent = String(exposure.score);
     if (expLevelPill) expLevelPill.textContent = exposure.levelLabel;
     if (expSubText) expSubText.textContent = exposure.subText;
+    var clamped = Math.max(0, Math.min(100, exposure.score));
     if (expRingFg) {
-      var circ = 2 * Math.PI * 30;
-      var offset = circ * (1 - Math.max(0, Math.min(100, exposure.score)) / 100);
+      var r = 46;
+      var circ = 2 * Math.PI * r;
+      var offset = circ * (1 - clamped / 100);
       expRingFg.style.strokeDasharray = circ.toFixed(1);
       expRingFg.style.strokeDashoffset = offset.toFixed(1);
+    }
+    if (expRingDot) {
+      if (clamped <= 0) {
+        expRingDot.style.opacity = '0';
+      } else {
+        expRingDot.style.opacity = '1';
+        var rad = ((clamped / 100) * 360 - 90) * Math.PI / 180;
+        expRingDot.setAttribute('cx', (60 + 46 * Math.cos(rad)).toFixed(2));
+        expRingDot.setAttribute('cy', (60 + 46 * Math.sin(rad)).toFixed(2));
+      }
     }
     if (expChipsEl) {
       expChipsEl.innerHTML = exposure.chips.map(function (c) {
