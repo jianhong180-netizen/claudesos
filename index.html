@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://claudesos.com/" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3.0" />
-  <link rel="stylesheet" href="assets/v21.css?v=2.4" />
+  <link rel="stylesheet" href="assets/v21.css?v=2.5" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -240,40 +240,40 @@
                     <span class="check-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
                     <span>网络出口与 IP 属性</span>
                   </span>
-                  <span class="check-mid">检查 IP 归属地区、机房/住宅属性与纯净度复核</span>
+                  <span class="check-mid">检查归属地区、机房属性及 claude.ai 分流出口一致性</span>
                   <span class="check-right">
                     <span class="state-pill is-idle"><span class="state-circle is-idle"></span>等待检测</span>
                   </span>
                 </summary>
-                <div class="check-detail">点击「开始防封体检」后，将检测当前出口地区是否受支持、ASN 网络组织归属，并提供 Scamalytics / IPPure 交叉核验入口。</div>
+                <div class="check-detail">点击「开始防封体检」后，将检测当前出口地区、ASN 归属，并直测 <code>claude.ai / claude.com</code> 实际走出的节点是否串线。</div>
               </details>
 
               <details class="check-row" data-row="leak">
                 <summary class="check-summary">
                   <span class="check-name">
                     <span class="check-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg></span>
-                    <span>防泄漏 (IPv6 / WebRTC)</span>
+                    <span>防泄漏 (IPv6 / WebRTC / DNS)</span>
                   </span>
-                  <span class="check-mid">排查 IPv6 绕过代理与 WebRTC 真实网络地址暴露</span>
+                  <span class="check-mid">排查 IPv6 绕过、WebRTC 暴露与国内 DNS 解析泄露</span>
                   <span class="check-right">
                     <span class="state-pill is-idle"><span class="state-circle is-idle"></span>等待检测</span>
                   </span>
                 </summary>
-                <div class="check-detail">检查是否存在直连 IPv6 流量绕过代理，以及浏览器 WebRTC STUN 是否暴露本地真实公网 IP。</div>
+                <div class="check-detail">同时排查直连 IPv6 绕过、浏览器 WebRTC 公网地址暴露（自动过滤 Fake-IP 内网段），以及 DNS 是否漏回国内运营商解析。</div>
               </details>
 
               <details class="check-row" data-row="browser">
                 <summary class="check-summary">
                   <span class="check-name">
                     <span class="check-ic" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-                    <span>时区与浏览器特征</span>
+                    <span>浏览器与中文环境特征</span>
                   </span>
-                  <span class="check-mid">对比系统时区与出口地区，排查自动化指纹特征</span>
+                  <span class="check-mid">核对时区对齐、系统语言、中文字体与自动化特征</span>
                   <span class="check-right">
                     <span class="state-pill is-idle"><span class="state-circle is-idle"></span>等待检测</span>
                   </span>
                 </summary>
-                <div class="check-detail">核对系统时区与当前出口时区是否一致，并检查是否存在自动化/虚拟渲染特征（不读取扩展与 Cookie）。</div>
+                <div class="check-detail">读取系统时区、浏览器首选语言、Intl 区域、已装简繁中文字体与自动化特征，客观呈现暴露项并说明影响边界（不搞虚构打分）。</div>
               </details>
 
               <details class="check-row" data-row="connectivity">
@@ -719,6 +719,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js?v=2.7"></script>
-  <script src="assets/app.js?v=4.4"></script>
+  <script src="assets/app.js?v=4.5"></script>
 </body>
 </html>

@@ -222,6 +222,8 @@
     if (ip.indexOf('.local') !== -1 || ip === '127.0.0.1' || ip === '::1') return true;
     if (/^10\./.test(ip) || /^192\.168\./.test(ip) || /^169\.254\./.test(ip)) return true;
     if (/^172\.(1[6-9]|2\d|3[01])\./.test(ip)) return true;
+    // Clash / Mihomo Tun Fake-IP (198.18.0.0/15) & CGNAT (100.64.0.0/10)
+    if (/^198\.1[89]\./.test(ip) || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(ip)) return true;
     if (/^(fe80|fc00|fd[0-9a-f]{2}):/i.test(ip)) return true;
     return false;
   }
@@ -513,6 +515,130 @@
     });
   }
 
+  var UNSUPPORTED_LOCS = ['CN', 'HK', 'MO', 'RU', 'BY', 'IR', 'KP', 'CU', 'SY', 'VE'];
+  var CN_TIMEZONES = /^(Asia\/(Shanghai|Urumqi|Chongqing|Chungking|Harbin|Kashgar|Hong_Kong|Macau|Taipei))$/i;
+  var CN_FONT_LIST = [
+    'Microsoft YaHei', 'Microsoft YaHei UI', 'SimSun', 'NSimSun', 'SimHei',
+    'KaiTi', 'DengXian', 'PingFang SC', 'Hiragino Sans GB', 'STHeiti',
+    'Songti SC', 'Source Han Sans CN', 'Noto Sans CJK SC', 'WenQuanYi Micro Hei',
+    'Microsoft JhengHei'
+  ];
+
+  function probeClaudeTrace(host) {
+    return fetchWithTimeout('https://' + host + '/cdn-cgi/trace', 2600)
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (txt) {
+        if (!txt) return null;
+        var map = {};
+        txt.split(/\r?\n/).forEach(function (line) {
+          var idx = line.indexOf('=');
+          if (idx > 0) map[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+        });
+        if (!map.ip && !map.colo) return null;
+        return { host: host, ip: map.ip || '', colo: map.colo || '', loc: map.loc || '' };
+      })
+      .catch(function () { return null; });
+  }
+
+  function resolverSubnetKey(ip) {
+    if (!ip) return '';
+    if (ip.indexOf(':') !== -1) {
+      return ip.split(':').slice(0, 4).join(':');
+    }
+    var parts = ip.split('.');
+    return parts.length === 4 ? parts.slice(0, 3).join('.') : ip;
+  }
+
+  function isCnDnsResolver(entry) {
+    if (!entry) return false;
+    var cc = String(entry.CountryCode || '').toUpperCase();
+    if (cc === 'CN') return true;
+    var isp = String(entry.ISP || '');
+    return /china telecom|chinanet|china unicom|china mobile|cmnet|alidns|dnspod|114dns|cnnic|tencent|alibaba/i.test(isp);
+  }
+
+  function detectDnsLeaks() {
+    var urls = [0, 1].map(function (idx) {
+      var rand = Date.now().toString(36) + idx + Math.random().toString(36).slice(2, 9);
+      return 'https://' + rand + '.ipv4.surfsharkdns.com/';
+    });
+    return Promise.all(urls.map(function (u) {
+      return fetchWithTimeout(u, 2800)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    })).then(function (results) {
+      var seen = {};
+      var resolvers = [];
+      var anyOk = false;
+      results.forEach(function (obj) {
+        if (!obj || typeof obj !== 'object') return;
+        anyOk = true;
+        Object.keys(obj).forEach(function (k) {
+          var item = obj[k];
+          if (!item || !item.IP || isPrivateOrLocalIp(item.IP)) return;
+          var key = resolverSubnetKey(item.IP);
+          if (seen[key]) return;
+          seen[key] = true;
+          resolvers.push({
+            maskedIp: maskCandidateIp(item.IP),
+            countryCode: String(item.CountryCode || '').toUpperCase(),
+            country: item.Country || '',
+            isp: item.ISP || '',
+            isCn: isCnDnsResolver(item)
+          });
+        });
+      });
+      var cnResolvers = resolvers.filter(function (x) { return x.isCn; });
+      var foreignResolvers = resolvers.filter(function (x) { return !x.isCn; });
+      return {
+        status: resolvers.length ? 'ok' : (anyOk ? 'empty' : 'unreachable'),
+        resolvers: resolvers,
+        cnResolvers: cnResolvers,
+        foreignResolvers: foreignResolvers
+      };
+    });
+  }
+
+  function detectChineseFonts() {
+    var matched = [];
+    try {
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext && canvas.getContext('2d');
+      if (!ctx) return matched;
+      var sample = '中文字体检测ABCabc012';
+      var baseFamilies = ['monospace', 'sans-serif', 'serif'];
+      var baseWidths = {};
+      baseFamilies.forEach(function (base) {
+        ctx.font = '72px ' + base;
+        baseWidths[base] = ctx.measureText(sample).width;
+      });
+      CN_FONT_LIST.forEach(function (fontName) {
+        for (var i = 0; i < baseFamilies.length; i++) {
+          var base = baseFamilies[i];
+          ctx.font = '72px "' + fontName + '", ' + base;
+          if (Math.abs(ctx.measureText(sample).width - baseWidths[base]) > 0.5) {
+            matched.push(fontName);
+            break;
+          }
+        }
+      });
+    } catch (_) {}
+    return matched;
+  }
+
+  function formatUtcOffset() {
+    try {
+      var mins = -new Date().getTimezoneOffset();
+      var sign = mins >= 0 ? '+' : '-';
+      var abs = Math.abs(mins);
+      var hh = Math.floor(abs / 60);
+      var mm = abs % 60;
+      return 'UTC' + sign + hh + (mm ? ':' + (mm < 10 ? '0' + mm : mm) : '');
+    } catch (_) {
+      return 'UTC?';
+    }
+  }
+
   function detectBrowserFlags() {
     var webdriver = !!navigator.webdriver;
     var renderer = '';
@@ -526,6 +652,42 @@
     } catch (_) {}
     var suspicious = webdriver || /swiftshader|llvmpipe|software|virtualbox|vmware/i.test(renderer);
     return { webdriver: webdriver, renderer: renderer, suspicious: suspicious };
+  }
+
+  function collectBrowserProfile() {
+    var sysTz = '';
+    var intlLocale = '';
+    try {
+      var opts = Intl.DateTimeFormat().resolvedOptions();
+      sysTz = opts.timeZone || '';
+      intlLocale = opts.locale || '';
+    } catch (_) {}
+    var offsetMin = -new Date().getTimezoneOffset();
+    var offsetStr = formatUtcOffset();
+    var langs = [];
+    try {
+      langs = (navigator.languages && navigator.languages.length ? Array.prototype.slice.call(navigator.languages) : [navigator.language || '']).filter(Boolean);
+    } catch (_) {}
+    var cnFonts = detectChineseFonts();
+    var flags = detectBrowserFlags();
+    var tzCn = CN_TIMEZONES.test(sysTz) || offsetMin === 480;
+    var langCn = langs.some(function (l) { return /^zh\b/i.test(l); });
+    var localeCn = /^zh\b/i.test(intlLocale);
+    var fontCn = cnFonts.length > 0;
+    var cnHits = [tzCn, langCn, localeCn, fontCn].filter(Boolean).length;
+    return {
+      sysTz: sysTz,
+      offsetStr: offsetStr,
+      intlLocale: intlLocale,
+      langs: langs,
+      cnFonts: cnFonts,
+      flags: flags,
+      tzCn: tzCn,
+      langCn: langCn,
+      localeCn: localeCn,
+      fontCn: fontCn,
+      cnHits: cnHits
+    };
   }
 
   function runOnlineDiagnostic() {
@@ -544,9 +706,9 @@
     if (rescanBtn) rescanBtn.hidden = true;
     setSheetHeaderState('scanning', '正在检查防封环境…');
 
-    setRowRunning('ip_exit', '识别出口与 IP 属性…');
-    setRowRunning('leak', '探测 IPv6 / WebRTC…');
-    setRowRunning('browser', '对比时区与特征…');
+    setRowRunning('ip_exit', '识别出口与 claude.ai 分流…');
+    setRowRunning('leak', '探测 IPv6 / WebRTC / DNS…');
+    setRowRunning('browser', '比对时区与中文特征…');
     setRowRunning('connectivity', '核对官方与延迟…');
 
     var pStatus = fetchWithTimeout('https://status.claude.com/api/v2/summary.json', 2500)
@@ -572,33 +734,38 @@
         return { data: d, rtt: rtt };
       });
 
+    var pAiTrace = probeClaudeTrace('claude.ai');
+    var pComTrace = probeClaudeTrace('claude.com');
+
     var pRtc = detectWebRtcLeaks().then(function (r) {
       if (resultRowsEl) {
         var leakRight = resultRowsEl.querySelector('[data-row="leak"] .check-right');
         if (leakRight && leakRight.querySelector('.is-running')) {
-          leakRight.innerHTML = '<span class="state-pill is-running">' + spinnerSvg('sheet-spinner') + '<span>整理结果…</span></span>';
+          leakRight.innerHTML = '<span class="state-pill is-running">' + spinnerSvg('sheet-spinner') + '<span>核查 DNS 泄露…</span></span>';
         }
       }
       return r;
     });
+    var pDns = detectDnsLeaks();
     var pIpinfo = fetchWithTimeout('https://ipinfo.io/json', 3000)
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
 
-    Promise.all([pStatus, pEdge, pRtc, pIpinfo]).then(function (res) {
+    Promise.all([pStatus, pEdge, pAiTrace, pComTrace, pRtc, pDns, pIpinfo]).then(function (res) {
       var statusData = res[0];
       var edgeWrap = res[1];
       var edge = edgeWrap && edgeWrap.data;
       var rtt = edgeWrap ? edgeWrap.rtt : 0;
-      var rtc = res[2];
-      var ipinfo = res[3];
-      var sysTz = '';
-      try { sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
-      var flags = detectBrowserFlags();
+      var aiTrace = res[2];
+      var comTrace = res[3];
+      var rtc = res[4];
+      var dns = res[5];
+      var ipinfo = res[6];
+      var profile = collectBrowserProfile();
 
       applyStatusSummary(statusData);
 
-      var rows = buildResultRows(statusData, edge, rtt, rtc, ipinfo, sysTz, flags);
+      var rows = buildResultRows(statusData, edge, rtt, aiTrace, comTrace, rtc, dns, ipinfo, profile);
       latestCheckData = { rows: rows };
 
       var anyHardError = !edge && !statusData;
@@ -619,35 +786,61 @@
     });
   }
 
-  function buildResultRows(statusData, edge, rtt, rtc, ipinfo, sysTz, flags) {
+  function buildResultRows(statusData, edge, rtt, aiTrace, comTrace, rtc, dns, ipinfo, profile) {
     var locStr = edge ? [edge.country, edge.city].filter(Boolean).join(' · ') : '';
     var isUnsupported = !!(edge && (edge.networkType === 'cn_direct' || edge.networkType === 'unsupported_region'));
     var isDc = !!(edge && edge.networkType === 'datacenter');
     var isUnknownNet = !edge || edge.networkType === 'unknown';
 
-    // 1. Network Exit & IP Attributes (Anti-Ban Core)
+    var aiMasked = aiTrace && aiTrace.ip ? maskCandidateIp(aiTrace.ip) : '';
+    var comMasked = comTrace && comTrace.ip ? maskCandidateIp(comTrace.ip) : '';
+    var aiUnsupported = !!(aiTrace && aiTrace.loc && UNSUPPORTED_LOCS.indexOf(aiTrace.loc.toUpperCase()) !== -1);
+    var aiMismatch = !!(edge && edge.ok && edge.maskedIp && aiMasked && aiMasked !== edge.maskedIp);
+    var aiUnreachable = !!(edge && edge.ok && !aiMasked);
+
+    // 1. Network Exit & IP Attributes (+ claude.ai / claude.com split-routing check)
     var ipState = 'ok';
     var ipBadge = '正常';
-    var ipShort = (locStr || '支持地区') + ' · 未见明显地区或机房异常';
-    var ipWhy = '当前出口地区位于 Anthropic 官方支持范围，ASN 归属（' + ((edge && edge.asOrganization) || '-') + '）不属于常见纯云主机/机房段。';
+    var ipShort = (locStr || '支持地区') + (aiMasked ? (' · claude.ai 同出口 (' + aiMasked + ')') : ' · 未见明显地区或机房异常');
+    var ipWhy = '当前出口地区位于 Anthropic 官方支持范围，ASN 归属（' + ((edge && edge.asOrganization) || '-') + '）不属于常见纯云主机/机房段' +
+      (aiMasked ? ('，且直连 claude.ai 实测走同一出口（' + aiMasked + (aiTrace.colo ? ' · ' + aiTrace.colo : '') + '）。') : '。');
     var ipNext = '保持出口地区稳定，避免登录过程中频繁切换不同国家节点；新开号前建议点下方 IP 库交叉复核纯净度。';
     if (!edge) {
       ipState = 'unknown';
       ipBadge = '无法判断';
-      ipShort = '连接检测接口失败，未能获取出口地区与 IP 属性';
-      ipWhy = '因未能连上 /api/env-check，暂无法识别当前出口地区、ASN 与归属信息。';
+      ipShort = aiMasked
+        ? ('本站接口未通，但直连 claude.ai 出口为 ' + aiMasked + (aiTrace.colo ? ' (' + aiTrace.colo + ')' : ''))
+        : '连接检测接口失败，未能获取出口地区与 IP 属性';
+      ipWhy = '因未能连上 /api/env-check，暂无法识别当前出口地区、ASN 与归属信息' + (aiMasked ? ('（直连 claude.ai 实测边缘节点 ' + (aiTrace.colo || '-') + '）。') : '。');
       ipNext = '检查代理是否开启或网络恢复后点击「重新检测」。';
-    } else if (isUnsupported) {
+    } else if (isUnsupported || aiUnsupported) {
       ipState = 'warn';
       ipBadge = '地区不支持';
-      ipShort = '当前出口地区 (' + (edge.country || '-') + ') 不在官方支持范围';
-      ipWhy = '当前出口地区（' + (edge.country || '未知') + '）不在 Anthropic 官方支持地区列表内，登录或请求极易被直接拦截或触发验证。';
-      ipNext = '请立即将代理节点切换至美国等官方受支持地区后再登录或测试。';
+      var badCode = aiUnsupported ? aiTrace.loc : (edge.country || '-');
+      ipShort = (aiUnsupported && !isUnsupported)
+        ? ('claude.ai 实测走到非支持地区 (' + badCode + ')')
+        : ('当前出口地区 (' + badCode + ') 不在官方支持范围');
+      ipWhy = (aiUnsupported && !isUnsupported)
+        ? ('访问本站出口在 ' + (edge.country || '-') + '，但直连 claude.ai 实测落在了非支持地区（' + badCode + '），说明你的代理分流规则把 claude.ai 漏进了直连或不支持地区。')
+        : ('当前出口地区（' + (edge.country || '未知') + '）不在 Anthropic 官方支持地区列表内，登录或请求极易被直接拦截或触发验证。');
+      ipNext = '请将代理软件切换为美国等官方受支持地区节点，并确认 claude.ai / anthropic.com 全量走同一代理出口。';
+    } else if (aiMismatch) {
+      ipState = 'warn';
+      ipBadge = '分流不一致';
+      ipShort = '本站出口 (' + edge.maskedIp + ') 与 claude.ai (' + aiMasked + ') 不同';
+      ipWhy = '浏览器访问本站的出口为 ' + edge.maskedIp + '（' + (edge.colo || '-') + '），但直连 claude.ai/cdn-cgi/trace 实测出口为 ' + aiMasked + '（' + (aiTrace.colo || '-') + '）。两端走了不同出口 IP，说明分流规则可能未统一。';
+      ipNext = '检查代理规则中 claude.ai、claude.com、anthropic.com 是否落在同一策略组，避免切分多节点引发异常跳区。';
+    } else if (aiUnreachable) {
+      ipState = 'warn';
+      ipBadge = 'claude.ai 未通';
+      ipShort = (locStr || '-') + ' · 但直连 claude.ai/cdn-cgi/trace 未响应';
+      ipWhy = '虽然能连上本站接口（' + edge.maskedIp + '），但浏览器未能直连 claude.ai 官方链路，可能是代理规则未覆盖 claude.ai 或当前节点阻断了该域名。';
+      ipNext = '确认代理规则已包含 claude.ai / claude.com，或开启全局 / Tun 模式后点击「重新检测」。';
     } else if (isDc) {
       ipState = 'warn';
       ipBadge = '机房 / 云主机';
-      ipShort = (locStr || '-') + ' · 归属云主机/数据中心网络';
-      ipWhy = '当前网络归属偏向数据中心/云主机类组织（' + edge.asOrganization + '）。已有老号日常对话可能正常，但新开号或绑卡付钱时较易触发手机号/KYC 验证。';
+      ipShort = (locStr || '-') + ' · 机房/云主机' + (aiMasked ? (' · claude.ai 同出口') : '');
+      ipWhy = '当前网络归属偏向数据中心/云主机类组织（' + edge.asOrganization + '）' + (aiMasked ? ('，直连 claude.ai 也走同一节点（' + aiMasked + '）') : '') + '。已有老号日常对话可能正常，但新开号或绑卡付钱时较易触发手机号/KYC 验证。';
       ipNext = '若已有老号仅终端报 403，无需急着换 IP，优先做「本机检测」；若准备注册主力新号，建议选用可信固定住宅出口。';
     } else if (isUnknownNet) {
       ipState = 'warn';
@@ -668,39 +861,81 @@
       ipLinks.push({ text: '了解住宅网络与线路对比 →', url: '/ip/', ext: false, solution: true });
     }
 
+    var ipProbes = [
+      {
+        label: '本站检测出口',
+        tag: edge && edge.ok ? (isUnsupported ? '受限地区' : (isDc ? '机房 ASN' : '已识读')) : '未通',
+        state: !edge ? 'idle' : (isUnsupported || isDc ? 'warn' : 'ok'),
+        val: edge && edge.ok ? ((locStr || '-') + ' · ' + (edge.maskedIp || '-') + (edge.colo ? ' (' + edge.colo + ')' : '')) : '接口未连通'
+      },
+      {
+        label: 'claude.ai 实测出口',
+        tag: aiMasked ? (aiUnsupported ? '受限地区' : (aiMismatch ? '出口不同' : '与主出口一致')) : '未响应',
+        state: !aiMasked || aiUnsupported || aiMismatch ? 'warn' : 'ok',
+        val: aiMasked ? (aiMasked + (aiTrace.colo ? ' (' + aiTrace.colo + ')' : '') + (aiTrace.loc ? ' [' + aiTrace.loc + ']' : '')) : '未能直连 claude.ai/cdn-cgi/trace'
+      },
+      {
+        label: 'claude.com 实测出口',
+        tag: comMasked ? ((edge && edge.maskedIp && comMasked !== edge.maskedIp) ? '出口不同' : '连通正常') : '未响应',
+        state: !comMasked || (edge && edge.maskedIp && comMasked !== edge.maskedIp) ? 'warn' : 'ok',
+        val: comMasked ? (comMasked + (comTrace.colo ? ' (' + comTrace.colo + ')' : '') + (comTrace.loc ? ' [' + comTrace.loc + ']' : '')) : '未能直连 claude.com/cdn-cgi/trace'
+      }
+    ];
+
     var ipRow = {
       key: 'ip_exit',
       title: '网络出口与 IP 属性',
       shortMid: ipShort,
       state: ipState,
       badge: ipBadge,
-      what: '核对当前出口国家/城市是否在支持范围、ASN 组织归属（宽带 ISP / 机房）及纯净度复核线索。',
+      what: '核对出口地区、ASN 归属，并直测 claude.ai / claude.com 官方节点，排查“测速走美国、访问 Claude 走别处”的分流串线问题。',
       why: ipWhy,
       next: ipNext,
-      boundary: '网页仅能基于公开 ASN 库做初筛，无法查出同一出口 IP 被多少人同时共享，也不等于 Anthropic 内部风控分值。',
+      boundary: '网页仅能基于公开 ASN 库与 Cloudflare trace 做初筛，无法查出同一出口 IP 被多少人同时共享，也不等于官方内部风控分值。',
+      probes: ipProbes,
       tech: edge && edge.ok
-        ? ('归属=' + (locStr || '-') + ' · ' + edge.asn + ' (' + edge.asOrganization + ') · 掩码IP=' + (edge.maskedIp || '-'))
-        : 'api/env-check unavailable',
+        ? ('归属=' + (locStr || '-') + ' · ' + edge.asn + ' (' + edge.asOrganization + ') · 掩码IP=' + (edge.maskedIp || '-') + ' · claude.ai=' + (aiMasked || 'unreachable') + (aiTrace && aiTrace.colo ? '(' + aiTrace.colo + ')' : ''))
+        : ('api/env-check unavailable · claude.ai=' + (aiMasked || 'unreachable')),
       links: ipLinks
     };
 
-    // 2. Anti-Leak (IPv6 / WebRTC)
+    // 2. Anti-Leak (IPv6 / WebRTC / DNS)
     var hasIpv6Edge = !!(edge && edge.isIpv6);
     var maskedRtcIps = rtc.ips.map(maskCandidateIp);
     var rtcHasV6 = rtc.ips.some(function (ip) { return ip.indexOf(':') !== -1; });
     var hasPublicRtc = rtc.ips.length > 0;
+    var dnsCn = (dns && dns.cnResolvers) || [];
+    var dnsForeign = (dns && dns.foreignResolvers) || [];
+    var hasDnsLeak = dnsCn.length > 0;
+    var dnsCnText = dnsCn.map(function (d) { return (d.isp || 'CN DNS') + ' (' + d.maskedIp + ')'; }).slice(0, 3).join('、');
+    var dnsForeignText = dnsForeign.map(function (d) { return (d.countryCode || '-') + (d.isp ? ' · ' + d.isp : ''); }).slice(0, 2).join('、');
 
     var leakState = 'ok';
     var leakBadge = '无明显泄漏';
-    var leakShort = '未检出 IPv6 绕过与 WebRTC 公网地址暴露';
-    var leakWhy = '当前连接走 IPv4 出口，浏览器 WebRTC STUN 未探测到额外公网或 IPv6 候选地址。';
-    var leakNext = '继续保持代理软件 Tun 模式接管，勿轻易开启系统原生 IPv6 通道。';
-    if (!edge) {
+    var leakShort = dnsForeign.length
+      ? ('未见 IPv6 绕过、WebRTC 暴露与国内 DNS 泄露 (' + dnsForeignText + ')')
+      : '未检出 IPv6 绕过与 WebRTC 公网地址暴露';
+    var leakWhy = '当前连接走 IPv4 出口，浏览器 WebRTC 未暴露多余公网或 IPv6 地址' +
+      (dnsForeign.length ? ('，且实测 DNS 解析节点位于境外（' + dnsForeignText + '）。') : '，DNS 探测接口本次未返回解析记录（可能受代理/拦截影响）。');
+    var leakNext = '继续保持代理软件 Tun 模式与 DNS 接管开启，勿轻易打开系统原生 IPv6 通道。';
+    if (!edge && !hasDnsLeak && !rtcHasV6) {
       leakState = 'unknown';
       leakBadge = '无法判断';
-      leakShort = '未能连接检测接口，无法比对出口与 WebRTC 泄漏';
+      leakShort = '未能连接检测接口，无法完整比对出口与泄漏';
       leakWhy = '因检测接口未连通，仅凭浏览器的本地候选探测无法对比是否发生真实分流泄漏。';
       leakNext = '恢复连接后重新检测；若用代理软件，建议先检查 Tun 模式并关闭系统 IPv6。';
+    } else if (hasDnsLeak && (rtcHasV6 || hasIpv6Edge || hasPublicRtc)) {
+      leakState = 'warn';
+      leakBadge = '多项泄漏风险';
+      leakShort = '同时检出国内 DNS 泄露与 IPv6/WebRTC 暴露风险';
+      leakWhy = '浏览器 DNS 请求经由国内解析节点（' + dnsCnText + '），同时 ' + (rtcHasV6 ? ('WebRTC 探测到 IPv6 候选地址（' + maskedRtcIps.join(', ') + '）') : ('WebRTC/链路暴露候选地址（' + (maskedRtcIps.join(', ') || 'IPv6') + '）')) + '。';
+      leakNext = '建议开启代理软件 Tun 全局接管与 Fake-IP / DoH DNS 劫持，并在系统网卡关闭 IPv6 后重测。';
+    } else if (hasDnsLeak) {
+      leakState = 'warn';
+      leakBadge = 'DNS 漏回国内';
+      leakShort = 'DNS 解析检出国内节点 (' + dnsCnText + ')';
+      leakWhy = '随机域名探测显示你的 DNS 查询经过了国内运营商/公共 DNS（' + dnsCnText + '）。即使网页流量走了代理，本地 DNS 直连解析仍可能暴露地区或引发分流错乱。';
+      leakNext = '建议在代理软件（Clash/Mihomo/Surge）开启 Fake-IP 或「DNS 劫持 / 代理远程解析」，避免直连 114 / 本地宽带 DNS。';
     } else if (rtcHasV6 || hasIpv6Edge) {
       leakState = 'warn';
       leakBadge = '注意 IPv6';
@@ -722,65 +957,128 @@
       leakLinks.push({ text: '分流配置没搞定？加入交流群找维护者协助 →', openWechat: true, solution: true });
     }
 
+    var leakProbes = [
+      {
+        label: 'IPv6 出口通道',
+        tag: (hasIpv6Edge || rtcHasV6) ? '检出 IPv6' : '未走 IPv6',
+        state: (hasIpv6Edge || rtcHasV6) ? 'warn' : 'ok',
+        val: (hasIpv6Edge || rtcHasV6) ? '存在 IPv6 连入或候选，注意旁路分流' : '当前仅走 IPv4 链路'
+      },
+      {
+        label: 'WebRTC STUN',
+        tag: hasPublicRtc ? '检出候选 IP' : (rtc.status === 'blocked' ? '已屏蔽' : '无多余暴露'),
+        state: hasPublicRtc ? 'warn' : 'ok',
+        val: hasPublicRtc ? ('公网候选：' + maskedRtcIps.join(', ')) : '未见公网 IP 泄露（已忽略 Fake-IP/局域网段）'
+      },
+      {
+        label: 'DNS 区域解析',
+        tag: hasDnsLeak ? '国内 DNS 泄露' : (dnsForeign.length ? '境外解析' : '未测到'),
+        state: hasDnsLeak ? 'warn' : (dnsForeign.length ? 'ok' : 'idle'),
+        val: hasDnsLeak ? dnsCnText : (dnsForeign.length ? dnsForeignText : '探测超时或受网络拦截')
+      }
+    ];
+
     var leakRow = {
       key: 'leak',
-      title: '防泄漏 (IPv6 / WebRTC)',
+      title: '防泄漏 (IPv6 / WebRTC / DNS)',
       shortMid: leakShort,
       state: leakState,
       badge: leakBadge,
-      what: '排查连接是否经由 IPv6 直连，以及浏览器 WebRTC STUN 是否暴露额外公网候选 IP。',
+      what: '排查连接是否经由 IPv6 旁路直连、浏览器 WebRTC STUN 是否暴露公网候选 IP，以及 DNS 是否漏回国内运营商解析。',
       why: leakWhy,
       next: leakNext,
-      boundary: '若浏览器已安装防 WebRTC 插件或被公司网关拦截 UDP，探测会返回已屏蔽/无公开候选。',
-      tech: 'edgeIPv6=' + hasIpv6Edge + ' · WebRTC=' + (hasPublicRtc ? maskedRtcIps.join(',') : rtc.status),
+      boundary: '已自动忽略 198.18.x.x 等 Fake-IP 保留段避免误报；若启用了防 WebRTC 扩展或拦截外部探测域名，对应项会显示已屏蔽或未测到。',
+      probes: leakProbes,
+      tech: 'edgeIPv6=' + hasIpv6Edge + ' · WebRTC=' + (hasPublicRtc ? maskedRtcIps.join(',') : rtc.status) + ' · DNS=' + (hasDnsLeak ? ('CN:' + dnsCn.length) : (dnsForeign.length ? ('Foreign:' + dnsForeign.length) : (dns ? dns.status : 'none'))),
       links: leakLinks
     };
 
-    // 3. Timezone & Browser Features
+    // 3. Browser & Chinese Environment Signals (Factual exposure inventory, ZERO fake ban score)
+    var sysTz = profile.sysTz;
     var edgeTz = (edge && edge.timezone) || '';
     var tzMismatch = !!(edgeTz && sysTz && edgeTz !== sysTz);
     var tzText = '出口 ' + (edgeTz || '未知') + ' / 本机 ' + (sysTz || '未知');
+    var langText = profile.langs.join(', ') || '未知';
+    var fontText = profile.cnFonts.length
+      ? ('检出 ' + profile.cnFonts.length + ' 款：' + profile.cnFonts.slice(0, 4).join(', ') + (profile.cnFonts.length > 4 ? ' 等' : ''))
+      : '未检出常见简繁中文字体';
 
     var brState = 'ok';
-    var brBadge = '正常';
-    var brShort = '时区与原生浏览器特征正常 · ' + (sysTz || '未知时区');
-    var brWhy = '系统时区与当前出口时区一致，且未检出自动化测试标识或虚拟软件渲染器特征。';
-    var brNext = '保持使用真机原生日常 Chrome / Edge / Safari 即可，无需盲目安装伪装指纹插件。';
-    if (flags.suspicious) {
+    var brBadge = (edgeTz ? '时区对齐' : '未见异常') + ' · ' + profile.cnHits + '/4 中文特征';
+    var brShort = '时区与原生特征正常 · 命中 ' + profile.cnHits + '/4 项中文环境特征';
+    var brWhy = '未检出自动化测试标识或虚拟软件渲染器特征，本机系统时区（' + (sysTz || '未知') + '）' + (edgeTz ? '与出口时区一致' : '暂未比对出口') + '；网页客观读取到 ' + profile.cnHits + ' 项中文环境特征（如语言、区域或中文字体）。';
+    var brNext = '老号日常使用无需为中文字体或中文浏览器换系统；若准备注册全新高敏账号或刚被风控重开，建议新建独立英文 Chrome Profile 保持语言与时区对齐。';
+    if (profile.flags.suspicious) {
       brState = 'warn';
       brBadge = '存在指纹异常';
       brShort = '检测到自动化控制标识或虚拟渲染特征';
-      brWhy = '浏览器暴露了 webdriver 自动化标识或虚拟图形渲染器特征，风控系统对此类环境较敏感。';
+      brWhy = '浏览器暴露了 webdriver 自动化标识或虚拟图形渲染器特征（' + (profile.flags.renderer || 'software') + '），风控系统对此类环境较敏感。';
       brNext = '避免在指纹浏览器或自动化窗口中操作主力账号，建议改用干净日常原版浏览器登录。';
     } else if (tzMismatch) {
       brState = 'warn';
-      brBadge = '时区不一致';
-      brShort = '本机时区 (' + sysTz + ') 与出口 (' + edgeTz + ') 不一致';
-      brWhy = '当前系统时区为 ' + sysTz + '，而网络出口位于 ' + edgeTz + '。已稳定老号通常不敏感，但新开号或敏感风控期时区长期错位会增加人机验证概率。';
-      brNext = '若频繁出现人机验证，可在独享/隔离环境或桌面端统一时区，平时普通排障则不必反复更改主机系统时间。';
+      brBadge = '时区不匹配 · ' + profile.cnHits + '/4 中文特征';
+      brShort = '本机时区 (' + sysTz + ') 与出口 (' + edgeTz + ') 不一致 · 命中 ' + profile.cnHits + ' 项中文特征';
+      brWhy = 'Claude Code / 网页端均可通过 Intl.DateTimeFormat 直接读到你的系统时区（' + sysTz + '，' + profile.offsetStr + '），当前与出口所在地（' + edgeTz + '）不一致；同时浏览器共暴露 ' + profile.cnHits + '/4 项中文特征（语言/区域/字体）。已稳定老号通常不敏感，但新开号或绑卡风控期较易触发验证。';
+      brNext = '日常排障无需反复改宿主系统时间；若是新开号或频繁弹 KYC，建议在独立浏览器 Profile 或隔离环境中将语言调为 en-US、时区对齐出口地区。';
     } else if (!edgeTz && sysTz) {
-      brShort = '原生浏览器特征正常（当前未能比对出口时区）';
-      brWhy = '未检出自动化控制标识或虚拟渲染特征；因未拿到出口时区，暂未对比时区差异。';
+      brShort = '原生设备正常 · ' + sysTz + ' (' + profile.offsetStr + ') · ' + profile.cnHits + '/4 中文特征';
+      brWhy = '未检出自动化标识或虚拟渲染特征；因未拿到出口时区，暂未对比时区差异。客观读取到 ' + profile.cnHits + '/4 项中文特征（时区/语言/Intl区域/中文字体）。';
     }
 
+    var brProbes = [
+      {
+        label: '系统时区 (Claude 同款读取)',
+        tag: tzMismatch ? '与出口不一致' : (profile.tzCn ? '国内/东八区' : '已对齐'),
+        state: tzMismatch || profile.tzCn ? 'warn' : 'ok',
+        val: (sysTz || '未知') + ' (' + profile.offsetStr + ')' + (edgeTz ? (' · 出口 ' + edgeTz) : '')
+      },
+      {
+        label: '浏览器语言',
+        tag: profile.langCn ? '含中文语言' : '非中文',
+        state: profile.langCn ? 'warn' : 'ok',
+        val: langText
+      },
+      {
+        label: 'Intl 区域格式',
+        tag: profile.localeCn ? '中文区域' : '非中文区域',
+        state: profile.localeCn ? 'warn' : 'ok',
+        val: profile.intlLocale || '未知'
+      },
+      {
+        label: '本地中文字体 (Canvas)',
+        tag: profile.fontCn ? ('命中 ' + profile.cnFonts.length + ' 款') : '未命中',
+        state: profile.fontCn ? 'warn' : 'ok',
+        val: fontText
+      },
+      {
+        label: '设备与自动化特征',
+        tag: profile.flags.suspicious ? '发现异常' : '原生设备',
+        state: profile.flags.suspicious ? 'warn' : 'ok',
+        val: profile.flags.suspicious
+          ? ('webdriver=' + profile.flags.webdriver + ' · ' + (profile.flags.renderer || 'software'))
+          : ('未见 webdriver / 虚拟渲染' + (profile.flags.renderer ? (' · ' + (profile.flags.renderer.length > 38 ? profile.flags.renderer.slice(0, 38) + '…' : profile.flags.renderer)) : ''))
+      }
+    ];
+
     var brLinks = [];
-    if (flags.suspicious) brLinks.push({ text: '指纹浏览器风险拆解 →', url: '/faq-fingerprint/', ext: false });
-    if (tzMismatch) brLinks.push({ text: '新手 7 步防封自检清单 →', url: '/beginner/', ext: false });
+    if (profile.flags.suspicious) brLinks.push({ text: '指纹浏览器风险拆解 →', url: '/faq-fingerprint/', ext: false });
+    if (tzMismatch || profile.cnHits >= 2) brLinks.push({ text: '新手 7 步防封与 Profile 隔离清单 →', url: '/beginner/', ext: false });
     if (brState === 'ok') {
       brLinks.push({ text: '了解 Pro / Max 与官方订阅方案对比 →', url: '/start/', ext: false, solution: true });
     }
 
     var browserRow = {
       key: 'browser',
-      title: '时区与浏览器特征',
+      title: '浏览器与中文环境特征',
       shortMid: brShort,
       state: brState,
       badge: brBadge,
-      what: '对比系统时区与网络出口地区是否一致，并排查 webdriver 自动化标识与虚拟渲染特征。',
+      what: '实测系统时区（与 Claude Code 读取口径一致）、浏览器语言、Intl 区域、Canvas 中文字体与自动化特征，不做虚构恐吓评分。',
       why: brWhy,
       next: brNext,
-      boundary: '仅读取浏览器标准 JS 属性与时区字符串，不读取扩展列表或本地 Cookie。',
-      tech: 'webdriver=' + flags.webdriver + ' · tz(' + tzText + ')' + (flags.renderer ? ' · gl=' + flags.renderer.slice(0, 44) : ''),
+      boundary: '中文字体或中文浏览器不等于“必封号”，仅作为新开号与清场时的环境排查参考；不读取扩展列表或本地 Cookie。',
+      probes: brProbes,
+      tech: 'cnSignals=' + profile.cnHits + '/4 · tz(' + tzText + ') · lang=' + (profile.langs[0] || '-') + ' · locale=' + (profile.intlLocale || '-') + ' · cnFonts=' + profile.cnFonts.length + ' · webdriver=' + profile.flags.webdriver,
       links: brLinks
     };
 
@@ -943,6 +1241,20 @@
           }
           return '<a' + cls + ' href="' + escapeHtml(lk.url) + '"' + trackAttr + (lk.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + escapeHtml(lk.text) + '</a>';
         }).join('');
+        var probesHtml = (r.probes && r.probes.length)
+          ? ('<div class="detail-probes">' + r.probes.map(function (p) {
+              var pState = p.state === 'warn' ? 'is-warn' : (p.state === 'ok' ? 'is-ok' : '');
+              return (
+                '<div class="probe-item' + (p.state === 'warn' ? ' is-warn' : '') + '">' +
+                  '<div class="probe-head">' +
+                    '<span class="probe-label">' + escapeHtml(p.label) + '</span>' +
+                    '<span class="probe-tag ' + pState + '">' + escapeHtml(p.tag) + '</span>' +
+                  '</div>' +
+                  '<div class="probe-val">' + escapeHtml(p.val) + '</div>' +
+                '</div>'
+              );
+            }).join('') + '</div>')
+          : '';
         var openAttr = (r.state === 'warn' && idx === firstWarnIdx) ? ' open' : '';
         return (
           '<details class="check-row" data-row="' + r.key + '" data-state="' + r.state + '"' + openAttr + '>' +
@@ -961,6 +1273,7 @@
               '</span>' +
             '</summary>' +
             '<div class="check-detail">' +
+              probesHtml +
               '<div class="detail-kv"><span class="detail-k">检测了什么</span><span>' + escapeHtml(r.what) + '</span></div>' +
               '<div class="detail-kv"><span class="detail-k">当前说明</span><span>' + escapeHtml(r.why) + '</span></div>' +
               '<div class="detail-kv"><span class="detail-k">下一步建议</span><span>' + escapeHtml(r.next) + '</span></div>' +
@@ -1014,7 +1327,10 @@
         '【分项事实（敏感信息已过滤）】'
       ];
       rows.forEach(function (r) {
-        lines.push('- ' + stateSymbol(r.state) + ' ' + r.title + '（' + r.badge + '）：' + r.why);
+        var extra = (r.probes && r.probes.length)
+          ? (' [' + r.probes.map(function (p) { return p.label + '=' + p.tag; }).join('；') + ']')
+          : '';
+        lines.push('- ' + stateSymbol(r.state) + ' ' + r.title + '（' + r.badge + '）：' + r.why + extra);
       });
       lines.push(
         '',
@@ -1037,7 +1353,7 @@
       '【Claude 防封与求助环境摘要】（网页在线检测）',
       '- 现象：' + symptom,
       '- 结果：' + okN + ' 正常 / ' + warnN + ' 需确认 / ' + unkN + ' 网页端未知',
-      '- IP 出口：' + rows[0].badge + ' | 防泄漏：' + rows[1].badge + ' | 时区/浏览器：' + rows[2].badge + ' | 官方与连通：' + rows[3].badge,
+      '- IP 出口：' + rows[0].badge + ' | 防泄漏(IPv6/WebRTC/DNS)：' + rows[1].badge + ' | 浏览器特征：' + rows[2].badge + ' | 官方与连通：' + rows[3].badge,
       (warnSummary.length ? '- 待确认项：' + warnSummary.join('、') : '- 浏览器在线项暂无明显异常'),
       '- 说明：已过滤完整 IP 与账号信息；终端配置冲突与账号/账单状态需另外核对。',
       '检测工具：ClaudeSOS.com'
@@ -1058,9 +1374,9 @@
         '- 检查结果：3 项正常 / 1 项需确认 / 2 项无法在网页判断',
         '',
         '【分项事实（敏感信息已过滤）】',
-        '- [正常] 网络出口与 IP 属性（正常）：US · Los Angeles 出口在支持范围，ASN 属常见宽带运营商。',
-        '- [正常] 防泄漏 (IPv6 / WebRTC)（无明显泄漏）：未检出 IPv6 绕过与 WebRTC 公网地址暴露。',
-        '- [需确认] 时区与浏览器特征（时区不一致）：系统时区与出口时区存在跨区差异，新开号建议保持一致。',
+        '- [正常] 网络出口与 IP 属性（正常）：US · Los Angeles 出口在支持范围，直连 claude.ai 实测走同一出口。',
+        '- [正常] 防泄漏 (IPv6 / WebRTC / DNS)（无明显泄漏）：未检出 IPv6 绕过、WebRTC 公网暴露与国内 DNS 解析泄露。',
+        '- [需确认] 浏览器与中文环境特征（时区不匹配 · 4/4 中文特征）：系统时区 Asia/Shanghai 与美国出口不一致，新开号建议换英文独立 Profile。',
         '- [正常] 官方状态与连通性（218ms）：Anthropic 官方运行正常，节点延迟 218ms。',
         '- [未知] Claude Code 本机防冲突（需本机检测）：网页无法读取本机终端变量与 settings.json。',
         '- [未知] 账号风控与边界说明（无法判断）：需登录 claude.ai 或在终端 /status 亲自核对。'
