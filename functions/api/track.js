@@ -26,6 +26,7 @@ const ALLOWED_EVENTS = new Set([
   'solution_contact_click',
   'wechat_open',
   'wechat_copy',
+  'qq_copy',
   'telegram_click',
   'affiliate_click',
   'report_solution_click'

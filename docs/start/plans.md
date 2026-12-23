@@ -43,7 +43,7 @@
 
 1. **每天写代码 < 2 小时 / 纯学习试水：**选 **Pro（$20/月）**，严格按 [小白 7 步照抄版](beginner.md) 配好中转 + NodeMach 家宽，用 iPhone 美区 Apple ID 订阅，稳了再按需升级。
 2. **全职开发 / 每天重度跑 Claude Code：**按强度选 **Max（$100，5x 额度）**，如果经常连跑一整天被 5 小时窗口打断，直接上 **Ultra（$200，原 Max 20x，验证号无 5 小时限制 + 周 10x + $200 API 额度）**，强烈建议走 [iPhone 美区 Apple ID 内购](../account/ios-subscribe.md)（优先绑美区 PayPal）留官方退款保底。
-3. **零基础且完全没时间配环境 / 外区支付条件受限：**可先加入 [TG 交流群 ↗](https://t.me/+yzhnVUBsHeRlNGIx) 了解可行渠道，或前往 [首页联系与支持](https://claudesos.com/#contact) 查看省心协助。
+3. **零基础且完全没时间配环境 / 外区支付条件受限：**可先加入 **QQ 交流群 556896868** 了解可行渠道，或前往 [首页联系与支持](https://claudesos.com/#contact) 查看省心协助。
 
 风险边界：任何跨区网络与支付方式均涉及 [Anthropic 官方地区政策 ↗](https://www.anthropic.com/legal/supported-regions) 与服务条款边界，无 100% 不封保证，请结合自身情况评估使用。
 

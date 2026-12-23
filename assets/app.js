@@ -1079,7 +1079,7 @@
 
     var leakLinks = [{ text: '查看 Tun 模式与关 IPv6 教程 →', url: '/tun-ipv6/', ext: false }];
     if (leakState === 'warn') {
-      leakLinks.push({ text: '分流配置没搞定？加入交流群找维护者协助 →', openWechat: true, solution: true });
+      leakLinks.push({ text: '分流配置没搞定？加入 QQ 交流群 (556896868) 协助 →', openWechat: true, solution: true });
     }
 
     var leakProbes = [
@@ -1280,7 +1280,7 @@
       links: [
         { text: '切换到本机检测 →', url: '#diag-stage', openLocal: true },
         { text: 'Claude Code 报错速查 →', url: '/claude-code-errors/', ext: false },
-        { text: '人工排障 / 加群求助 →', openWechat: true, solution: true }
+        { text: '人工排障 / QQ 交流群 556896868 →', openWechat: true, solution: true }
       ]
     };
 
@@ -1687,8 +1687,9 @@
   });
 
   (function initWechatBridge() {
+    var qqGroupId = '556896868';
     var wxId = String.fromCharCode(55, 50, 54, 50, 55);
-    var tgGroupUrl = 'https://t.me/+yzhnVUBsHeRlNGIx';
+    var tgContactUrl = 'https://t.me/duoduo1684';
     var wxDialog = null;
 
     function ensureWxDialog() {
@@ -1701,30 +1702,45 @@
         '<div class="dlg-center" data-backdrop-close>' +
           '<div class="dlg-card" style="width:min(420px,100%);">' +
             '<div class="dlg-head">' +
-              '<h3 class="dlg-title" id="wx-title">ClaudeSOS 交流与互助</h3>' +
+              '<h3 class="dlg-title" id="wx-title">ClaudeSOS QQ 交流群</h3>' +
               '<button class="dlg-close" type="button" data-dialog-close aria-label="关闭弹窗">×</button>' +
             '</div>' +
             '<div class="dlg-body">' +
-              '<p class="wx-modal-sub">环境检测 · 故障排查 · 使用交流</p>' +
-              '<p class="wx-modal-desc">添加维护者微信（<strong>' + wxId + '</strong>）申请入群；也可先看 <a href="/start/" style="color:var(--brand-btn);text-decoration:underline;">订阅方案 →</a> 或前往 <a href="https://86ai.net/?utm_source=claudesos&utm_medium=wx_modal&utm_content=home" target="_blank" rel="noopener noreferrer" style="color:var(--brand-btn);text-decoration:underline;">86ai.net 发卡网 ↗</a></p>' +
-              '<div class="wx-qr-wrap">' +
-                '<img src="/assets/wechat-qr.jpg?v=1.0" alt="添加维护者微信二维码" loading="lazy" />' +
-              '</div>' +
+              '<p class="wx-modal-sub">QQ 交流群：' + qqGroupId + ' · 环境排查与使用互助</p>' +
+              '<p class="wx-modal-desc">搜索加入官方 QQ 交流群 <strong>' + qqGroupId + '</strong>，一起排查报错与环境；也可先看 <a href="/start/" style="color:var(--brand-btn);text-decoration:underline;">订阅方案 →</a> 或前往 <a href="https://86ai.net/?utm_source=claudesos&utm_medium=wx_modal&utm_content=home" target="_blank" rel="noopener noreferrer" style="color:var(--brand-btn);text-decoration:underline;">86ai.net 发卡网 ↗</a></p>' +
               '<div class="wx-code-row">' +
-                '<input class="wx-id-input" id="wx-id-field" type="text" readonly value="' + wxId + '" aria-label="维护者微信号" />' +
-                '<button class="btn btn-primary btn-sm" type="button" id="wx-copy-btn">复制微信号</button>' +
+                '<input class="wx-id-input" id="qq-group-field" type="text" readonly value="' + qqGroupId + '" aria-label="ClaudeSOS QQ 交流群号" />' +
+                '<button class="btn btn-primary btn-sm" type="button" id="qq-copy-btn">复制 QQ 群号</button>' +
               '</div>' +
+              '<details class="wx-alt-details">' +
+                '<summary>一对一人工协助：维护者微信 ' + wxId + '</summary>' +
+                '<div class="wx-qr-wrap" style="margin-top:8px;">' +
+                  '<img src="/assets/wechat-qr.jpg?v=1.0" alt="添加维护者微信二维码" loading="lazy" />' +
+                '</div>' +
+                '<div class="wx-code-row" style="margin-top:8px;">' +
+                  '<input class="wx-id-input" id="wx-id-field" type="text" readonly value="' + wxId + '" aria-label="维护者微信号" />' +
+                  '<button class="btn btn-outline btn-sm" type="button" id="wx-copy-btn">复制微信号</button>' +
+                '</div>' +
+              '</details>' +
               '<p class="wx-safety">请勿向任何人发送账号密码、验证码或 API Key。</p>' +
             '</div>' +
             '<div class="dlg-foot">' +
               '<button class="btn btn-outline btn-sm" type="button" data-dialog-close>关闭</button>' +
-              '<a class="btn btn-outline btn-sm" href="' + tgGroupUrl + '" target="_blank" rel="noopener noreferrer" data-track="telegram_click">加入 Telegram ↗</a>' +
+              '<a class="btn btn-outline btn-sm" href="' + tgContactUrl + '" target="_blank" rel="noopener noreferrer" data-track="telegram_click">TG @duoduo1684 ↗</a>' +
             '</div>' +
           '</div>' +
         '</div>';
       document.body.appendChild(d);
 
       d.addEventListener('click', function (ev) {
+        if (ev.target.closest('#qq-group-field')) {
+          var qField = d.querySelector('#qq-group-field');
+          if (qField && qField.select) qField.select();
+        }
+        if (ev.target.closest('#qq-copy-btn')) {
+          trackEvent('qq_copy');
+          copyText(qqGroupId, '已复制 QQ 群号 ' + qqGroupId + '（若内置浏览器受限可点击上方数字长按复制）');
+        }
         if (ev.target.closest('#wx-id-field')) {
           var field = d.querySelector('#wx-id-field');
           if (field && field.select) field.select();
