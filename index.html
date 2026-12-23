@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://claudesos.com/" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3.0" />
-  <link rel="stylesheet" href="assets/v21.css?v=2.9" />
+  <link rel="stylesheet" href="assets/v21.css?v=2.91" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -70,6 +70,7 @@
         <a class="nav-link" href="#diag-stage" data-switch-tab="local">本机工具</a>
         <a class="nav-link" href="/start/" data-track="solution_subscription_click">套餐与线路</a>
         <a class="nav-link" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=nav&amp;utm_content=home" target="_blank" rel="noopener noreferrer">发卡直充 ↗</a>
+        <button class="nav-qq-btn" type="button" data-wechat-open data-track="solution_contact_click">QQ 群 556896868</button>
         <details class="nav-more" id="nav-more">
           <summary>
             更多
@@ -126,6 +127,8 @@
               <span>即开即测 · 只读无痕 · 源码公开</span>
               <span aria-hidden="true">·</span>
               <button class="sample-trigger" type="button" id="btn-sample-report">查看示例报告</button>
+              <span aria-hidden="true">·</span>
+              <button class="sample-trigger" type="button" data-wechat-open data-track="solution_contact_click">QQ 交流群：556896868</button>
             </div>
           </div>
 
@@ -650,6 +653,24 @@
           </button>
         </div>
 
+        <div class="qq-banner" aria-label="ClaudeSOS QQ 交流群">
+          <button class="qq-banner-qr" type="button" data-wechat-open data-track="solution_contact_click" aria-label="放大查看 QQ 群二维码">
+            <img src="assets/qq-group-qr.jpg?v=1.0" alt="Claude / GPT / Gemini QQ 交流群二维码（群号 556896868）" loading="lazy" />
+          </button>
+          <div class="qq-banner-body">
+            <div class="qq-banner-head">
+              <span class="qq-banner-badge">官方交流群</span>
+              <h3>扫码加入 Claude / GPT / Gemini 交流群</h3>
+            </div>
+            <p>环境检测、403 / KYC 排障、美区礼品卡与账号使用经验交流，进群直接看置顶公告或甩出脱敏报告求助。</p>
+            <div class="qq-banner-actions">
+              <span class="qq-banner-code">群号：556896868</span>
+              <button class="btn btn-primary btn-sm" type="button" id="banner-qq-copy-btn">复制 QQ 群号</button>
+              <button class="btn btn-outline btn-sm" type="button" data-wechat-open data-track="solution_contact_click">放大二维码 / 联系维护者</button>
+            </div>
+          </div>
+        </div>
+
         <p class="solutions-note">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
           部分方案包含推广返佣或人工服务，不影响检测结果。
@@ -780,6 +801,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/data.js?v=2.7"></script>
-  <script src="assets/app.js?v=5.0"></script>
+  <script src="assets/app.js?v=5.1"></script>
 </body>
 </html>

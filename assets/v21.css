@@ -172,6 +172,28 @@ code, pre { font-family: var(--mono); }
   color: var(--ink);
 }
 
+.nav-qq-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(194, 77, 39, 0.34);
+  background: #FFFBF7;
+  color: var(--brand-btn);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.nav-qq-btn:hover {
+  background: rgba(194, 77, 39, 0.08);
+  border-color: var(--brand-btn);
+  color: var(--brand-hover);
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -1866,6 +1888,118 @@ body:has(dialog[open]) { overflow:hidden }
 
 .wx-alt-details[open] summary::after {
   content: '收起 ↑';
+}
+
+.qq-banner {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+  border-radius: var(--r-card);
+  border: 1px solid rgba(194, 77, 39, 0.34);
+  background: #FFFBF7;
+}
+
+.qq-banner-qr {
+  display: block;
+  width: 124px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.qq-banner-qr:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand-btn);
+}
+
+.qq-banner-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.qq-banner-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qq-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.qq-banner-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-btn);
+  background: rgba(194, 77, 39, 0.1);
+}
+
+.qq-banner-body h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.qq-banner-body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.qq-banner-actions {
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.qq-banner-code {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 760px) {
+  .qq-banner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .qq-banner-qr {
+    width: 152px;
+  }
+
+  .qq-banner-head,
+  .qq-banner-actions {
+    justify-content: center;
+  }
 }
 
 .wx-safety {

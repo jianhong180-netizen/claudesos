@@ -1707,11 +1707,14 @@
             '</div>' +
             '<div class="dlg-body">' +
               '<p class="wx-modal-sub">QQ 交流群：' + qqGroupId + ' · 环境排查与使用互助</p>' +
-              '<p class="wx-modal-desc">搜索加入官方 QQ 交流群 <strong>' + qqGroupId + '</strong>，一起排查报错与环境；也可先看 <a href="/start/" style="color:var(--brand-btn);text-decoration:underline;">订阅方案 →</a> 或前往 <a href="https://86ai.net/?utm_source=claudesos&utm_medium=wx_modal&utm_content=home" target="_blank" rel="noopener noreferrer" style="color:var(--brand-btn);text-decoration:underline;">86ai.net 发卡网 ↗</a></p>' +
+              '<div class="wx-qr-wrap">' +
+                '<img src="/assets/qq-group-qr.jpg?v=1.0" alt="ClaudeSOS QQ 交流群二维码（群号 556896868）" loading="lazy" />' +
+              '</div>' +
               '<div class="wx-code-row">' +
                 '<input class="wx-id-input" id="qq-group-field" type="text" readonly value="' + qqGroupId + '" aria-label="ClaudeSOS QQ 交流群号" />' +
                 '<button class="btn btn-primary btn-sm" type="button" id="qq-copy-btn">复制 QQ 群号</button>' +
               '</div>' +
+              '<p class="wx-modal-desc">微信/QQ 扫码或搜索群号 <strong>' + qqGroupId + '</strong> 加入；也可先看 <a href="/start/" style="color:var(--brand-btn);text-decoration:underline;">订阅方案 →</a> 或前往 <a href="https://86ai.net/?utm_source=claudesos&utm_medium=wx_modal&utm_content=home" target="_blank" rel="noopener noreferrer" style="color:var(--brand-btn);text-decoration:underline;">86ai.net 发卡网 ↗</a></p>' +
               '<details class="wx-alt-details">' +
                 '<summary>一对一人工协助：维护者微信 ' + wxId + '</summary>' +
                 '<div class="wx-qr-wrap" style="margin-top:8px;">' +
@@ -1752,6 +1755,14 @@
       });
       wxDialog = d;
       return d;
+    }
+
+    var bannerCopyBtn = document.getElementById('banner-qq-copy-btn');
+    if (bannerCopyBtn) {
+      bannerCopyBtn.addEventListener('click', function () {
+        trackEvent('qq_copy');
+        copyText(qqGroupId, '已复制 QQ 群号 ' + qqGroupId);
+      });
     }
 
     document.addEventListener('click', function (ev) {
