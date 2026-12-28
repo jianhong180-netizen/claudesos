@@ -3,18 +3,84 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Claude 弹出手机号验证 / Persona KYC 身份核验怎么办？| ClaudeSOS</title>
-  <meta name="description" content="拆解 Claude 注册弹手机号验证、未订阅弹 KYC、付款前后弹 Persona 核验的底层风控原因，给出最稳妥的止损与重开建议。" />
+  <title>Claude 账号 KYC / Persona 认证怎么过？避坑与核验机制（2026）| ClaudeSOS</title>
+  <meta name="description" content="遇到 Claude 账号 KYC、Persona 认证或注册弹手机号验证怎么办？30 秒互动分诊工具 + 拆解 Persona 核验机制、2026 韩国 2 毛钱无证化认证趋势、代过 KYC 服务风险与最稳止损路线。" />
   <link rel="canonical" href="https://claudesos.com/kyc/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="ClaudeSOS" />
-  <meta property="og:title" content="Claude 弹出手机号验证 / Persona KYC 身份核验怎么办？| ClaudeSOS" />
-  <meta property="og:description" content="拆解 Claude 注册弹手机号验证、未订阅弹 KYC、付款前后弹 Persona 核验的底层风控原因，给出最稳妥的止损与重开建议。" />
+  <meta property="og:title" content="Claude 账号 KYC / Persona 认证怎么过？避坑与核验机制（2026）| ClaudeSOS" />
+  <meta property="og:description" content="遇到 Claude 账号 KYC、Persona 认证或注册弹手机号验证怎么办？30 秒互动分诊工具 + 拆解 Persona 核验机制、2026 韩国 2 毛钱无证化认证趋势与代过 KYC 服务风险。" />
   <meta property="og:url" content="https://claudesos.com/kyc/" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3.0" />
   <link rel="stylesheet" href="/assets/editorial.css?v=4.1" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Claude 弹出手机号验证或 Persona KYC 怎么处理？", "description": "拆解 Claude 注册弹手机号验证、未订阅弹 KYC、付款前后弹 Persona 核验的底层风控原因，给出最稳妥的止损与重开建议。", "dateModified": "2026-12-10", "author": {"@type": "Organization", "name": "ClaudeSOS"}, "mainEntityOfPage": "https://claudesos.com/kyc/"}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ClaudeSOS 首页", "item": "https://claudesos.com/"}, {"@type": "ListItem", "position": 2, "name": "Claude 弹出手机号验证或 Persona KYC 怎么处理？", "item": "https://claudesos.com/kyc/"}]}</script>
+  <style>
+    .kyc-tool {
+      background: linear-gradient(180deg, rgba(16, 185, 129, .06), rgba(15, 23, 42, .02));
+      border: 1px solid rgba(16, 185, 129, .28);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin: 20px 0 28px;
+    }
+    .kyc-tool-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .kyc-tool-head h2 {
+      margin: 0 !important;
+      font-size: 1.12rem !important;
+      border: 0 !important;
+      padding: 0 !important;
+    }
+    .kyc-tool-badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, .14);
+      color: #059669;
+      font-weight: 600;
+    }
+    .kyc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kyc-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      opacity: .85;
+    }
+    .kyc-field select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, .35);
+      background: var(--bg, #fff);
+      color: inherit;
+      font-size: 13.5px;
+    }
+    .kyc-out {
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, .04);
+      border-left: 4px solid #10b981;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .kyc-out.warn { border-left-color: #f59e0b; }
+    .kyc-out.bad { border-left-color: #ef4444; }
+    .kyc-out-title { font-weight: 700; margin-bottom: 6px; font-size: 15px; }
+    .kyc-out-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude 账号 KYC / Persona 认证怎么过？避坑与核验机制（2026）","description":"遇到 Claude 账号 KYC、Persona 认证或注册弹手机号验证怎么办？30 秒互动分诊工具 + 拆解 Persona 核验机制、2026 韩国 2 毛钱无证化认证趋势与代过 KYC 服务风险。","dateModified":"2026-12-29","author":{"@type":"Organization","name":"ClaudeSOS"},"mainEntityOfPage":"https://claudesos.com/kyc/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ClaudeSOS 首页","item":"https://claudesos.com/"},{"@type":"ListItem","position":2,"name":"Claude 账号 KYC / Persona 认证指南","item":"https://claudesos.com/kyc/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Claude 弹出 Persona 认证（KYC）必须过吗？能用中国身份证过吗？","acceptedAnswer":{"@type":"Answer","text":"根据 Anthropic Supported Regions 服务地区条款，中国大陆不在官方支持范围内。使用非支持地区证件强行提交 Persona 认证，不仅通过率极低，还可能直接触发账号永久停用（Disabled）。若未大额付费，建议直接放弃该号并清理环境后重开；若已通过美区 Apple 内购付费，优先申请 Apple 官方退款止损。"}},{"@type":"Question","name":"网上找第三方“过 KYC 服务 / 代过 Persona 认证”靠谱吗？","acceptedAnswer":{"@type":"Answer","text":"风险极高，不建议购买。绝大多数廉价过 KYC 服务存在同一套海外证件或活体素材重复提交、虚拟摄像头注入被 Persona 反欺诈模型秒识别的问题，轻则认证失败直接封号，重则触发账号归属权风险或被卖家找回。"}},{"@type":"Question","name":"为什么 2026 年 Claude 的 Persona 身份核验比以前更频繁？","acceptedAnswer":{"@type":"Answer","text":"一方面是批量起号和共享机房 IP 泛滥；另一方面底层实名核验成本正在暴跌。以韩国为例，受 PIPA 隐私法限制，Persona 在 2026 年 8 月调整合规策略，逐步减少实体证件收集并接入韩国数字身份与运营商实名体系，公开企业接口单次核验成本已降至约 0.2 元人民币，自动化程度极高。"}},{"@type":"Question","name":"刚注册 Claude 就弹手机号验证，接码过了还会弹 KYC 吗？","acceptedAnswer":{"@type":"Answer","text":"大概率会。注册瞬间弹出手机号验证说明当前出口 IP 或邮箱权重已被标灰，花钱接码硬过之后往往在绑卡订阅或使用几天内补刀 Persona KYC。最省钱的做法是直接丢弃该号，清理本地残留并更换纯净住宅 IP 后重新注册初始免验证号。"}}]}</script>
 </head>
 <body>
   <div class="nav-shell">
@@ -40,33 +106,83 @@
 
   <main class="art-wrap">
     <nav class="art-crumb" aria-label="面包屑">
-      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>Claude 弹出手机号验证或 Persona KYC 怎么处理？</span>
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>Claude 账号 KYC / Persona 认证怎么处理？</span>
     </nav>
 
     <div class="art-meta">
-      <span>KYC & PHONE VERIFY · 风控判别</span>
+      <span>PERSONA 认证 · CLAUDE 账号 KYC 分诊</span>
       <span>·</span>
-      <span>最后核对：2026-12-10</span>
+      <span>最后核对：2026-12-29</span>
     </div>
 
-    <h1 class="art-h1">Claude 弹出手机号验证或 Persona KYC 怎么处理？</h1>
-    <p class="art-lead">从注册到付完款，只要在任何一步弹出了手机号验证或 Persona 身份核验（KYC），都代表 Anthropic 已经识别出当前链路存在风控异常。</p>
+    <h1 class="art-h1">Claude 账号 KYC / Persona 认证怎么过？避坑与核验机制（2026）</h1>
+    <p class="art-lead">从注册到付款后，只要在任何一步弹出了手机号验证或 <strong>Persona 身份认证（KYC）</strong>，都说明 Anthropic 已判定当前环境存在风控异常。先用下方 30 秒分诊器确认该止损还是抢救，别盲目花钱买「代过 KYC 服务」。</p>
+
+    <!-- Tool-First Interactive Triage Widget -->
+    <section class="kyc-tool" aria-label="Claude KYC 30 秒交互分诊工具">
+      <div class="kyc-tool-head">
+        <h2>30 秒判断：你的 Claude 账号弹 KYC / Persona 认证后该怎么办？</h2>
+        <span class="kyc-tool-badge">免登录 · 即时结论</span>
+      </div>
+      <div class="kyc-grid">
+        <div class="kyc-field">
+          <label for="kycStage">1. 当前卡在哪一步？</label>
+          <select id="kycStage">
+            <option value="sms">刚注册就弹手机号验证（SMS）</option>
+            <option value="free_kyc" selected>还没付费，登录/使用中弹 Persona 认证</option>
+            <option value="paid_kyc">已经付费（Pro/Max），突然弹 Persona 认证</option>
+            <option value="disabled">直接提示 Account Disabled / restricted</option>
+          </select>
+        </div>
+        <div class="kyc-field">
+          <label for="kycPay">2. 你的付款方式是？</label>
+          <select id="kycPay">
+            <option value="none" selected>尚未付费 / 免费号</option>
+            <option value="apple">iPhone 美区 Apple 内购（PayPal / 礼品卡）</option>
+            <option value="card">网页端外币卡 / 虚拟卡直付</option>
+          </select>
+        </div>
+        <div class="kyc-field">
+          <label for="kycDoc">3. 手头是否有支持地区本人真实证件？</label>
+          <select id="kycDoc">
+            <option value="no" selected>没有（仅中国大陆证件 / 无海外证件）</option>
+            <option value="yes">有本人合法海外支持地区证件</option>
+          </select>
+        </div>
+      </div>
+      <div class="kyc-out warn" id="kycOut" aria-live="polite"></div>
+    </section>
 
     <article class="art-body">
-      <h2>一、Anthropic 风控重点盯哪 5 根「天线」？</h2>
-      <p>绝大多数触发手机号验证或 Persona 人脸证件 KYC 的账号，都不是无缘无故被随机抽查的，而是以下 5 根风控天线里至少踩中了一根：</p>
+      <h2>一、为什么 2026 年 Persona 认证越来越频繁？（韩国 2 毛钱无证化 KYC 信号）</h2>
+      <p>过去很多人抱着侥幸心理：觉得传统 KYC 又是拍实体身份证、又是扫活体人脸、还要人工复核，单次成本动辄 1–2 美元，Anthropic 顶多小范围抽查。但 2026 年底层认证技术正在彻底改写这个成本逻辑：</p>
+      <ul>
+        <li><strong>合规倒逼「无证化」认证：</strong>以韩国为例，韩国《个人信息保护法》（PIPA）严禁平台随意收集居民登记号（RRN）。Claude 的认证服务商 <strong>Persona</strong> 在 2026 年 8 月直接做了合规调整：自动遮盖存储中的 RRN、不再常规接收带 RRN 的实体身份证/驾照/老护照，转向对接韩国数字身份认证系统（Korea Digital ID）。</li>
+        <li><strong>直连运营商实名，自动化秒过：</strong>与传统拍照 + 人工复核不同，这类区域数字身份体系可直接调用运营商实名与信用局记录完成核验，几乎无需人工干预。</li>
+        <li><strong>单次核验成本低至约 0.2 元人民币：</strong>按韩国支付平台 PortOne 公开的企业套餐测算，5 万韩元可调用 1,200 次，单次平均仅 41.7 韩元（折合人民币约 0.2 元）。</li>
+      </ul>
+      <p>一句话总结：<strong>当平台核验真人的成本比发一条海外验证码短信还低时，靠共享机场 IP、批量接码、买成品号硬撑的窗口期会越来越短。</strong>与其事后研究怎么过 KYC，不如一开始就把出口 IP、时区和支付通道配干净，拿到「初始免 K 号」。</p>
+
+      <h2>二、网上找第三方「过 KYC 服务 / 代过 Persona」为什么是大坑？</h2>
+      <p>每次封号潮或弹 Persona 认证后，市面上都会冒出一批收费几十到几百元的「过 KYC 服务」。实战踩坑率极高，核心原因有 4 个：</p>
+      <ol>
+        <li><strong>Persona 反欺诈会检测注入与复用：</strong>Persona 会综合校验浏览器环境、摄像头硬件流、活体微动作与证件哈希。黑产常用的虚拟摄像头注入或同一套海外证件反复提交，极易直接触发永久封禁（Disabled）。</li>
+        <li><strong>IP 与证件地区冲突直接秒拒：</strong>用美国 IP 却提交东南亚/其他地区证件，或者认证瞬间更换节点，会直接在 Persona 侧留下高危风险标记。</li>
+        <li><strong>账号归属权与隐私隐患：</strong>把账号登录态交给陌生人远程代过，后续既可能被找回，也可能因为对方批量操作机器的脏指纹把你的账号连坐带走。</li>
+        <li><strong>非支持地区合规红线：</strong>根据 Anthropic 官方 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Supported Regions（支持地区列表）↗</a> 与 <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noreferrer">消费者服务条款 ↗</a>，中国大陆不在支持范围内，强行拿非支持地区证件硬过几乎必败。</li>
+      </ol>
+
+      <h2>三、Anthropic 风控重点盯哪 5 根「天线」？</h2>
+      <p>绝大多数触发手机号验证或 Persona 认证的 Claude 账号，都是以下 5 根风控天线里至少踩中了一根：</p>
       <ol>
         <li><strong>账号出身权重：</strong>长期正常使用的老 Google 账号走 OAuth 登录，远稳于刚注册的空白 Gmail 或临时域名邮箱。</li>
-        <li><strong>出口 IP 属性：</strong>机房 VPS（Datacenter ASN）、多人共享机场出口，或 <a href="/ip/">开号阶段误用易弹 K 的高并发 IP</a>，极易在第一步就被盯上。</li>
-        <li><strong>注册瞬间手机验证：</strong>刚注册就弹出手机号验证，本身就是当前环境已被降权的直接信号；接码硬过之后往往短时间内补刀 KYC。</li>
-        <li><strong>设备指纹与本地残留：</strong>使用防检测/指纹浏览器制造自相矛盾的底层特征（详见 <a href="/faq-fingerprint/">为什么禁止用指纹浏览器</a>），或同台设备带着被封号残留直接登录新号。</li>
+        <li><strong>出口 IP 属性：</strong>机房 VPS（Datacenter ASN）、多人共享机场出口，或 <a href="/ip/">开号阶段误用高并发污染 IP</a>，极易在第一步就被盯上。</li>
+        <li><strong>注册瞬间手机验证：</strong>刚注册就弹出手机号验证，本身就是当前环境已被降权的直接信号；接码硬过之后往往短时间内补刀 Persona KYC。</li>
+        <li><strong>设备指纹与本地残留：</strong>使用特征自相矛盾的伪造指纹环境（详见 <a href="/faq-fingerprint/">指纹浏览器风控拆解</a>），或同台电脑带着上一个被封号的凭据/缓存直接登新号。</li>
         <li><strong>首付通道信号：</strong>使用高拒付虚拟卡/非本地卡直接走网页端 Stripe 结账，触发欺诈拦截后连带账号进入审查。</li>
       </ol>
 
-      <h2>二、核心判断：为什么「开号质量」比「养号」重要？</h2>
-      <p>实操上有一个很明确的分水岭：只要在干净住宅家宽 + 老 Google 账号下顺利注册出<strong>初始免 K 号</strong>（全过程未弹手机号验证、未弹 KYC、能正常发送测试对话），说明账号出生权重本身过关，<strong>不需要故意空放几天「养号」即可直接订阅使用</strong>。相反，如果靠接码勉强开出一个先天带伤的号，就算静置晾一周再绑卡付费，扣款环节依然高概率立刻弹 KYC。</p>
-
-      <h2>三、5 种开通 / 订阅方式触发 KYC 风险对比</h2>
+      <h2>四、5 种开通 / 订阅方式触发 KYC 风险对比</h2>
       <table>
         <thead>
           <tr>
@@ -77,19 +193,19 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>NodeMach 家宽 + 老 Google + 美区 Apple 内购（PayPal）</strong></td>
+            <td><strong>纯净住宅家宽 + 老 Google + 美区 Apple 内购（PayPal）</strong></td>
             <td>🟢 极低（最佳实践）</td>
-            <td>住宅出口干净、苹果体系代收隔离支付风控，封号还能原路退回 PayPal</td>
+            <td>住宅出口干净、苹果体系代收隔离支付风控，万一封号还能原路退回 PayPal</td>
           </tr>
           <tr>
-            <td><strong>NodeMach 家宽 + 老 Google + 美区 Apple 内购（官方礼品卡）</strong></td>
+            <td><strong>纯净住宅家宽 + 老 Google + 美区 Apple 内购（官方礼品卡）</strong></td>
             <td>🟢 极低</td>
-            <td>稳定性与上面一致；仅首次买卡/充卡需防 72h 冷静期（详见 <a href="/gift-card/">礼品卡指南</a>）</td>
+            <td>稳定性与上面一致；仅首次买卡/充卡需防 72h 冷静期（详见 <a href="/gift-card/">美区礼品卡指南</a>）</td>
           </tr>
           <tr>
             <td><strong>网页端直付真实海外本地银行卡</strong></td>
             <td>🟡 中等</td>
-            <td>卡片所在地必须与 IP 长期一致，部分发卡行 3DS 验证易受浏览器插件干扰</td>
+            <td>卡片所在地必须与 IP 长期一致，部分发卡行 3DS 验证易受广告屏蔽插件干扰</td>
           </tr>
           <tr>
             <td><strong>网页端直付虚拟卡 / 代充卡</strong></td>
@@ -97,61 +213,57 @@
             <td>大量虚拟卡卡段（BIN）已被 Stripe Radar 与 Anthropic 列入高频监控队列</td>
           </tr>
           <tr>
-            <td><strong>指纹浏览器 + 批量接码开号</strong></td>
+            <td><strong>脏节点 + 批量接码 / 找第三方过 KYC 服务</strong></td>
             <td>⛔ 极高 / 必触发</td>
-            <td>伪造 Canvas/WebGL 与驱动不一致，极易直接触发手机号或 Persona KYC</td>
+            <td>高概率直接升级为永久停用（Disabled），既亏手续费又丢号</td>
           </tr>
         </tbody>
       </table>
 
-      <h2>四、网页端付费 Stripe Radar 报错排查（做这 2 步前别乱点）</h2>
+      <h2>五、网页端付费 Stripe Radar 报错排查（做这 2 步前别乱点）</h2>
       <ul>
         <li><strong><code>Unable to authenticate</code>（无法完成 3DS 验证）：</strong>通常是因为浏览器安装了去广告或强隐私屏蔽插件（如 uBlock / AdGuard），拦截了发卡行弹出的 3D Secure 验证框架。临时关闭插件或换原生无插件 Chrome 页面处理。</li>
-        <li><strong><code>card_velocity_exceeded</code>（刷卡频次超限）：</strong>短时间内多次尝试扣款失败触发 Stripe 速率保护。<strong>止损铁律：同一张卡同一窗口最多试 2 次，失败立刻停手，绝对不要连刷 3 次以上</strong>，否则极易把支付风控直接升级成账号级 KYC。</li>
+        <li><strong><code>card_velocity_exceeded</code>（刷卡频次超限）：</strong>短时间内多次尝试扣款失败触发 Stripe 速率保护。<strong>止损铁律：同一张卡同一窗口最多试 2 次，失败立刻停手，绝对不要连刷 3 次以上</strong>，否则极易把支付风控直接升级成账号级 Persona KYC。</li>
       </ul>
 
-      <div class="art-callout-warn">
-        <strong>Persona KYC 证件合规警示：</strong>根据 Anthropic 官方 <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noreferrer">Supported Regions（支持地区列表）↗</a> 与 <a href="https://www.anthropic.com/legal/consumer-terms" target="_blank" rel="noreferrer">消费者服务条款 ↗</a>，中国大陆不在支持服务范围内。如果账号已弹出 Persona KYC，拿非支持地区证件硬过身份核验不仅可能审不过，还存在直接把账号变成永久停用（Disabled）的风险。
-      </div>
-
-      <h2>五、弹了验证或 KYC 后的 4 种状态分诊</h2>
+      <h2>六、弹了验证或 Persona KYC 后的 4 种状态分诊</h2>
       <div class="step-spec">
         <div class="step-row">
           <div class="step-k">状态 1 · 注册弹 SMS</div>
-          <div class="step-v"><strong>判断：</strong>IP 或环境已被标灰。<br><strong>处理：</strong><strong>直接丢弃，不要花钱接码硬过</strong>；检查 IP 是否换错、本地是否清理后再用干净环境重开。</div>
+          <div class="step-v"><strong>判断：</strong>IP 或环境已被标灰。<br><strong>处理：</strong><strong>直接丢弃，不要花钱接码硬过</strong>；用 <a href="/#diag-stage">首页环境体检</a> 查清泄漏并清理残留后重开。</div>
         </div>
         <div class="step-row">
           <div class="step-k">状态 2 · 没订阅就弹 KYC</div>
-          <div class="step-v"><strong>判断：</strong>使用了高危机场/机房 IP 或新空白邮箱。<br><strong>处理：</strong>首选放弃该号，按 <a href="/cleanup/">本地清场指南</a> 清空残留后改用 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer">NodeMach 住宅家宽 ↗</a> + 老 Google 账号重开。</div>
+          <div class="step-v"><strong>判断：</strong>使用了高危机场/机房 IP 或新空白邮箱。<br><strong>处理：</strong>首选放弃该号，按 <a href="/cleanup/">本地清场指南</a> 清空残留后改用纯净住宅家宽 + 老 Google 账号重开。</div>
         </div>
         <div class="step-row">
           <div class="step-k">状态 3 · 付费后弹 KYC</div>
-          <div class="step-v"><strong>判断：</strong>支付信号异常，或开着 IPv6 / 多节点跳转导致 IP 飘移。<br><strong>处理：</strong>若账上还有未退余额想抢救，先切到全新纯净住宅家宽并静置 <strong>24 小时</strong> 再判断；更稳的做法是直接弃号并走 <a href="/apple-refund/">Apple 退款</a> 止损。</div>
+          <div class="step-v"><strong>判断：</strong>支付信号异常，或开着 IPv6 / 多节点跳转导致 IP 飘移。<br><strong>处理：</strong>有本人支持地区合法证件且链路干净可按提示完成验证；否则不要买代过服务，优先走 <a href="/apple-refund/">Apple 官方退款</a> 止损。</div>
         </div>
         <div class="step-row">
           <div class="step-k">状态 4 · 已变 Disabled</div>
-          <div class="step-v"><strong>判断：</strong>账号已被直接停用，不再需要做 KYC。<br><strong>处理：</strong>前往 <a href="/appeal/">申诉生成器</a> 提交一次英文人工复核；3–5 天未恢复则立即走 Apple 退款止损。</div>
+          <div class="step-v"><strong>判断：</strong>账号已被直接停用，不再需要做 KYC。<br><strong>处理：</strong>先去 <code>claude.ai/restricted</code> 导出数据，再前往 <a href="/appeal/">英文申诉生成器</a> 提交复核；3–5 天未恢复则立即走 Apple 退款止损。</div>
         </div>
       </div>
 
       <div class="art-callout">
-        <strong>再强调一次：</strong>不要用指纹浏览器注册或登录 Claude！真实电脑 + 原生干净 Chrome Profile 的风控特征反而比所有伪造指纹工具干净得多。
+        <strong>核心原则：</strong>在干净住宅家宽 + 老 Google 账号下顺利注册出<strong>初始免 K 号</strong>（全过程未弹 SMS、未弹 Persona、能正常对话），比事后研究任何「养号」或「代过 KYC」都管用得多。
       </div>
     </article>
 
     <!-- Natural Dual Conversion Card -->
     <section class="dual-cta" aria-label="行动建议">
       <div class="dual-card">
-        <h3>自己动手配稳定环境</h3>
-        <p>推荐 <a href="https://www.dmit.io/aff.php?aff=31820" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">DMIT</a> / <a href="https://bwh81.net/aff.php?aff=86537" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">搬瓦工</a> 做中转，套 <a href="https://www.nodemach.com/welcome?vcd=2e10a430" target="_blank" rel="noreferrer" style="color:var(--cyan); text-decoration:underline;">NodeMach</a> 住宅家宽当固定出口。</p>
-        <a class="btn btn-glass btn-sm" href="/#console">去首页做 30 秒风控自测 →</a>
+        <h3>先查清环境为什么触发 KYC</h3>
+        <p>登录或重开前，先用首页免费检测排查出口 IP、IPv6、WebRTC 与时区冲突；需要中转 + 家宽可参考 <a href="/ip/" style="color:var(--cyan); text-decoration:underline;">住宅家宽配置指南</a>。</p>
+        <a class="btn btn-glass btn-sm" href="/#diag-stage">去首页做 30 秒防封体检 →</a>
       </div>
       <div class="dual-card dual-card-hi">
-        <h3>反复弹手机号或 KYC、不想继续自己试错？</h3>
-        <p>可以直接前往 <strong>86ai.net</strong> 查看现成可用方案；具体环境问题也可以加作者微信号 <strong>72627</strong> 交流。</p>
+        <h3>反复弹 Persona 认证或不确定怎么止损？</h3>
+        <p>欢迎加入 <strong>ClaudeSOS QQ 交流群（556896868）</strong> 一起排查环境问题，或下载免费开源的 <strong>ClaudeSOS Lite</strong> 做本地隔离与一键清场。</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a class="btn btn-aurora btn-sm" href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=article_cta&amp;utm_content=kyc" target="_blank" rel="noopener">看实测可用方案 ↗</a>
-          <button class="btn btn-glass btn-sm" type="button" data-wechat-open data-wx-src="kyc">微信号：72627</button>
+          <a class="btn btn-aurora btn-sm" href="/lite/">免费下载 ClaudeSOS Lite →</a>
+          <button class="btn btn-glass btn-sm" type="button" data-wechat-open data-wx-src="kyc">QQ 交流群：556896868</button>
           <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
         </div>
       </div>
@@ -159,8 +271,10 @@
 
     <section aria-label="延伸阅读">
       <div class="rel-links">
+        <a class="rel-link" href="/faq-kyc-triage/">30 秒分清假 403、Persona KYC 与永久封禁 →</a>
+        <a class="rel-link" href="/apple-refund/">付费后弹 KYC 或被封：Apple 内购退款止损教程 →</a>
         <a class="rel-link" href="/ip/">住宅家宽 IP 评测与中转配置 →</a>
-        <a class="rel-link" href="/tun-ipv6/">为什么 Tun 必开、IPv6 必关 →</a>
+        <a class="rel-link" href="/cleanup/">换号前彻底清理本机 Claude 残留 →</a>
       </div>
     </section>
   </main>
@@ -177,7 +291,7 @@
           <a href="/appeal/">申诉模板</a>
           <a href="/apple-refund/">Apple 退款</a>
           <a href="/ip/">家宽评测</a>
-          <a href="https://86ai.net/?utm_source=claudesos&amp;utm_medium=footer&amp;utm_content=kyc" target="_blank" rel="noopener">86ai.net</a>
+          <button type="button" data-wechat-open data-track="solution_contact_click">QQ 交流群：556896868</button>
           <a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
         </div>
       </div>
@@ -188,6 +302,61 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      var st = document.getElementById('kycStage');
+      var pay = document.getElementById('kycPay');
+      var doc = document.getElementById('kycDoc');
+      var out = document.getElementById('kycOut');
+      function update() {
+        var s = st.value, p = pay.value, d = doc.value;
+        var cls = 'warn', title = '', body = '', links = '';
+        if (s === 'sms') {
+          cls = 'warn';
+          title = '建议：直接丢弃，不要花钱接码硬过';
+          body = '注册瞬间弹手机验证说明当前出口 IP 或新邮箱已被标灰，接码过了也大概率在付费时补刀 Persona KYC。先清理本机残留，换纯净住宅 IP + 老 Google 账号重开初始免 K 号。';
+          links = '<a class="btn btn-glass btn-sm" href="/cleanup/">去清理本机残留 →</a><a class="btn btn-glass btn-sm" href="/ip/">看住宅 IP 选型 →</a>';
+        } else if (s === 'disabled') {
+          cls = 'bad';
+          title = '结论：账号已永久停用（无需再做 KYC）';
+          body = p === 'apple'
+            ? '先登录 claude.ai/restricted 导出对话数据，提交 1 次规范英文申诉；若 3–5 天未恢复，立即走 Apple 官方退款保底止损。'
+            : '先登录 claude.ai/restricted 导出对话数据，前往申诉生成器提交 1 次英文人工复核；切勿在未清场的设备上直接登新号。';
+          links = '<a class="btn btn-glass btn-sm" href="/appeal/">英文申诉生成器 →</a>' + (p === 'apple' ? '<a class="btn btn-aurora btn-sm" href="/apple-refund/">Apple 退款教程 →</a>' : '<a class="btn btn-glass btn-sm" href="/cleanup/">换号清场指南 →</a>');
+        } else if (s === 'free_kyc') {
+          cls = d === 'yes' ? '' : 'warn';
+          title = d === 'yes'
+            ? '结论：未付费新号，优先换干净环境重开（也可本人实名验证）'
+            : '结论：直接弃号止损，千万别买第三方「过 KYC 服务」';
+          body = d === 'yes'
+            ? '虽然你有支持地区本人合法证件，但免费新号一上来就弹 Persona 说明当前网络链路已带风险标记；更稳妥的做法是先做环境体检并换干净住宅 IP 重开，避免新号带伤。'
+            : '还没产生订阅费用，成本几乎为零。拿非支持地区证件硬过或花钱找代过服务极易直接变 Disabled。请先排查 IPv6/DNS/IP 污染，清场后重开。';
+          links = '<a class="btn btn-aurora btn-sm" href="/#diag-stage">30 秒防封体检 →</a><a class="btn btn-glass btn-sm" href="/cleanup/">本地清场 →</a>';
+        } else {
+          // paid_kyc
+          if (d === 'yes') {
+            cls = '';
+            title = '建议：切到固定纯净住宅 IP 后，用本人支持地区证件完成 Persona 认证';
+            body = '确认当前出口 IP 归属国与你的证件国家一致、关闭 IPv6 且无广告插件拦截摄像头权限，再按 Persona 引导完成核验。若验证失败，' + (p === 'apple' ? '第一时间走 Apple 官方退款止损。' : '尽快导出重要数据并联系官方支持。');
+            links = '<a class="btn btn-aurora btn-sm" href="/#diag-stage">核对出口 IP 与时区 →</a>' + (p === 'apple' ? '<a class="btn btn-glass btn-sm" href="/apple-refund/">备选：Apple 退款 →</a>' : '');
+          } else {
+            cls = 'bad';
+            title = p === 'apple'
+              ? '建议：不要找代过 KYC，优先走 Apple 官方退款止损'
+              : '建议：切忌找代过 KYC 服务，先评估止损与导出数据';
+            body = p === 'apple'
+              ? '无支持地区本人证件时，强行提交或买代过服务几乎必封。建议直接通过 reportaproblem.apple.com 申请退回当月内购订阅费，清场后在干净住宅环境下重开。'
+              : '网页端卡付没有苹果退款保底，但花钱买第三方「代过 Persona」同样极高概率直接永久停号并造成二次损失。请先切回稳定纯净 IP 观察 24 小时，切勿反复提交错误证件。';
+            links = (p === 'apple' ? '<a class="btn btn-aurora btn-sm" href="/apple-refund/">Apple 退款 5 步教程 →</a>' : '<a class="btn btn-glass btn-sm" href="/refund-risk/">查看支付退路对比 →</a>') + '<a class="btn btn-glass btn-sm" href="/cleanup/">换号清场 →</a>';
+          }
+        }
+        out.className = 'kyc-out ' + cls;
+        out.innerHTML = '<div class="kyc-out-title">' + title + '</div><div>' + body + '</div><div class="kyc-out-actions">' + links + '</div>';
+      }
+      [st, pay, doc].forEach(function (el) { el.addEventListener('change', update); });
+      update();
+    })();
+  </script>
   <script src="/assets/app.js?v=5.1"></script>
 </body>
 </html>

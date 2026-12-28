@@ -24,7 +24,7 @@
 - [Claude 账号被封英文申诉模板](https://claudesos.com/appeal/): 假封号/KYC/Disabled 三态分诊、claude.ai/restricted 数据导出与交互式定制英文申诉信生成器
 - [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 5 步实操、PayPal/礼品卡退款去向周期与自动拒单复核应对
 - [AI 订阅被封亏损与退款退路计算器](https://claudesos.com/refund-risk/): 对比虚拟卡、外币卡网页直付、礼品卡与美区 PayPal 内购的资金追回能力与 Stripe 刷卡止损规则
-- [Claude 弹手机号验证与 Persona KYC 对策](https://claudesos.com/kyc/): 5 根风控天线、Stripe Radar 报错止损（3DS 冲突 / 刷卡最多试 2 次）、非支持地区证件 KYC 风险与 4 状态分诊
+- [Claude 账号 KYC 与 Persona 认证指南](https://claudesos.com/kyc/): 30 秒 KYC 互动分诊器、Persona 认证机制与 2026 韩国 2 毛钱无证化运营商实名趋势、代过 KYC 服务风险警示、5 根风控天线与 4 状态止损路线
 - [Claude 住宅家宽 IP 选型与中转配置](https://claudesos.com/ip/): 3 档出口对比（明确开号勿用 CliProxy）、Clash/Mihomo dialer-proxy 链式代理片段与 4 步验收清单
 - [家宽 IP 怎么验：9 大美国 IP 检测工具天梯榜](https://claudesos.com/ip-check/): IPQS、Scamalytics、IPPure、TrustIP、BrowserLeaks 等 9 站实战横评与 3 步交叉验证流程
 - [Claude 换号前清理本地残留命令](https://claudesos.com/cleanup/): 先备份 CLAUDE.md/skills/mcp，再执行 macOS/Linux/Windows PowerShell 清场与系统凭据验证
