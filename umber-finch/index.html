@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude 桌面端 Umber Finch 设备指纹检测是什么？排查版本与防封自检（2026）| ClaudeSOS</title>
+  <meta name="description" content="2026 年 12 月 Claude Desktop 曝光隐蔽模块 Umber Finch（12 月 15–27 日反欺诈指纹测试）。30 秒交互排查你是否受影响、核对 20.3155.2 安全版本命令，以及代理/时区/换号清场防封对策。" />
+  <link rel="canonical" href="https://claudesos.com/umber-finch/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClaudeSOS" />
+  <meta property="og:title" content="Claude 桌面端 Umber Finch 设备指纹检测是什么？排查版本与防封自检（2026）| ClaudeSOS" />
+  <meta property="og:description" content="30 秒交互排查你的 Claude Desktop 是否受 Umber Finch 测试影响，附 Windows/macOS 核对 20.3155.2 版本命令与设备环境防封建议。" />
+  <meta property="og:url" content="https://claudesos.com/umber-finch/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3.0" />
+  <link rel="stylesheet" href="/assets/editorial.css?v=4.1" />
+  <style>
+    .uf-tool {
+      background: linear-gradient(180deg, rgba(16, 185, 129, .06), rgba(15, 23, 42, .02));
+      border: 1px solid rgba(16, 185, 129, .28);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin: 20px 0 28px;
+    }
+    .uf-tool-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .uf-tool-head h2 {
+      margin: 0 !important;
+      font-size: 1.12rem !important;
+      border: 0 !important;
+      padding: 0 !important;
+    }
+    .uf-badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, .14);
+      color: #059669;
+      font-weight: 600;
+    }
+    .uf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .uf-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      opacity: .85;
+    }
+    .uf-field select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, .35);
+      background: var(--bg, #fff);
+      color: inherit;
+      font-size: 13.5px;
+    }
+    .uf-out {
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, .04);
+      border-left: 4px solid #10b981;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .uf-out.warn { border-left-color: #f59e0b; }
+    .uf-out.bad { border-left-color: #ef4444; }
+    .uf-out-title { font-weight: 700; margin-bottom: 6px; font-size: 15px; }
+    .uf-out-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude 桌面端 Umber Finch 设备指纹检测是什么？排查版本与防封自检（2026）","description":"2026 年 12 月 Claude Desktop 曝光隐蔽模块 Umber Finch（12 月 15–27 日反欺诈指纹测试）。30 秒交互排查你是否受影响、核对 20.3155.2 安全版本命令，以及代理/时区/换号清场防封对策。","datePublished":"2026-12-30","dateModified":"2026-12-30","author":{"@type":"Organization","name":"ClaudeSOS"},"mainEntityOfPage":"https://claudesos.com/umber-finch/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ClaudeSOS 首页","item":"https://claudesos.com/"},{"@type":"ListItem","position":2,"name":"Claude 桌面端 Umber Finch 排查指南","item":"https://claudesos.com/umber-finch/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Claude Desktop 的 Umber Finch 是什么？会盗取我的代码或聊天记录吗？","acceptedAnswer":{"@type":"Answer","text":"Umber Finch 是 2026 年 12 月 15 日至 27 日期间存在于 Claude Desktop 客户端中的一项未公开反欺诈测试模块，主要用于识别批量起号和倒卖封禁账号。它采集的是哈希机器 ID、硬件序列号、磁盘加密与杀毒状态、系统时区地区及 VPN/代理特征，不读取本地代码文件内容。Anthropic 已在 12 月 29 日回应称已关闭该接口、在稳定版 20.3155.2 移除相关代码，并承诺删除测试期间收集的全部数据。"}},{"@type":"Question","name":"Claude Code 终端（CLI）和 API 用户受 Umber Finch 影响吗？","acceptedAnswer":{"@type":"Answer","text":"根据 Anthropic 官方说明，此次测试仅面向不到 10% 的个人账号（Free、Pro、Max、Ultra）且运行在 Claude Desktop 及移动端中，并未在 Claude Code、API、Team 或 Enterprise 账号上运行。"}},{"@type":"Question","name":"怎么确认我的 Claude 桌面端已经移除 Umber Finch 代码？","acceptedAnswer":{"@type":"Answer","text":"打开 Claude Desktop 检查版本更新，确保稳定版已升级至 20.3155.2 或更高版本。升级后重启客户端即可脱离测试构建版本。"}},{"@type":"Question","name":"这件事对国内使用代理登录 Claude 的用户有什么防封启示？","acceptedAnswer":{"@type":"Answer","text":"即使本次测试已下线，它直接暴露了 Anthropic 反欺诈团队重点关注的技术维度：机器标识、时区与地区一致性、VPN/代理特征及同机多号关联。使用个人号时应尽量保持单机单号、开启 Tun 并关闭 IPv6、避免在未清理本机残留的情况下直接登录新号。"}}]}</script>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img class="brand-icon" src="/assets/favicon.svg?v=3.0" alt="ClaudeSOS" width="28" height="28" />
+        <span class="brand-name">ClaudeSOS</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/#diag-stage">防封检测</a>
+        <a class="nav-link" href="/#triage">封号急救</a>
+        <a class="nav-link" href="/lite/" data-track="lite_download_click">本机工具</a>
+        <a class="nav-link" href="/start/" data-track="solution_subscription_click">套餐与线路</a>
+        <a class="nav-link" href="/ip/" data-track="solution_ip_click">住宅网络</a>
+        <a class="nav-link" href="/mcp/">Skill / MCP</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-glass btn-sm" href="/#diag-stage">防封体检</a>
+        <a class="nav-gh" href="https://github.com/jianhong180-netizen/claudesos" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub 开源仓库 · 欢迎 Star" data-track="github_click"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a>
+      </div>
+    </header>
+  </div>
+
+  <main class="art-wrap">
+    <nav class="art-crumb" aria-label="面包屑">
+      <a href="/">ClaudeSOS 首页</a> <span>/</span> <span>Claude 桌面端 Umber Finch 设备指纹排查</span>
+    </nav>
+
+    <div class="art-meta">
+      <span>UMBER FINCH · 桌面端指纹风控追踪</span>
+      <span>·</span>
+      <span>核实日期：2026-12-30</span>
+    </div>
+
+    <h1 class="art-h1">Claude 桌面端「Umber Finch」设备指纹检测是什么？排查与防封对策（2026）</h1>
+    <p class="art-lead">2026 年 12 月底，安全研究员在 Claude Desktop 客户端中挖出了名为 <strong>Umber Finch</strong> 的加密后台模块。Anthropic 随后承认：12 月 15 日至 27 日曾对部分个人账号跑了设备指纹与代理特征测试，目前已紧急下线并在稳定版 <code>20.3155.2</code> 移除。先用下方 30 秒工具确认你是否受影响。</p>
+
+    <!-- Tool-First Interactive Self-Check Widget -->
+    <section class="uf-tool" aria-label="Umber Finch 30 秒自检工具">
+      <div class="uf-tool-head">
+        <h2>30 秒排查：你的 Claude 环境受 Umber Finch 影响吗？</h2>
+        <span class="uf-badge">免登录 · 即时结论</span>
+      </div>
+      <div class="uf-grid">
+        <div class="uf-field">
+          <label for="ufClient">1. 你主要用哪个客户端？</label>
+          <select id="ufClient">
+            <option value="desktop" selected>Claude Desktop 桌面端（Windows / macOS）</option>
+            <option value="mobile">Claude 手机端 App（iOS / Android）</option>
+            <option value="cli">只用 Claude Code 终端（CLI）或 API</option>
+            <option value="web">只用浏览器网页版（claude.ai）</option>
+          </select>
+        </div>
+        <div class="uf-field">
+          <label for="ufPlan">2. 你的账号类型是？</label>
+          <select id="ufPlan">
+            <option value="personal" selected>个人号（Free / Pro / Max / Ultra）</option>
+            <option value="org">团队 / 企业号（Team / Enterprise）</option>
+          </select>
+        </div>
+        <div class="uf-field">
+          <label for="ufVer">3. 桌面端是否已升到 20.3155.2+？</label>
+          <select id="ufVer">
+            <option value="old" selected>还没升 / 不清楚当前版本号</option>
+            <option value="new">已更新到 20.3155.2 或更高版本</option>
+          </select>
+        </div>
+      </div>
+      <div class="uf-out warn" id="ufOut" aria-live="polite"></div>
+    </section>
+
+    <article class="art-body">
+      <h2>一、30 秒看懂 Umber Finch 事件时间线</h2>
+      <ul>
+        <li><strong>测试窗口：</strong>2026 年 12 月 15 日 – 12 月 27 日，持续 12 天。</li>
+        <li><strong>触发范围：</strong>针对<strong>个人账号（Free / Pro / Max / Ultra）中不到 10% 的抽样</strong>，涉及 Windows / macOS 的 Claude Desktop（最高至 <code>20.3155.1</code>）及移动端类似反欺诈代码；<strong>不包含 Claude Code CLI、API、Team 与 Enterprise 账号</strong>。</li>
+        <li><strong>官方定性：</strong>Anthropic 公开回应称这是打击「批量号池与封禁账号倒卖」的反欺诈测试（fraud prevention test），并承认实际采集范围比必要程度更宽。</li>
+        <li><strong>处理结果：</strong>Anthropic 已关闭该模块上报接口，在稳定版 <strong><code>20.3155.2</code></strong> 中移除相关代码，并承诺删除测试期间收集的全部设备数据。</li>
+      </ul>
+
+      <h2>二、Umber Finch 到底扫描了本机哪 4 类信号？</h2>
+      <p>虽然测试模块已下线，但它完整暴露了 Anthropic 风控团队在客户端侧最看重的 4 类硬件与网络特征：</p>
+      <table>
+        <thead>
+          <tr>
+            <th>采集维度</th>
+            <th>具体检查信号</th>
+            <th>对普通用户的防封启示</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>设备硬件标识</strong></td>
+            <td>哈希后的机器 ID（Machine ID）、硬件序列号</td>
+            <td>同一台电脑如果登过被封号，不清场直接登新号极易被关联；尽量坚持单机单号，避免同机多号高频切登</td>
+          </tr>
+          <tr>
+            <td><strong>系统安全状态</strong></td>
+            <td>磁盘加密状态、杀毒软件 / 安全工具状态</td>
+            <td>虚拟机、云桌面或高度精简的异常系统环境，比正常个人主力机更容易落入「自动化农场」画像</td>
+          </tr>
+          <tr>
+            <td><strong>地区与时区</strong></td>
+            <td>操作系统区域设置、本机时区</td>
+            <td>出口 IP 在美国但系统/浏览器时区与语言强冲突时，异常分叠加会非常快</td>
+          </tr>
+          <tr>
+            <td><strong>网络与代理特征</strong></td>
+            <td>VPN / 系统代理配置与路由特征</td>
+            <td>共享机场、机房 VPS 或仅挂 HTTP 代理漏掉 IPv6/UDP 流量是最常见雷区，务必配合 <a href="/tun-ipv6/">Tun 模式 + 关闭 IPv6</a> 与 <a href="/ip/">纯净住宅家宽</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>三、现在立刻要做的 3 步排查（含一键查版本命令）</h2>
+      <p>如果你正在用 Claude Desktop 桌面端，建议按下面 3 步花 2 分钟核对完，省得后续莫名其妙撞风控：</p>
+
+      <h3>第 1 步：核对 Claude Desktop 版本，确保 ≥ 20.3155.2</h3>
+      <p>你可以直接在 Claude Desktop 菜单栏点击「检查更新（Check for Updates）」，也可以在终端跑一行只读命令核对当前已安装版本：</p>
+
+      <div class="code-box">
+        <div class="code-box-head"><span>macOS 终端核对版本</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre>defaults read /Applications/Claude.app/Contents/Info.plist CFBundleShortVersionString</pre>
+      </div>
+
+      <div class="code-box">
+        <div class="code-box-head"><span>Windows PowerShell 核对版本</span><button class="code-copy-btn" type="button" data-copy-code>一键复制</button></div>
+        <pre>(Get-AppxPackage *Claude* | Select-Object -First 1).Version; Get-ChildItem "$env:LOCALAPPDATA\AnthropicClaude\app-*" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name</pre>
+      </div>
+      <p style="font-size:13.5px; color:var(--muted);">若显示版本低于 <code>20.3155.2</code>，请直接通过应用内更新或前往官方下载页覆盖安装最新稳定版，完成后彻底退出再重启客户端。</p>
+
+      <h3>第 2 步：核对出口 IP、IPv6 与时区是否冲突</h3>
+      <p>升级完客户端后，顺手做一次 30 秒网页环境体检：确认当前出口是不是高风险机房 IP、有没有 IPv6 直连泄漏，以及浏览器 WebRTC 和时区是否和出口国家对得上。</p>
+      <p><a class="btn btn-aurora btn-sm" href="/#diag-stage">去首页做 30 秒防封环境体检 →</a></p>
+
+      <h3>第 3 步：如果这台电脑以前登过被封号，先彻底清场</h3>
+      <p>如果你的电脑之前踩过封号或频繁弹 Persona 验证，建议先备份自己的 <code>CLAUDE.md</code> 与 <code>skills</code>，再执行本地凭据与缓存清场（详见 <a href="/cleanup/">换号清理本地残留命令</a>），避免旧会话残留拖累主力号。</p>
+
+      <h2>四、把两件事连起来看：2026 年底 Claude 风控的真实方向</h2>
+      <p>把最近两周的两条信号拼在一起，逻辑其实非常清楚：</p>
+      <ol>
+        <li><strong>上游核验变便宜：</strong>我们在 <a href="/kyc/">KYC / Persona 认证指南</a> 里拆过，韩国等地区通过数字身份与运营商实名对接，单次真人核验成本已经压到约 0.2 元人民币。</li>
+        <li><strong>客户端信号变深：</strong>此次 Umber Finch 虽然因为透明度争议被紧急撤回，但说明 Anthropic 的反欺诈思路已经从单纯封 IP 段，转向「<strong>网络出口 + 客户端环境 + 账号支付链路</strong>」交叉识别。</li>
+      </ol>
+      <div class="art-callout">
+        <strong>实用结论：</strong>对普通正常开发者来说，完全没必要恐慌卸载，也不需要去买高价指纹浏览器或「代过 KYC」。守住 3 条底线就够了：① 桌面端升到 <code>20.3155.2+</code>；② 稳定固定一个干净的 <a href="/ip/">住宅家宽出口</a>（开 Tun、关 IPv6）；③ 换号前按 <a href="/cleanup/">清场指南</a> 清干净残留，有条件优先走 <a href="/ios-subscribe/">美区 Apple 内购</a> 留好退款退路。
+      </div>
+    </article>
+
+    <!-- Natural Dual Conversion Card -->
+    <section class="dual-cta" aria-label="行动建议">
+      <div class="dual-card">
+        <h3>不确定自己的代理/IPv6 有没有漏？</h3>
+        <p>不用装插件，打开首页 30 秒自动检测出口 ASN、IPv6 直连、WebRTC 与时区差异，还能生成脱敏报告发给 AI 帮查。</p>
+        <a class="btn btn-glass btn-sm" href="/#diag-stage">去首页做 30 秒防封体检 →</a>
+      </div>
+      <div class="dual-card dual-card-hi">
+        <h3>需要本机一键排查或换号隔离？</h3>
+        <p>欢迎加入 <strong>ClaudeSOS QQ 交流群（556896868）</strong> 一起交流最新风控变化，或下载免费开源的 <strong>ClaudeSOS Lite</strong> 做本机 12 项只读体检与一键清场。</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-aurora btn-sm" href="/lite/">免费下载 ClaudeSOS Lite →</a>
+          <button class="btn btn-glass btn-sm" type="button" data-wechat-open data-wx-src="umber-finch">QQ 交流群：556896868</button>
+          <a class="btn btn-glass btn-sm" href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="延伸阅读">
+      <div class="rel-links">
+        <a class="rel-link" href="/cleanup/">换号前彻底清理本机 Claude 残留命令 →</a>
+        <a class="rel-link" href="/kyc/">Claude 弹 Persona KYC 认证怎么处理？30 秒分诊 →</a>
+        <a class="rel-link" href="/tun-ipv6/">为什么使用 Claude 必须开 Tun 并关闭 IPv6 →</a>
+        <a class="rel-link" href="/changes/">查看 2026 Claude 风控变化与更新日志 →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="/">
+          <img class="brand-icon" src="/assets/favicon.svg?v=3.0" alt="ClaudeSOS" width="24" height="24" />
+          <span class="brand-name">ClaudeSOS</span>
+        </a>
+        <div class="footer-links">
+          <a href="/">返回首页</a>
+          <a href="/kyc/">KYC 指南</a>
+          <a href="/cleanup/">清场命令</a>
+          <a href="/ip/">家宽评测</a>
+          <button type="button" data-wechat-open data-track="solution_contact_click">QQ 交流群：556896868</button>
+          <a href="https://t.me/duoduo1684" target="_blank" rel="noreferrer">TG @duoduo1684</a>
+        </div>
+      </div>
+      <div class="footer-note">
+        ClaudeSOS 为独立第三方知识站，与 Anthropic 无隶属或合作关系。 © 2026 ClaudeSOS (claudesos.com)
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      var cl = document.getElementById('ufClient');
+      var pl = document.getElementById('ufPlan');
+      var vr = document.getElementById('ufVer');
+      var out = document.getElementById('ufOut');
+      function update() {
+        var c = cl.value, p = pl.value, v = vr.value;
+        var cls = '', title = '', body = '', links = '';
+        if (p === 'org') {
+          cls = '';
+          title = '🟢 基本不受影响：Team / Enterprise 账号不在此次测试范围内';
+          body = '根据 Anthropic 公开说明，Umber Finch 仅面向个人账号（Free / Pro / Max / Ultra）小比例抽样，未覆盖 Team 与 Enterprise。正常把桌面端更新到 20.3155.2+ 即可。';
+          links = '<a class="btn btn-glass btn-sm" href="/#diag-stage">顺手测下出口网络 →</a>';
+        } else if (c === 'cli' || c === 'web') {
+          cls = '';
+          title = '🟢 不受本次桌面端模块影响';
+          body = c === 'cli'
+            ? '官方明确表示 Claude Code 终端与 API 未运行 Umber Finch 检测。但如果你遇到 403 / 无限 /login，仍需排查本机环境变量残留与代理配置。'
+            : '网页版不运行桌面端本地扫描模块。但网页端依然会校验出口 IP、IPv6、WebRTC 与时区一致性，登录前建议保持住宅出口干净。';
+          links = c === 'cli'
+            ? '<a class="btn btn-glass btn-sm" href="/claude-code-errors/">Claude Code 报错速查 →</a><a class="btn btn-glass btn-sm" href="/#diag-stage">30 秒环境体检 →</a>'
+            : '<a class="btn btn-aurora btn-sm" href="/#diag-stage">30 秒环境体检 →</a><a class="btn btn-glass btn-sm" href="/tun-ipv6/">Tun 与 IPv6 配置 →</a>';
+        } else if (c === 'mobile') {
+          cls = 'warn';
+          title = '🟡 属于潜在抽样端：请尽快在应用商店更新 Claude App';
+          body = '此次反欺诈测试除桌面端外也包含移动端类似代码（仅覆盖个人号中不到 10%）。请前往 App Store / Google Play 更新到最新版本；若手机登过被封号，建议卸载重装并切干净住宅出口。';
+          links = '<a class="btn btn-glass btn-sm" href="/cleanup/">看手机与本机清场清单 →</a><a class="btn btn-glass btn-sm" href="/ios-subscribe/">美区 iOS 订阅指南 →</a>';
+        } else if (v === 'new') {
+          cls = '';
+          title = '🟢 已处于安全版本（20.3155.2+），测试代码已移除';
+          body = 'Anthropic 已关闭测试上报接口并在 20.3155.2 稳定版中移除相关代码、承诺删除测试数据。后续防封重点回到老三样：稳定住宅 IP、开 Tun 关 IPv6、换号前清场。';
+          links = '<a class="btn btn-aurora btn-sm" href="/#diag-stage">做一次 30 秒环境体检 →</a><a class="btn btn-glass btn-sm" href="/kyc/">查看 KYC 防封指南 →</a>';
+        } else {
+          cls = 'warn';
+          title = '🟡 建议立刻升级 Claude Desktop 至 20.3155.2 及以上';
+          body = '12 月 15–27 日期间的旧版桌面端（≤ 20.3155.1）包含 Umber Finch 测试代码（个人号抽样率 <10%）。虽然官方已关闭服务端接口，仍建议立刻按下方第 1 步核对版本号并升级；若同机登过被封号，顺手做一次本地清场。';
+          links = '<a class="btn btn-aurora btn-sm" href="/#diag-stage">先查出口与 IPv6 泄漏 →</a><a class="btn btn-glass btn-sm" href="/cleanup/">本机残留清场命令 →</a>';
+        }
+        out.className = 'uf-out ' + cls;
+        out.innerHTML = '<div class="uf-out-title">' + title + '</div><div>' + body + '</div><div class="uf-out-actions">' + links + '</div>';
+      }
+      [cl, pl, vr].forEach(function (el) { el.addEventListener('change', update); });
+      update();
+    })();
+  </script>
+  <script src="/assets/app.js?v=5.1"></script>
+</body>
+</html>
