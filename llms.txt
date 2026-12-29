@@ -29,7 +29,8 @@
 - [Claude 住宅家宽 IP 选型与中转配置](https://claudesos.com/ip/): 3 档出口对比（明确开号勿用 CliProxy）、Clash/Mihomo dialer-proxy 链式代理片段与 4 步验收清单
 - [家宽 IP 怎么验：9 大美国 IP 检测工具天梯榜](https://claudesos.com/ip-check/): IPQS、Scamalytics、IPPure、TrustIP、BrowserLeaks 等 9 站实战横评与 3 步交叉验证流程
 - [Claude 换号前清理本地残留命令](https://claudesos.com/cleanup/): 先备份 CLAUDE.md/skills/mcp，再执行 macOS/Linux/Windows PowerShell 清场与系统凭据验证
-- [美区 Apple 礼品卡安全购买渠道](https://claudesos.com/gift-card/): Apple Store App + Apple Pay 小额试水实操、Pockyt/SEAGM/Binance 断货现状与黑卡 Chargeback 封号机制
+- [美区 Apple 礼品卡安全购买渠道](https://claudesos.com/gift-card/): 30 秒购卡渠道选择器、Apple Store App + Apple Pay 小额试水实操、Pockyt/SEAGM 断货现状与黑卡 Chargeback 封号机制
+- [Pockyt Shop 补货中替代购买方案](https://claudesos.com/pockyt-shop-restock/): 针对支付宝 Pockyt Shop 美区 Apple 礼品卡断货/补货中的 30 秒替代路线选择器与一手官卡避坑清单
 - [Claude Code 常见报错 403 / 429 速查手册](https://claudesos.com/claude-code-errors/): localhost 代理绕过防 OAuth 卡死、ANTHROPIC_* 变量清除、6 类 HTTP 状态码对照与 CLAUDE.md 省流模板
 - [为什么使用 Claude 必须开 Tun 并关闭 IPv6](https://claudesos.com/tun-ipv6/): Windows/macOS 关 IPv6 路径、Mihomo Tun 防漏 YAML 片段、Kill Switch 原则与双栈验证命令
 
