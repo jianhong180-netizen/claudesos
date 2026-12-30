@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Claude Code 12 套实战提效包（Skill + 省 Token 规则 + 验收脚本）| @Se7en_lab</title>
+  <meta name="description" content="整理了 12 套拿来即用的 Claude Code / Opus 5.6 实战工程模板：精简 CLAUDE.md、自动化验收 Hook 脚本、防封环境排查 Skill 与 403 排障命令。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Claude Code 12 套实战提效包（Skill + 省 Token 规则 + 验收脚本）" />
+  <meta property="og:description" content="12 套拿来即用的 Claude Code 实战模板：精简 CLAUDE.md、本地量化验收脚本、环境防封排查 Skill。" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3.0" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --paper: #ffffff;
+      --ink: #18181b;
+      --muted: #64646c;
+      --line: rgba(24, 24, 27, 0.11);
+      --accent: #d94e1f;
+      --accent-soft: rgba(217, 78, 31, 0.1);
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.11);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body.locked { overflow: hidden; }
+
+    /* Subtle dot grid background */
+    .canvas-bg {
+      min-height: 100vh;
+      background-image: radial-gradient(rgba(24,24,27,0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding-bottom: 80px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(246, 244, 239, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }
+    .brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
+    .top-tabs { display: flex; gap: 18px; font-size: 13.5px; color: var(--muted); align-items: center; }
+    .top-tabs a { color: inherit; text-decoration: none; }
+    .top-tabs a:hover { color: var(--ink); }
+    .top-cta {
+      padding: 7px 14px; border-radius: 999px; border: 0;
+      background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .top-cta.unlocked-pill { background: var(--ok); }
+
+    /* Main Showcase Container */
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 36px 20px 0; }
+    .hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: end; margin-bottom: 28px; }
+    .kicker { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px; }
+    .hero-h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; letter-spacing: -0.03em; }
+    .hero-sub { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.65; max-width: 580px; }
+    .hero-stats {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .stat-num { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--ink); }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Interactive Simulator Preview (visible behind blur & usable after unlock) */
+    .sim-bar {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px 20px; margin-bottom: 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .sim-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line);
+      background: #faf9f6; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .sim-meter { font-family: var(--mono); font-size: 12.5px; color: var(--ok); background: var(--ok-soft); padding: 6px 12px; border-radius: 999px; font-weight: 700; }
+
+    /* Resource Cards Grid */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; transition: filter 0.35s ease; }
+    body.locked .cards, body.locked .sim-bar { filter: blur(4px); user-select: none; pointer-events: none; }
+
+    .card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-tag { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+    .card-idx { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    .card h3 { margin: 0; font-size: 16px; line-height: 1.35; }
+    .card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .code-pre {
+      margin: 4px 0 0; padding: 12px; border-radius: 10px;
+      background: #17171a; color: #e4e4e7; font-family: var(--mono); font-size: 12px;
+      line-height: 1.55; max-height: 170px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .card-foot { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .copy-btn {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .copy-btn.done { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+    /* Locker Modal Overlay (anstap-style clean frosted modal) */
+    .gate-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(24, 24, 27, 0.34);
+      backdrop-filter: blur(7px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      transition: opacity 0.25s ease;
+    }
+    .gate-backdrop.hidden { display: none; }
+    .gate-card {
+      width: 100%; max-width: 680px;
+      background: #fff; border-radius: 24px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      text-align: center;
+    }
+    .tower-svg { width: 148px; height: 86px; margin: 0 auto 10px; display: block; }
+    .gate-title { margin: 0 0 8px; font-size: clamp(22px, 3vw, 28px); font-weight: 800; letter-spacing: -0.02em; }
+    .gate-desc { margin: 0 auto 22px; font-size: 14.5px; color: var(--muted); max-width: 480px; line-height: 1.55; }
+
+    .steps-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; text-align: left; }
+    .step-box {
+      position: relative;
+      border-radius: 16px; padding: 16px;
+      border: 1.5px solid var(--line); background: #fafaf9;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .step-box.active { border-color: var(--accent); background: #fff9f6; }
+    .step-box.done { border-color: var(--ok); background: #f3fbf6; }
+    .step-badge {
+      position: absolute; top: -11px; left: 14px;
+      font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+      background: var(--accent); color: #fff;
+    }
+    .step-box.done .step-badge { background: var(--ok); }
+    .step-title { font-size: 15px; font-weight: 800; margin: 2px 0 4px; }
+    .step-hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
+    .step-hint a { color: var(--accent); font-weight: 700; text-decoration: underline; }
+
+    .link-row { display: flex; gap: 8px; }
+    .link-input {
+      flex: 1; min-width: 0; padding: 9px 11px; border-radius: 10px;
+      border: 1.5px solid rgba(24,24,27,0.18); font-size: 13px; background: #fff; outline: none;
+    }
+    .link-input:focus { border-color: var(--accent); }
+    .btn-primary {
+      padding: 9px 15px; border-radius: 10px; border: 0;
+      background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary:hover { filter: brightness(0.94); }
+    .btn-follow {
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: 0;
+      background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-follow:disabled { background: #d4d4d8; color: #71717a; cursor: not-allowed; }
+    .btn-follow.ready { background: var(--accent); color: #fff; }
+    .btn-follow.ok { background: var(--ok); color: #fff; }
+
+    .gate-msg { margin-top: 14px; min-height: 20px; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+    .gate-msg.ok { color: var(--ok); }
+    .gate-foot { margin-top: 12px; font-size: 12px; color: var(--muted); display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .gate-foot a { color: var(--muted); text-decoration: underline; }
+
+    /* Unlocked Bonus Banner */
+    .bonus-bar {
+      margin-top: 28px; padding: 20px 22px; border-radius: 18px;
+      background: #18181b; color: #fff;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .bonus-bar h3 { margin: 0 0 4px; font-size: 17px; }
+    .bonus-bar p { margin: 0; font-size: 13.5px; color: #a1a1aa; }
+    .bonus-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .bonus-btn {
+      padding: 9px 15px; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 700;
+      background: #fff; color: var(--ink);
+    }
+    .bonus-btn.ghost { background: rgba(255,255,255,0.12); color: #fff; }
+
+    @media (max-width: 720px) {
+      .hero-grid, .steps-grid { grid-template-columns: 1fr; }
+      .top-tabs { display: none; }
+      .gate-card { padding: 22px 18px 18px; }
+    }
+  </style>
+</head>
+<body class="locked">
+  <div class="canvas-bg">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-dot"></span>
+        <span>Claude Code 实战提效包 · by @Se7en_lab</span>
+      </a>
+      <nav class="top-tabs">
+        <a href="#pack">12 套模板</a>
+        <a href="/#diag-stage">防封体检</a>
+        <a href="/umber-finch/">Umber Finch 排查</a>
+        <button class="top-cta" id="topStatusBtn" type="button">待解锁（0/2）</button>
+      </nav>
+    </header>
+
+    <main class="wrap" id="pack">
+      <section class="hero-grid">
+        <div>
+          <div class="kicker">2026 CLAUDE CODE / OPUS 5.6 TOOLKIT</div>
+          <h1 class="hero-h1">一套直接能跑的 Claude Code 提效与防踩坑工具包</h1>
+          <p class="hero-sub">不讲虚的概念，全部是从真实项目里抠出来的 <strong>12 份可直接复制的工程文件</strong>：精简版 <code>CLAUDE.md</code>、本地量化验收脚本、省 Token 规则、403/OAuth 排障命令和防封环境体检 Skill。</p>
+        </div>
+        <div class="hero-stats">
+          <div><div class="stat-num">12</div><div class="stat-lbl">拿来即用模板</div></div>
+          <div><div class="stat-num">-60%</div><div class="stat-lbl">无效上下文损耗</div></div>
+          <div><div class="stat-num">0 元</div><div class="stat-lbl">纯文本一键复制</div></div>
+        </div>
+      </section>
+
+      <section class="sim-bar" aria-label="分类筛选">
+        <div class="sim-pills" id="filterPills">
+          <button class="pill active" data-cat="all" type="button">全部（12）</button>
+          <button class="pill" data-cat="claudemd" type="button">精简 CLAUDE.md（4）</button>
+          <button class="pill" data-cat="verify" type="button">本地量化验收脚本（3）</button>
+          <button class="pill" data-cat="skill" type="button">防封与排障 Skill（3）</button>
+          <button class="pill" data-cat="prompt" type="button">高频工程提示词（2）</button>
+        </div>
+        <div class="sim-meter" id="unlockMeter">🔒 完成 2 步免费解锁全部源码</div>
+      </section>
+
+      <section class="cards" id="cardsGrid"></section>
+
+      <section class="bonus-bar">
+        <div>
+          <h3>需要免费环境防封检测 / Umber Finch 排查？</h3>
+          <p>主站 30 秒免登录检测出口 IP、IPv6、WebRTC 与时区冲突，也可进 QQ 交流群（556896868）一起折腾。</p>
+        </div>
+        <div class="bonus-actions">
+          <a class="bonus-btn" href="/#diag-stage">去测本机环境 →</a>
+          <a class="bonus-btn ghost" href="https://x.com/Se7en_lab" target="_blank" rel="noreferrer">关注 @Se7en_lab ↗</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 2-Step X Growth Locker Modal -->
+  <div class="gate-backdrop" id="gateModal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <!-- Progress Brick Illustration -->
+      <svg class="tower-svg" viewBox="0 0 180 100" fill="none" aria-hidden="true">
+        <rect x="34" y="64" width="112" height="24" rx="4" fill="#f4f4f5" stroke="#18181b" stroke-width="1.6"/>
+        <rect x="46" y="38" width="88" height="24" rx="4" fill="#f4f4f5" stroke="#18181b" stroke-width="1.6" id="brickMid"/>
+        <rect x="60" y="14" width="60" height="22" rx="4" fill="#f4f4f5" stroke="#18181b" stroke-width="1.6" id="brickTop"/>
+        <rect x="42" y="70" width="24" height="12" rx="2" fill="#d94e1f" opacity="0.22" id="b1"/>
+        <rect x="72" y="70" width="36" height="12" rx="2" fill="#d94e1f" opacity="0.22" id="b2"/>
+        <rect x="114" y="70" width="24" height="12" rx="2" fill="#d94e1f" opacity="0.22" id="b3"/>
+        <rect x="54" y="44" width="32" height="12" rx="2" fill="#d94e1f" opacity="0.16" id="b4"/>
+        <rect x="92" y="44" width="34" height="12" rx="2" fill="#d94e1f" opacity="0.16" id="b5"/>
+        <rect x="72" y="19" width="36" height="12" rx="2" fill="#15803d" opacity="0.15" id="b6"/>
+      </svg>
+
+      <h2 class="gate-title" id="gateTitle">完成 2 步免费解锁全部 12 套模板</h2>
+      <p class="gate-desc">里面包含全套精简 <code>CLAUDE.md</code>、本地自动化验收脚本、防封体检 Skill 与排障命令，解锁后全部一键复制。</p>
+
+      <div class="steps-grid">
+        <!-- Step 1: Share & Copy Link -->
+        <div class="step-box active" id="step1Box">
+          <span class="step-badge" id="step1Badge">第 1 步</span>
+          <div class="step-title">粘贴刚才那条推文的链接</div>
+          <div class="step-hint">在 X 原帖点 <strong>分享 → 复制链接</strong> 贴到下面。<a id="postLinkAnchor" href="https://x.com/Se7en_lab" target="_blank" rel="noreferrer">打开原帖 ↗</a></div>
+          <div class="link-row">
+            <input class="link-input" id="postUrlInput" type="text" placeholder="https://x.com/Se7en_lab/status/..." autocomplete="off" />
+            <button class="btn-primary" id="checkLinkBtn" type="button">验证</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Follow + 5s Dwell -->
+        <div class="step-box" id="step2Box">
+          <span class="step-badge" id="step2Badge">第 2 步</span>
+          <div class="step-title">关注 @Se7en_lab</div>
+          <div class="step-hint" id="step2Hint">点下方去 X 关注，在主页停留 <strong>5 秒</strong> 切回本页即自动解锁。</div>
+          <button class="btn-follow" id="followBtn" type="button" disabled>先完成第 1 步</button>
+        </div>
+      </div>
+
+      <div class="gate-msg" id="gateMsg" aria-live="polite"></div>
+      <div class="gate-foot">
+        <span>全程纯前端校验，无需登录授权 X 账号</span>
+        <span>·</span>
+        <a href="/">返回 ClaudeSOS 首页</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var RESOURCES = [
+        {
+          id: '01', cat: 'claudemd', tag: 'CLAUDE.md',
+          title: '极简通用版 CLAUDE.md（Opus 5.6 防过度约束）',
+          desc: '模型越强，200 行废话规则越拖后腿。保留最核心的 12 行硬边界，直接省 50% 以上系统 Prompt 开销。',
+          code: '# Project Rules\n- Read target files before editing; never guess symbol names or file paths.\n- Prefer minimal, surgical diffs over broad rewrites.\n- After any code change, run the project test/lint command and report actual output.\n- Never add new dependencies without asking first.\n- Keep answers concise: state what changed, what was verified, and any blocker.'
+        },
+        {
+          id: '02', cat: 'claudemd', tag: 'CLAUDE.md',
+          title: '前端 / Next.js / Tailwind 专用防走样规范',
+          desc: '防止 Claude Code 每次改样式都把布局改散，强制复用已有 design tokens 并做构建检查。',
+          code: '# Frontend Rules\n- Reuse existing CSS variables/tokens; do not invent random hex colors.\n- Mobile-first check: verify 390px and 1280px viewports before finishing.\n- Never use inline styles when a utility class or component token exists.\n- Run `npm run typecheck && npm run build` before claiming UI work is done.'
+        },
+        {
+          id: '03', cat: 'claudemd', tag: 'CLAUDE.md',
+          title: 'Bug 排查专用铁律（禁止瞎猜乱改）',
+          desc: '强迫模型先复现、再定位根因、最后改最小范围代码，彻底治好「改一处坏三处」。',
+          code: '# Debugging Protocol\n1. Reproduce the failure with a single deterministic command first.\n2. Quote the exact stack trace / line number before proposing a fix.\n3. Add or update a regression test that fails before the fix and passes after.\n4. Do not silence errors with empty catch blocks or broad try/except.'
+        },
+        {
+          id: '04', cat: 'claudemd', tag: 'CLAUDE.md',
+          title: '重构与大仓库上下文省流配置',
+          desc: '限制模型无脑扫整个 `node_modules` 或构建产物，搭配 `.claudeignore` 一起用最省额度。',
+          code: '# Context Hygiene\n- Never read lockfiles, dist/, build/, .next/, or minified bundles.\n- Use targeted ripgrep searches before opening full files.\n- Summarize findings in <= 5 bullets before editing > 3 files.\n- Compact or start a fresh session once a task milestone is merged.'
+        },
+        {
+          id: '05', cat: 'verify', tag: '验收脚本',
+          title: 'UI 改动自动回归验收脚本（替代肉眼盯截图）',
+          desc: '用一行命令检查构建、死链、控制台报错与关键 DOM 是否存在，把主观验收变成确定数值。',
+          code: '#!/usr/bin/env bash\nset -e\nnpm run build\nnode -e "\nconst fs = require(\'fs\');\nconst html = fs.readFileSync(\'dist/index.html\', \'utf8\');\nif (!html.includes(\'id=\\"app\\"\')) throw new Error(\'Missing #app root\');\nconsole.log(\'PASS: build & DOM smoke check OK\');\n"'
+        },
+        {
+          id: '06', cat: 'verify', tag: '验收脚本',
+          title: 'API 契约与延迟一键冒烟脚本（Python）',
+          desc: '改完后端接口直接让 Claude Code 跑这个脚本，状态码、字段、响应时间一次全检。',
+          code: 'import json, time, urllib.request\n\nURL = "http://127.0.0.1:8000/api/health"\nt0 = time.time()\nwith urllib.request.urlopen(URL, timeout=5) as r:\n    data = json.loads(r.read().decode())\n    assert r.status == 200 and data.get("ok") is True\n    print(f"PASS {r.status} in {(time.time()-t0)*1000:.0f}ms", data)'
+        },
+        {
+          id: '07', cat: 'verify', tag: '验收脚本',
+          title: 'Git 提交前防误推敏感文件 Hook',
+          desc: '防止把 `.env`、API Key、本地测试草稿误推上 GitHub。放到 `.git/hooks/pre-commit` 即可生效。',
+          code: '#!/usr/bin/env bash\nFORBIDDEN=$(git diff --cached --name-only | grep -E "(\\.env|secrets|id_rsa|\\.pem)$" || true)\nif [ -n "$FORBIDDEN" ]; then\n  echo "BLOCKED sensitive files:"\n  echo "$FORBIDDEN"\n  exit 1\nfi'
+        },
+        {
+          id: '08', cat: 'skill', tag: '排障 Skill',
+          title: 'Claude Code 403 / 无限 /login 一键排障命令',
+          desc: '90% 的终端报错不是封号，而是残留 `ANTHROPIC_API_KEY` 或代理没放行 localhost OAuth 回调。',
+          code: '# macOS / Linux\nenv | grep -iE "ANTHROPIC|HTTP_PROXY|HTTPS_PROXY|NO_PROXY"\nexport NO_PROXY="127.0.0.1,localhost,::1"\n\n# Windows PowerShell\nGet-ChildItem Env: | Where-Object { $_.Name -match "ANTHROPIC|PROXY" }\n$env:NO_PROXY="127.0.0.1,localhost,::1"'
+        },
+        {
+          id: '09', cat: 'skill', tag: '防封 Skill',
+          title: 'Umber Finch / 桌面端安全版本一键核对命令',
+          desc: '2 秒确认本机 Claude Desktop 是否已升级至移除测试模块的 20.3155.2+ 稳定版。',
+          code: '# macOS\ndefaults read /Applications/Claude.app/Contents/Info.plist CFBundleShortVersionString\n\n# Windows PowerShell\n(Get-AppxPackage *Claude* | Select-Object -First 1).Version\nGet-ChildItem "$env:LOCALAPPDATA\\AnthropicClaude\\app-*" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name'
+        },
+        {
+          id: '10', cat: 'skill', tag: '防封 Skill',
+          title: '换号前安全清场（自动保留 CLAUDE.md 与 skills）',
+          desc: '把下面这段直接发给 Claude Code / Cursor，它会先备份个人规则再清旧会话残留，防新号连坐。',
+          code: '请帮我安全清理本机旧 Claude 登录残留：\n1. 先备份 ~/.claude/CLAUDE.md、~/.claude/skills 与 commands 到桌面 backup 目录；\n2. 列出 ~/.claude、~/.claude.json 及桌面端缓存目录大小并让我确认；\n3. 检查环境变量中残留的 ANTHROPIC_* 变量；\n4. 给我一份浏览器 Cookie 与系统凭据管理器核对清单。'
+        },
+        {
+          id: '11', cat: 'prompt', tag: '工程提示词',
+          title: '先出方案再动代码（防 AI 跑偏重写半个项目）',
+          desc: '每次做复杂需求前贴在第一句，先对齐文件清单和边界条件，返工率直接降 80%。',
+          code: '先不要改任何代码。请阅读相关文件后，用不超过 8 行列出：\n1. 准备修改的具体文件路径；\n2. 核心改动逻辑与边界条件；\n3. 改完后你打算用哪条命令验证。\n等我回复「确认」后再动手。'
+        },
+        {
+          id: '12', cat: 'prompt', tag: '工程提示词',
+          title: '发版前残酷 Code Review 提示词',
+          desc: '让模型以苛刻的架构师视角只挑真 Bug、并发隐患和安全漏洞，禁止输出客套话。',
+          code: '请只针对 `git diff` 做严苛 Code Review：\n- 忽略格式和命名偏好，只报真实 Bug、边界崩溃、状态竞态、安全与性能回归；\n- 每条必须给出「文件路径:行号 + 触发场景 + 最小修复方案」；\n- 如果没有实质问题，直接回复 LGTM。'
+        }
+      ];
+
+      var STORAGE_KEY = 'claudesos_xpack_unlocked_v1';
+      var params = new URLSearchParams(window.location.search);
+      var targetPostId = (params.get('post') || '').replace(/\D/g, '');
+
+      var postAnchor = document.getElementById('postLinkAnchor');
+      if (targetPostId) {
+        postAnchor.href = 'https://x.com/Se7en_lab/status/' + targetPostId;
+      }
+
+      var cardsGrid = document.getElementById('cardsGrid');
+      var gateModal = document.getElementById('gateModal');
+      var topStatusBtn = document.getElementById('topStatusBtn');
+      var unlockMeter = document.getElementById('unlockMeter');
+      var step1Box = document.getElementById('step1Box');
+      var step2Box = document.getElementById('step2Box');
+      var step1Badge = document.getElementById('step1Badge');
+      var step2Badge = document.getElementById('step2Badge');
+      var step2Hint = document.getElementById('step2Hint');
+      var postUrlInput = document.getElementById('postUrlInput');
+      var checkLinkBtn = document.getElementById('checkLinkBtn');
+      var followBtn = document.getElementById('followBtn');
+      var gateMsg = document.getElementById('gateMsg');
+
+      var step1Done = false;
+      var step2Done = false;
+      var followStartedAt = 0;
+      var followTimer = null;
+
+      function renderCards(cat) {
+        var list = cat === 'all' ? RESOURCES : RESOURCES.filter(function (r) { return r.cat === cat; });
+        cardsGrid.innerHTML = list.map(function (r) {
+          return '<article class="card">' +
+            '<div class="card-top"><span class="card-tag">' + r.tag + '</span><span class="card-idx">#' + r.id + '</span></div>' +
+            '<h3>' + r.title + '</h3>' +
+            '<p>' + r.desc + '</p>' +
+            '<pre class="code-pre"></pre>' +
+            '<div class="card-foot"><span class="card-idx">直接可用</span><button class="copy-btn" type="button" data-id="' + r.id + '">一键复制</button></div>' +
+          '</article>';
+        }).join('');
+        var pres = cardsGrid.querySelectorAll('.code-pre');
+        list.forEach(function (r, idx) { pres[idx].textContent = r.code; });
+      }
+
+      cardsGrid.addEventListener('click', function (e) {
+        var btn = e.target.closest('.copy-btn');
+        if (!btn) return;
+        var item = RESOURCES.find(function (r) { return r.id === btn.getAttribute('data-id'); });
+        if (!item) return;
+        navigator.clipboard.writeText(item.code).then(function () {
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('done');
+          setTimeout(function () { btn.textContent = '一键复制'; btn.classList.remove('done'); }, 1800);
+        });
+      });
+
+      document.getElementById('filterPills').addEventListener('click', function (e) {
+        var p = e.target.closest('.pill');
+        if (!p) return;
+        document.querySelectorAll('#filterPills .pill').forEach(function (x) { x.classList.remove('active'); });
+        p.classList.add('active');
+        renderCards(p.getAttribute('data-cat'));
+      });
+
+      function setUnlocked(save) {
+        document.body.classList.remove('locked');
+        gateModal.classList.add('hidden');
+        topStatusBtn.textContent = '已解锁 ✓';
+        topStatusBtn.classList.add('unlocked-pill');
+        unlockMeter.textContent = '🟢 已解锁全部 12 套实战模板 · 可一键复制';
+        if (save) {
+          try { localStorage.setItem(STORAGE_KEY, '1'); } catch (e) {}
+        }
+      }
+
+      function markStep1Ok() {
+        step1Done = true;
+        step1Box.classList.remove('active');
+        step1Box.classList.add('done');
+        step1Badge.textContent = '已完成 ✓';
+        ['b1', 'b2', 'b3'].forEach(function (id) { document.getElementById(id).setAttribute('opacity', '0.9'); });
+        step2Box.classList.add('active');
+        followBtn.disabled = false;
+        followBtn.classList.add('ready');
+        followBtn.textContent = '去 X 关注 @Se7en_lab ↗';
+        topStatusBtn.textContent = '待解锁（1/2）';
+        gateMsg.className = 'gate-msg ok';
+        gateMsg.textContent = '第 1 步通过！现在点右侧去 X 关注 @Se7en_lab，停留 5 秒回来即解锁。';
+      }
+
+      function finishStep2() {
+        if (step2Done) return;
+        step2Done = true;
+        if (followTimer) clearInterval(followTimer);
+        step2Box.classList.remove('active');
+        step2Box.classList.add('done');
+        step2Badge.textContent = '已完成 ✓';
+        ['b4', 'b5', 'b6'].forEach(function (id) { document.getElementById(id).setAttribute('opacity', '0.95'); });
+        followBtn.classList.remove('ready');
+        followBtn.classList.add('ok');
+        followBtn.textContent = '已验证，正在进入…';
+        gateMsg.className = 'gate-msg ok';
+        gateMsg.textContent = '全部完成！正在为你解锁 12 套实战模板…';
+        setTimeout(function () { setUnlocked(true); }, 650);
+      }
+
+      function validatePostUrl(raw) {
+        var val = (raw || '').trim();
+        var m = val.match(/https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/(\d+)/i);
+        if (!m) {
+          return { ok: false, msg: '这不像 X 推文链接哦。请回到 X 原帖点「分享 → 复制链接」再粘贴。' };
+        }
+        if (targetPostId && m[1] !== targetPostId) {
+          return { ok: false, msg: '这条不是当前活动原帖链接，请点上方「打开原帖」复制那条帖子的链接。' };
+        }
+        return { ok: true };
+      }
+
+      checkLinkBtn.addEventListener('click', function () {
+        var res = validatePostUrl(postUrlInput.value);
+        if (!res.ok) {
+          gateMsg.className = 'gate-msg';
+          gateMsg.textContent = res.msg;
+          return;
+        }
+        markStep1Ok();
+      });
+
+      postUrlInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') checkLinkBtn.click();
+      });
+
+      followBtn.addEventListener('click', function () {
+        if (!step1Done || step2Done) return;
+        window.open('https://x.com/Se7en_lab', '_blank', 'noopener,noreferrer');
+        followStartedAt = Date.now();
+        followBtn.textContent = '已跳转 X · 请停留 5 秒后切回…';
+        gateMsg.className = 'gate-msg';
+        gateMsg.textContent = '正在计时：请在 X 主页点关注并停留 5 秒后回到本页…';
+
+        if (followTimer) clearInterval(followTimer);
+        followTimer = setInterval(function () {
+          var elapsed = Math.floor((Date.now() - followStartedAt) / 1000);
+          var left = Math.max(0, 5 - elapsed);
+          if (left > 0) {
+            followBtn.textContent = '请停留在 X 主页（剩余 ' + left + ' 秒）…';
+          } else if (document.visibilityState === 'visible') {
+            finishStep2();
+          } else {
+            followBtn.textContent = '已满 5 秒，切回本页即解锁';
+          }
+        }, 500);
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && followStartedAt > 0 && !step2Done) {
+          var elapsed = (Date.now() - followStartedAt) / 1000;
+          if (elapsed >= 4.5) {
+            finishStep2();
+          } else {
+            var left = Math.ceil(5 - elapsed);
+            gateMsg.className = 'gate-msg';
+            gateMsg.textContent = '切回来太快啦，再在 X 主页停留 ' + left + ' 秒就能自动解锁。';
+          }
+        }
+      });
+
+      topStatusBtn.addEventListener('click', function () {
+        if (document.body.classList.contains('locked')) {
+          gateModal.classList.remove('hidden');
+        }
+      });
+
+      renderCards('all');
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === '1' || params.get('preview') === '1') {
+          setUnlocked(false);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
