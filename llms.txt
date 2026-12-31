@@ -24,7 +24,7 @@
 - [Claude 账号被封英文申诉模板](https://claudesos.com/appeal/): 假封号/KYC/Disabled 三态分诊、claude.ai/restricted 数据导出与交互式定制英文申诉信生成器
 - [Claude 被封后 Apple 内购退款教程](https://claudesos.com/apple-refund/): reportaproblem.apple.com 5 步实操、PayPal/礼品卡退款去向周期与自动拒单复核应对
 - [AI 订阅被封亏损与退款退路计算器](https://claudesos.com/refund-risk/): 对比虚拟卡、外币卡网页直付、礼品卡与美区 PayPal 内购的资金追回能力与 Stripe 刷卡止损规则
-- [Claude 桌面端 Umber Finch 设备指纹检测排查](https://claudesos.com/umber-finch/): 2026 年 12 月 15–27 日 Claude Desktop 反欺诈指纹测试时间线、30 秒影响排查工具、20.3155.2 安全版本核对命令与设备环境防封对策
+- [Claude 桌面端 Umber Finch / Sift / 集体诉讼追踪](https://claudesos.com/umber-finch/): 56 页联邦集体诉讼进展、Sift（70+ 网页指纹）/ Glistening Summit / Umber Finch 三层拆解、30 秒影响排查工具与 20.3155.2 版本核对命令
 - [Claude 账号 KYC 与 Persona 认证指南](https://claudesos.com/kyc/): 30 秒 KYC 互动分诊器、Persona 认证机制与 2026 韩国 2 毛钱无证化运营商实名趋势、代过 KYC 服务风险警示、5 根风控天线与 4 状态止损路线
 - [Claude 住宅家宽 IP 选型与中转配置](https://claudesos.com/ip/): 3 档出口对比（明确开号勿用 CliProxy）、Clash/Mihomo dialer-proxy 链式代理片段与 4 步验收清单
 - [家宽 IP 怎么验：9 大美国 IP 检测工具天梯榜](https://claudesos.com/ip-check/): IPQS、Scamalytics、IPPure、TrustIP、BrowserLeaks 等 9 站实战横评与 3 步交叉验证流程
@@ -41,7 +41,7 @@
 
 ## 热门问题深度拆解
 - [用指纹浏览器注册 Claude 行不行？](https://claudesos.com/faq-fingerprint/): 结合 UC Davis、Stony Brook、Castle、Fingerprint 研究拆解为何指纹浏览器更容易触发风控。
-- [注册时弹出手机号验证还能用吗？](https://claudesos.com/faq-phone-verify/): 为什么注册步弹 SMS 验证的号建议直接扔，不要接码硬过。
+- [注册 Claude 弹出手机号验证怎么办？](https://claudesos.com/faq-phone-verify/): 30 秒 SMS 验证互动分诊器、接码平台/VoIP 黑名单避坑、以及免验证重开流程。
 - [弹 KYC 或被限制先分清 3 种状态](https://claudesos.com/faq-kyc-triage/): 区分终端假 403、Persona 身份核验与永久停用及对应止损路线。
 - [苹果提示无法完成购买要等 72 小时怎么办？](https://claudesos.com/faq-apple-72h/): 新美区 Apple ID 充礼品卡触发拦截的 3 步稳妥解除方案与客服话术。
 - [用美国流量卡注册开出来的号怎么样？](https://claudesos.com/faq-us-sim/): 原生移动蜂窝 CGNAT 权重优势及开号后衔接固定住宅家宽要点。

@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Claude 桌面端 Umber Finch 设备指纹检测是什么？排查版本与防封自检（2026）| ClaudeSOS</title>
-  <meta name="description" content="2026 年 12 月 Claude Desktop 曝光隐蔽模块 Umber Finch（12 月 15–27 日反欺诈指纹测试）。30 秒交互排查你是否受影响、核对 20.3155.2 安全版本命令，以及代理/时区/换号清场防封对策。" />
+  <title>Claude 桌面端 Umber Finch / Sift / Glistening Summit 指纹检测与集体诉讼追踪（2027）| ClaudeSOS</title>
+  <meta name="description" content="2026–2027 Claude Desktop 秘密设备指纹事件全追踪：从 Umber Finch、Glistening Summit、网页端 Sift 70 项指纹到 56 页联邦集体诉讼。附 30 秒影响排查工具、20.3155.2 残留钩子拆解与防封对策。" />
   <link rel="canonical" href="https://claudesos.com/umber-finch/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="ClaudeSOS" />
-  <meta property="og:title" content="Claude 桌面端 Umber Finch 设备指纹检测是什么？排查版本与防封自检（2026）| ClaudeSOS" />
-  <meta property="og:description" content="30 秒交互排查你的 Claude Desktop 是否受 Umber Finch 测试影响，附 Windows/macOS 核对 20.3155.2 版本命令与设备环境防封建议。" />
+  <meta property="og:title" content="Claude 桌面端 Umber Finch / Sift / Glistening Summit 指纹检测与集体诉讼追踪（2027）| ClaudeSOS" />
+  <meta property="og:description" content="30 秒交互排查你的 Claude Desktop 是否受 Umber Finch / Glistening Summit 影响，拆解 56 页联邦集体诉讼、Sift 网页指纹与 20.3155.2 版本核对命令。" />
   <meta property="og:url" content="https://claudesos.com/umber-finch/" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3.0" />
   <link rel="stylesheet" href="/assets/editorial.css?v=4.1" />
@@ -78,9 +78,9 @@
     .uf-out-title { font-weight: 700; margin-bottom: 6px; font-size: 15px; }
     .uf-out-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude 桌面端 Umber Finch 设备指纹检测是什么？排查版本与防封自检（2026）","description":"2026 年 12 月 Claude Desktop 曝光隐蔽模块 Umber Finch（12 月 15–27 日反欺诈指纹测试）。30 秒交互排查你是否受影响、核对 20.3155.2 安全版本命令，以及代理/时区/换号清场防封对策。","datePublished":"2026-12-30","dateModified":"2026-12-30","author":{"@type":"Organization","name":"ClaudeSOS"},"mainEntityOfPage":"https://claudesos.com/umber-finch/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude 桌面端 Umber Finch / Sift / Glistening Summit 指纹检测与集体诉讼追踪（2027）","description":"2026–2027 Claude Desktop 秘密设备指纹事件全追踪：从 Umber Finch、Glistening Summit、网页端 Sift 70 项指纹到 56 页联邦集体诉讼。附 30 秒影响排查工具、20.3155.2 版本核对命令与防封对策。","datePublished":"2026-12-30","dateModified":"2027-01-01","author":{"@type":"Organization","name":"ClaudeSOS"},"mainEntityOfPage":"https://claudesos.com/umber-finch/"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ClaudeSOS 首页","item":"https://claudesos.com/"},{"@type":"ListItem","position":2,"name":"Claude 桌面端 Umber Finch 排查指南","item":"https://claudesos.com/umber-finch/"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Claude Desktop 的 Umber Finch 是什么？会盗取我的代码或聊天记录吗？","acceptedAnswer":{"@type":"Answer","text":"Umber Finch 是 2026 年 12 月 15 日至 27 日期间存在于 Claude Desktop 客户端中的一项未公开反欺诈测试模块，主要用于识别批量起号和倒卖封禁账号。它采集的是哈希机器 ID、硬件序列号、磁盘加密与杀毒状态、系统时区地区及 VPN/代理特征，不读取本地代码文件内容。Anthropic 已在 12 月 29 日回应称已关闭该接口、在稳定版 20.3155.2 移除相关代码，并承诺删除测试期间收集的全部数据。"}},{"@type":"Question","name":"Claude Code 终端（CLI）和 API 用户受 Umber Finch 影响吗？","acceptedAnswer":{"@type":"Answer","text":"根据 Anthropic 官方说明，此次测试仅面向不到 10% 的个人账号（Free、Pro、Max、Ultra）且运行在 Claude Desktop 及移动端中，并未在 Claude Code、API、Team 或 Enterprise 账号上运行。"}},{"@type":"Question","name":"怎么确认我的 Claude 桌面端已经移除 Umber Finch 代码？","acceptedAnswer":{"@type":"Answer","text":"打开 Claude Desktop 检查版本更新，确保稳定版已升级至 20.3155.2 或更高版本。升级后重启客户端即可脱离测试构建版本。"}},{"@type":"Question","name":"这件事对国内使用代理登录 Claude 的用户有什么防封启示？","acceptedAnswer":{"@type":"Answer","text":"即使本次测试已下线，它直接暴露了 Anthropic 反欺诈团队重点关注的技术维度：机器标识、时区与地区一致性、VPN/代理特征及同机多号关联。使用个人号时应尽量保持单机单号、开启 Tun 并关闭 IPv6、避免在未清理本机残留的情况下直接登录新号。"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Claude Desktop 的 Umber Finch、Glistening Summit 和 Sift 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"这是社区陆续扒出的 3 层反欺诈指纹机制：1）Sift 是部署在 claude.ai 登录页（s-cdn.anthropic.com）的第三方网页反欺诈脚本，登录前收集 70+ 项浏览器与设备信号，目前仍在运行；2）Glistening Summit 是桌面端内置的 GPU/CPU/内存硬件检查，已在最新更新中悄悄移除；3）Umber Finch 是 12 月 15–27 日静默下发的 255KB 加密模块，扫描机器 ID、硬件序列号、杀毒/磁盘加密、时区与代理特征，已在稳定版 20.3155.2 移除。"}},{"@type":"Question","name":"Anthropic 因为 Umber Finch 被提起集体诉讼了吗？","acceptedAnswer":{"@type":"Answer","text":"是的。2026 年 12 月底，Hall Attorneys 等律所向美国联邦法院提交了 56 页、含 11 项诉求的集体诉讼诉状，指控 Anthropic 未经同意在 Claude Desktop 中静默部署扫描模块并要求赔偿与陪审团审判。"}},{"@type":"Question","name":"升到 20.3155.2 后是不是就完全没有任何硬件接口了？","acceptedAnswer":{"@type":"Answer","text":"20.3155.2 已移除 255KB 的加密 Umber Finch 载荷、加载器与远程开关，但社区二进制拆包对比显示，macOS 底层仍保留 readMacPlatformUuid、listTcpListeners、currentInputAgeMs、hardwareKeyGetOrCreate 等 4 个原生函数及网页会话 device_check_token 链路。若更在意隐私或跑重型编码任务，优先使用终端 Claude Code CLI 更干净。"}},{"@type":"Question","name":"Claude Code 终端（CLI）和 API 用户受 Umber Finch 影响吗？","acceptedAnswer":{"@type":"Answer","text":"根据 Anthropic 官方说明，此次测试仅面向不到 10% 的个人账号（Free、Pro、Max、Ultra）且运行在 Claude Desktop 及移动端中，并未在 Claude Code、API、Team 或 Enterprise 账号上运行。"}}]}</script>
 </head>
 <body>
   <div class="nav-shell">
@@ -110,13 +110,13 @@
     </nav>
 
     <div class="art-meta">
-      <span>UMBER FINCH · 桌面端指纹风控追踪</span>
+      <span>UMBER FINCH · SIFT · 集体诉讼追踪</span>
       <span>·</span>
-      <span>核实日期：2026-12-30</span>
+      <span>最新核实：2027-01-01</span>
     </div>
 
-    <h1 class="art-h1">Claude 桌面端「Umber Finch」设备指纹检测是什么？排查与防封对策（2026）</h1>
-    <p class="art-lead">2026 年 12 月底，安全研究员在 Claude Desktop 客户端中挖出了名为 <strong>Umber Finch</strong> 的加密后台模块。Anthropic 随后承认：12 月 15 日至 27 日曾对部分个人账号跑了设备指纹与代理特征测试，目前已紧急下线并在稳定版 <code>20.3155.2</code> 移除。先用下方 30 秒工具确认你是否受影响。</p>
+    <h1 class="art-h1">Claude 桌面端「Umber Finch」与集体诉讼全追踪：3 层指纹拆解与防封排查（2027）</h1>
+    <p class="art-lead">事件已从单次测试升级为正式诉讼：继安全研究员在 Claude Desktop 挖出 <strong>Umber Finch</strong> 后，社区又陆续曝光了 <strong>Glistening Summit</strong> 与网页登录前的 <strong>Sift</strong>（70+ 项信号），Hall Attorneys 等律所已就此向美国联邦法院提交 <strong>56 页集体诉讼</strong>。先用下方 30 秒工具确认你是否受影响。</p>
 
     <!-- Tool-First Interactive Self-Check Widget -->
     <section class="uf-tool" aria-label="Umber Finch 30 秒自检工具">
@@ -153,15 +153,43 @@
     </section>
 
     <article class="art-body">
-      <h2>一、30 秒看懂 Umber Finch 事件时间线</h2>
+      <h2>一、事件最新时间线（已升级至联邦集体诉讼）</h2>
       <ul>
-        <li><strong>测试窗口：</strong>2026 年 12 月 15 日 – 12 月 27 日，持续 12 天。</li>
-        <li><strong>触发范围：</strong>针对<strong>个人账号（Free / Pro / Max / Ultra）中不到 10% 的抽样</strong>，涉及 Windows / macOS 的 Claude Desktop（最高至 <code>20.3155.1</code>）及移动端类似反欺诈代码；<strong>不包含 Claude Code CLI、API、Team 与 Enterprise 账号</strong>。</li>
-        <li><strong>官方定性：</strong>Anthropic 公开回应称这是打击「批量号池与封禁账号倒卖」的反欺诈测试（fraud prevention test），并承认实际采集范围比必要程度更宽。</li>
-        <li><strong>处理结果：</strong>Anthropic 已关闭该模块上报接口，在稳定版 <strong><code>20.3155.2</code></strong> 中移除相关代码，并承诺删除测试期间收集的全部设备数据。</li>
+        <li><strong>2026-12-15 – 12-27（静默测试窗口）：</strong>Anthropic 通过静默自动更新向部分 Claude Desktop（最高至 <code>20.3155.1</code>）及移动端下发 255KB 加密模块 <strong>Umber Finch</strong>，抽样覆盖个人账号（Free / Pro / Max / Ultra）中不到 10%，<strong>不包含 Claude Code CLI、API、Team 与 Enterprise</strong>。</li>
+        <li><strong>2026-12-28 – 12-29（下线与致歉）：</strong>安全研究员逆向曝光后，Anthropic 承认属于反欺诈测试且采集范围「比必要程度更宽」，关闭上报接口、承诺删除测试数据，并在稳定版 <strong><code>20.3155.2</code></strong> 移除 Umber Finch 主载荷。</li>
+        <li><strong>2026-12-30（牵出另外 2 层指纹）：</strong>社区进一步拆包发现除 Umber Finch 外，还存在网页登录前运行的第三方脚本 <strong>Sift</strong>（<code>s-cdn.anthropic.com</code>，收集 70+ 项浏览器与设备信号，仍在运行）以及内置硬件检测 <strong>Glistening Summit</strong>（读 GPU / CPU / 内存，已在新版中悄悄移除）；同时 <code>20.3155.2</code> 的 macOS 原生层仍保留 <code>readMacPlatformUuid</code>、<code>listTcpListeners</code>、<code>currentInputAgeMs</code>、<code>hardwareKeyGetOrCreate</code> 等 4 个函数及 <code>device_check_token</code> 链路。</li>
+        <li><strong>2026-12-31（56 页联邦集体诉讼）：</strong>Hall Attorneys 等律所向美国联邦法院提交长达 56 页、包含 11 项法律诉求的集体诉讼诉状，指控 Anthropic 未经同意扫描用户计算机并寻求赔偿与陪审团审判。</li>
       </ul>
 
-      <h2>二、Umber Finch 到底扫描了本机哪 4 类信号？</h2>
+      <h2>二、一次看清 Claude 的 3 层设备指纹机制</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>模块名称</th>
+            <th>所在位置与当前状态</th>
+            <th>采集内容与用户对策</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Sift（网页反欺诈）</strong></td>
+            <td>🟡 <code>claude.ai</code> 登录页（仍在运行）</td>
+            <td>登录前采集 70+ 项浏览器特征（屏幕、内存、CPU 线程、时区、无痕/广告插件/自动化检测）。属于行业常见风控，但<strong>不要用特征矛盾的伪造指纹浏览器</strong>，原生干净 Chrome + 住宅出口更稳。</td>
+          </tr>
+          <tr>
+            <td><strong>2. Glistening Summit</strong></td>
+            <td>🟢 桌面端内置（已悄悄移除）</td>
+            <td>标注为 Anti-fraud control，读取 GPU、内存、CPU 硬件规格。说明虚拟机与极简云桌面在客户端侧极易被识别。</td>
+          </tr>
+          <tr>
+            <td><strong>3. Umber Finch</strong></td>
+            <td>🟢 桌面端 255KB 加密包（<code>20.3155.2</code> 已删主模块）</td>
+            <td>扫描哈希机器 ID、硬件序列号、磁盘加密/杀毒状态、系统时区地区及 VPN/代理特征。<strong>日常开发建议优先用终端 Claude Code CLI</strong>，攻击面与误杀率都明显低于桌面端。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>三、Umber Finch 暴露的 4 类核心风控信号</h2>
       <p>虽然测试模块已下线，但它完整暴露了 Anthropic 风控团队在客户端侧最看重的 4 类硬件与网络特征：</p>
       <table>
         <thead>
